@@ -18,7 +18,7 @@ import {
   AlertCircle,
   Sparkles,
   Archive,
-  Clock,
+  Clock
 } from "lucide-react";
 
 interface OpenPlayBackupTabProps {
@@ -30,7 +30,7 @@ interface OpenPlayBackupTabProps {
 export const OpenPlayBackupTab: React.FC<OpenPlayBackupTabProps> = ({
   config,
   onSaveConfig,
-  onReloadGames,
+  onReloadGames
 }) => {
   const { t } = useTranslation();
   const [backups, setBackups] = useState<BackupInfo[]>([]);
@@ -69,11 +69,11 @@ export const OpenPlayBackupTab: React.FC<OpenPlayBackupTabProps> = ({
     onSaveConfig({
       ...config,
       backup_frequency: newFreq as any,
-      backup_retention_count: newRet,
+      backup_retention_count: newRet
     });
     setStatusMessage({
       type: "success",
-      text: t("openPlayBackupTab.messages.policyUpdated"),
+      text: t("openPlayBackupTab.messages.policyUpdated")
     });
   };
 
@@ -83,7 +83,7 @@ export const OpenPlayBackupTab: React.FC<OpenPlayBackupTabProps> = ({
     try {
       const info = await invoke<BackupInfo>("create_database_backup", {
         backupName: null,
-        isAutomatic: false,
+        isAutomatic: false
       });
       await loadBackups();
       setStatusMessage({
@@ -91,8 +91,8 @@ export const OpenPlayBackupTab: React.FC<OpenPlayBackupTabProps> = ({
         text: t("openPlayBackupTab.messages.snapshotCreated", {
           filename: info.filename,
           count: info.game_count,
-          size: formatFileSize(info.size_bytes),
-        }),
+          size: formatFileSize(info.size_bytes)
+        })
       });
     } catch (err: any) {
       setStatusMessage({
@@ -100,7 +100,7 @@ export const OpenPlayBackupTab: React.FC<OpenPlayBackupTabProps> = ({
         text:
           typeof err === "string"
             ? err
-            : err.message || t("openPlayBackupTab.errors.createSnapshot"),
+            : err.message || t("openPlayBackupTab.errors.createSnapshot")
       });
     } finally {
       setIsCreatingBackup(false);
@@ -112,7 +112,7 @@ export const OpenPlayBackupTab: React.FC<OpenPlayBackupTabProps> = ({
       t("openPlayBackupTab.confirmRestore", {
         filename: backup.filename,
         date: backup.created_at,
-        count: backup.game_count,
+        count: backup.game_count
       })
     );
     if (!confirmed) return;
@@ -127,13 +127,12 @@ export const OpenPlayBackupTab: React.FC<OpenPlayBackupTabProps> = ({
       await loadBackups();
       setStatusMessage({
         type: "success",
-        text: t("openPlayBackupTab.messages.restored", { filename: backup.filename }),
+        text: t("openPlayBackupTab.messages.restored", { filename: backup.filename })
       });
     } catch (err: any) {
       setStatusMessage({
         type: "error",
-        text:
-          typeof err === "string" ? err : err.message || t("openPlayBackupTab.errors.restore"),
+        text: typeof err === "string" ? err : err.message || t("openPlayBackupTab.errors.restore")
       });
     } finally {
       setRestoringFilename(null);
@@ -141,9 +140,7 @@ export const OpenPlayBackupTab: React.FC<OpenPlayBackupTabProps> = ({
   };
 
   const handleDelete = async (filename: string) => {
-    const confirmed = window.confirm(
-      t("openPlayBackupTab.confirmDelete", { filename })
-    );
+    const confirmed = window.confirm(t("openPlayBackupTab.confirmDelete", { filename }));
     if (!confirmed) return;
 
     try {
@@ -159,7 +156,8 @@ export const OpenPlayBackupTab: React.FC<OpenPlayBackupTabProps> = ({
     setStatusMessage(null);
     try {
       const targetPath = await invoke<string | null>("select_file", {
-        filter: "OpenPlay Portable Backup (*.openplaybackup)|*.openplaybackup|Zip Archive (*.zip)|*.zip",
+        filter:
+          "OpenPlay Portable Backup (*.openplaybackup)|*.openplaybackup|Zip Archive (*.zip)|*.zip"
       });
 
       if (!targetPath) {
@@ -167,19 +165,20 @@ export const OpenPlayBackupTab: React.FC<OpenPlayBackupTabProps> = ({
         return;
       }
 
-      const outPath = targetPath.endsWith(".openplaybackup") || targetPath.endsWith(".zip")
-        ? targetPath
-        : `${targetPath}.openplaybackup`;
+      const outPath =
+        targetPath.endsWith(".openplaybackup") || targetPath.endsWith(".zip")
+          ? targetPath
+          : `${targetPath}.openplaybackup`;
 
       const result = await invoke<string>("export_portable_backup", { targetPath: outPath });
       setStatusMessage({
         type: "success",
-        text: t("openPlayBackupTab.messages.exported", { path: result }),
+        text: t("openPlayBackupTab.messages.exported", { path: result })
       });
     } catch (err: any) {
       setStatusMessage({
         type: "error",
-        text: typeof err === "string" ? err : err.message || t("openPlayBackupTab.errors.export"),
+        text: typeof err === "string" ? err : err.message || t("openPlayBackupTab.errors.export")
       });
     } finally {
       setIsExporting(false);
@@ -191,7 +190,8 @@ export const OpenPlayBackupTab: React.FC<OpenPlayBackupTabProps> = ({
     setStatusMessage(null);
     try {
       const filePath = await invoke<string | null>("select_file", {
-        filter: "OpenPlay Portable Backup (*.openplaybackup;*.zip)|*.openplaybackup;*.zip|All Files (*.*)|*.*",
+        filter:
+          "OpenPlay Portable Backup (*.openplaybackup;*.zip)|*.openplaybackup;*.zip|All Files (*.*)|*.*"
       });
 
       if (!filePath) {
@@ -199,9 +199,7 @@ export const OpenPlayBackupTab: React.FC<OpenPlayBackupTabProps> = ({
         return;
       }
 
-      const confirmed = window.confirm(
-        t("openPlayBackupTab.confirmImport", { path: filePath })
-      );
+      const confirmed = window.confirm(t("openPlayBackupTab.confirmImport", { path: filePath }));
       if (!confirmed) {
         setIsImporting(false);
         return;
@@ -218,13 +216,13 @@ export const OpenPlayBackupTab: React.FC<OpenPlayBackupTabProps> = ({
         text: t("openPlayBackupTab.messages.importComplete", {
           count: summary.total_games,
           imported: summary.imported_count,
-          updated: summary.updated_count,
-        }),
+          updated: summary.updated_count
+        })
       });
     } catch (err: any) {
       setStatusMessage({
         type: "error",
-        text: typeof err === "string" ? err : err.message || t("openPlayBackupTab.errors.import"),
+        text: typeof err === "string" ? err : err.message || t("openPlayBackupTab.errors.import")
       });
     } finally {
       setIsImporting(false);
@@ -261,8 +259,8 @@ export const OpenPlayBackupTab: React.FC<OpenPlayBackupTabProps> = ({
             statusMessage.type === "success"
               ? "bg-emerald-500/10 border-emerald-500/20 text-emerald-300"
               : statusMessage.type === "error"
-              ? "bg-rose-500/10 border-rose-500/20 text-rose-300"
-              : "bg-blue-500/10 border-blue-500/20 text-blue-300"
+                ? "bg-rose-500/10 border-rose-500/20 text-rose-300"
+                : "bg-blue-500/10 border-blue-500/20 text-blue-300"
           }`}
         >
           {statusMessage.type === "success" ? (
@@ -420,7 +418,7 @@ export const OpenPlayBackupTab: React.FC<OpenPlayBackupTabProps> = ({
         ) : backups.length === 0 ? (
           <div className="p-8 text-center bg-white/[0.02] border border-white/5 rounded-xl text-zinc-500 text-xs">
             {t("openPlayBackupTab.empty", {
-              button: t("openPlayBackupTab.createSnapshot"),
+              button: t("openPlayBackupTab.createSnapshot")
             })}
           </div>
         ) : (
@@ -438,9 +436,7 @@ export const OpenPlayBackupTab: React.FC<OpenPlayBackupTabProps> = ({
                         : "bg-blue-500/20 text-blue-300 border border-blue-500/30"
                     }`}
                   >
-                    {b.is_automatic
-                      ? t("openPlayBackupTab.auto")
-                      : t("openPlayBackupTab.manual")}
+                    {b.is_automatic ? t("openPlayBackupTab.auto") : t("openPlayBackupTab.manual")}
                   </span>
 
                   <div className="min-w-0">

@@ -11,11 +11,7 @@ interface AddGameModalProps {
   onAddGame: (game: Partial<Game>) => void;
 }
 
-export const AddGameModal: React.FC<AddGameModalProps> = ({
-  isOpen,
-  onClose,
-  onAddGame,
-}) => {
+export const AddGameModal: React.FC<AddGameModalProps> = ({ isOpen, onClose, onAddGame }) => {
   const { t } = useTranslation();
   const [title, setTitle] = useState("");
   const [executablePath, setExecutablePath] = useState("");
@@ -35,7 +31,7 @@ export const AddGameModal: React.FC<AddGameModalProps> = ({
   const handleBrowseExe = async () => {
     try {
       const path = await invoke<string | null>("select_file", {
-        filter: "Executable (*.exe;*.lnk;*.bat;*.cmd)|*.exe;*.lnk;*.bat;*.cmd|All files (*.*)|*.*",
+        filter: "Executable (*.exe;*.lnk;*.bat;*.cmd)|*.exe;*.lnk;*.bat;*.cmd|All files (*.*)|*.*"
       });
       if (path) {
         setIsScanningExe(true);
@@ -69,11 +65,11 @@ export const AddGameModal: React.FC<AddGameModalProps> = ({
     try {
       const meta = await invoke<MetadataComparison>("fetch_metadata_from_source", {
         title: requestedTitle,
-        provider: "steam",
+        provider: "steam"
       });
       const localizedTitle = meta.title;
       if (localizedTitle) {
-        setTitle((current) => current.trim() === requestedTitle ? localizedTitle : current);
+        setTitle((current) => (current.trim() === requestedTitle ? localizedTitle : current));
       }
       if (meta.cover_image && !coverImage) setCoverImage(meta.cover_image);
       if (meta.background_image && !backgroundImage) setBackgroundImage(meta.background_image);
@@ -106,7 +102,10 @@ export const AddGameModal: React.FC<AddGameModalProps> = ({
       publisher: publisher.trim() || undefined,
       description: description.trim() || undefined,
       genres: genres
-        ? genres.split(",").map((g) => g.trim()).filter(Boolean)
+        ? genres
+            .split(",")
+            .map((g) => g.trim())
+            .filter(Boolean)
         : [],
       is_installed: true,
       is_favorite: false,
@@ -115,7 +114,7 @@ export const AddGameModal: React.FC<AddGameModalProps> = ({
       completion_status: "Auto",
       links: [],
       screenshots: [],
-      features: [],
+      features: []
     });
 
     onClose();
@@ -150,12 +149,8 @@ export const AddGameModal: React.FC<AddGameModalProps> = ({
               <Plus className="w-4 h-4" />
             </div>
             <div>
-              <h2 className="text-base font-bold text-white tracking-wide">
-                {t("addGame.title")}
-              </h2>
-              <p className="text-[11px] text-zinc-400">
-                {t("addGame.description")}
-              </p>
+              <h2 className="text-base font-bold text-white tracking-wide">{t("addGame.title")}</h2>
+              <p className="text-[11px] text-zinc-400">{t("addGame.description")}</p>
             </div>
           </div>
           <button
@@ -169,7 +164,10 @@ export const AddGameModal: React.FC<AddGameModalProps> = ({
         </div>
 
         {/* Form */}
-        <form onSubmit={handleSubmit} className="p-6 space-y-4 text-xs max-h-[75vh] overflow-y-auto">
+        <form
+          onSubmit={handleSubmit}
+          className="p-6 space-y-4 text-xs max-h-[75vh] overflow-y-auto"
+        >
           {/* Title & Auto-fetch Button */}
           <div>
             <label className="block text-zinc-300 font-semibold mb-1">
@@ -196,7 +194,9 @@ export const AddGameModal: React.FC<AddGameModalProps> = ({
                 ) : (
                   <Sparkles className="w-3.5 h-3.5 theme-accent-text" />
                 )}
-                <span>{isFetchingMeta ? t("addGame.fetchingMetadata") : t("addGame.autoFetch")}</span>
+                <span>
+                  {isFetchingMeta ? t("addGame.fetchingMetadata") : t("addGame.autoFetch")}
+                </span>
               </button>
             </div>
           </div>
@@ -225,7 +225,9 @@ export const AddGameModal: React.FC<AddGameModalProps> = ({
                 ) : (
                   <FileCode className="w-3.5 h-3.5 theme-accent-text" />
                 )}
-                <span>{isScanningExe ? t("addGame.scanningExecutable") : t("addGame.browseExecutable")}</span>
+                <span>
+                  {isScanningExe ? t("addGame.scanningExecutable") : t("addGame.browseExecutable")}
+                </span>
               </button>
             </div>
           </div>

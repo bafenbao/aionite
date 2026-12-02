@@ -9,7 +9,7 @@ interface DynamicBackgroundProps {
 export const DynamicBackground: React.FC<DynamicBackgroundProps> = ({
   src: targetSrc,
   blur = 28,
-  opacity = 0.75,
+  opacity = 0.75
 }) => {
   const [activeSrc, setActiveSrc] = useState<string | null>(targetSrc || null);
   const [incomingSrc, setIncomingSrc] = useState<string | null>(null);
@@ -115,11 +115,7 @@ export const DynamicBackground: React.FC<DynamicBackgroundProps> = ({
       style={{ contain: "strict" }}
     >
       {/* 1. Base Layer (Current Settled Game Background) */}
-      {activeSrc && (
-        <div className="absolute inset-0 z-0">
-          {renderMedia(activeSrc, "active")}
-        </div>
-      )}
+      {activeSrc && <div className="absolute inset-0 z-0">{renderMedia(activeSrc, "active")}</div>}
 
       {/* 2. Incoming Layer (Smooth 350ms fade-in over the base without flash) */}
       {incomingSrc && (

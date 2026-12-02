@@ -3,7 +3,7 @@ import { invoke } from "@tauri-apps/api/core";
 import { useTranslation } from "react-i18next";
 import { getCurrentWindow } from "./utils/ipc";
 import { listen } from "@tauri-apps/api/event";
-import { Game, GameTrailer } from "./types/game";
+import { Game } from "./types/game";
 import { LibraryIntegration } from "./types/integration";
 import { AppConfig, DEFAULT_APP_CONFIG } from "./types/config";
 import {
@@ -12,7 +12,7 @@ import {
   StatusFilter,
   SortOption,
   SortDirection,
-  GroupByOption,
+  GroupByOption
 } from "./components/TopNav";
 import { GameGrid } from "./components/GameGrid";
 import { GameDetails } from "./components/GameDetails";
@@ -29,7 +29,7 @@ import { SteamGridDBModal } from "./components/SteamGridDBModal";
 import { TrailerModal } from "./components/TrailerModal";
 import { SaveManagerModal } from "./components/SaveManagerModal";
 import { NewerCloudSaveModal } from "./components/NewerCloudSaveModal";
-import { CloudSaveSnapshot, PreLaunchSaveCheck } from "./types/saves";
+import { CloudSaveSnapshot } from "./types/saves";
 import { DynamicBackground } from "./components/DynamicBackground";
 import { AchievementHunterHub } from "./components/AchievementHunterHub";
 import { HunterProfile } from "./types/achievement";
@@ -37,28 +37,20 @@ import { mergeDuplicateGames, findMergeCandidate } from "./utils/merger";
 import { Gamepad2, Loader2, Sparkles, RefreshCw } from "lucide-react";
 import { resolveImageSrc } from "./utils/image";
 import { parseLastPlayedMs } from "./utils/date";
-import { applyTheme, removeCustomTheme } from "./utils/themeEngine";
-import { ThemeInfo, ThemeMode } from "./types/themes";
 import { UpdateCheckResult } from "./types/update";
 import { pluginRuntime } from "./utils/pluginRuntime";
 import { GamepadProvider } from "./contexts/GamepadContext";
 import { ConsoleModeRoot } from "./components/console/ConsoleModeRoot";
 import { getSourceDisplayName } from "./i18n";
+import { useAppConfig } from "./hooks/useAppConfig";
+import { useConsoleMode } from "./hooks/useConsoleMode";
+import type { ContextMenuState } from "./hooks/useConsoleMode";
+import { useLibraryFilters } from "./hooks/useLibraryFilters";
+import { useConfigAutoPersist } from "./hooks/useConfigAutoPersist";
+import { useLiveLibrarySync } from "./hooks/useLiveLibrarySync";
+import { useLibraryActions } from "./hooks/useLibraryActions";
+import type { FullRefreshProgress } from "./hooks/useLibraryActions";
 import "./App.css";
-
-interface ScanResult {
-  count: number;
-  installed: number;
-  uninstalled: number;
-}
-
-interface FullRefreshProgress {
-  current: number;
-  total: number;
-  phase: string;
-  message: string;
-  game_title?: string;
-}
 
 const COMPLETION_STATUS_TRANSLATION_KEYS = {
   Auto: "app.statuses.auto",
@@ -74,11 +66,11 @@ const COMPLETION_STATUS_TRANSLATION_KEYS = {
   Beaten: "app.statuses.beaten",
   Hunting: "app.statuses.hunting",
   Mastered: "app.statuses.mastered",
-  Forgotten: "app.statuses.forgotten",
+  Forgotten: "app.statuses.forgotten"
 } as const;
 
 export function App() {
-  const { i18n: appI18n, t: appT } = useTranslation();
+  const { t: appT } = useTranslation();
   const appTRef = useRef(appT);
   appTRef.current = appT;
   const [games, setGames] = useState<Game[]>([]);
@@ -113,207 +105,57 @@ export function App() {
     }
   }, [selectedGameId]);
 
-  const [searchQuery, setSearchQuery] = useState("");
-  const [viewMode, setViewMode] = useState<ViewMode>("split");
-  const [showFavoritesOnly, setShowFavoritesOnly] = useState(false);
-  const [statusFilter, setStatusFilter] = useState<StatusFilter>("all");
-  const [sortBy, setSortBy] = useState<SortOption>("playtime");
-  const [sortDirection, setSortDirection] = useState<SortDirection>("desc");
-  const [groupBy, setGroupBy] = useState<GroupByOption>(() => {
-    const saved = localStorage.getItem("openplay_group_by");
-    return (saved as GroupByOption) || "none";
-  });
+  // Library filters, sort/view controls, badge counts and filter-menu aggregations.
+  const {
+    searchQuery,
+    setSearchQuery,
+    viewMode,
+    setViewMode,
+    showFavoritesOnly,
+    setShowFavoritesOnly,
+    statusFilter,
+    setStatusFilter,
+    sortBy,
+    setSortBy,
+    sortDirection,
+    setSortDirection,
+    groupBy,
+    setGroupBy,
+    handleGroupByChange,
+    selectedGenres,
+    setSelectedGenres,
+    selectedDevelopers,
+    setSelectedDevelopers,
+    selectedSources,
+    setSelectedSources,
+    showHiddenGames,
+    showHiddenOnly,
+    handleToggleShowHidden,
+    handleToggleHiddenOnly,
+    handleToggleGenre,
+    handleToggleDeveloper,
+    handleToggleSource,
+    handleResetFilters,
+    activeFilterCount,
+    totalCount,
+    installedCount,
+    uninstalledCount,
+    favoritesCount,
+    hiddenGamesCount,
+    availableGenres,
+    availableDevelopers,
+    availableSources
+  } = useLibraryFilters(games);
 
-  const handleGroupByChange = (newGroup: GroupByOption) => {
-    setGroupBy(newGroup);
-    localStorage.setItem("openplay_group_by", newGroup);
-  };
-
-  // Advanced Filters state (Tags, Developers, Libraries)
-  const [selectedGenres, setSelectedGenres] = useState<string[]>([]);
-  const [selectedDevelopers, setSelectedDevelopers] = useState<string[]>([]);
-  const [selectedSources, setSelectedSources] = useState<string[]>([]);
-  const [showHiddenGames, setShowHiddenGames] = useState(() => {
-    return localStorage.getItem("openplay_show_hidden") === "true";
-  });
-  const [showHiddenOnly, setShowHiddenOnly] = useState(false);
-
-  const handleToggleShowHidden = () => {
-    setShowHiddenGames((prev) => {
-      const next = !prev;
-      localStorage.setItem("openplay_show_hidden", String(next));
-      return next;
-    });
-  };
-
-  const handleToggleHiddenOnly = () => {
-    setShowHiddenOnly((prev) => !prev);
-  };
-
-  // Application Config & Persistence
-  const [appConfig, setAppConfig] = useState<AppConfig>(DEFAULT_APP_CONFIG);
-  const isConfigLoadedRef = useRef(false);
-  const isApplyingRemoteConfigRef = useRef(false);
-  const saveConfigTimeoutRef = useRef<number | null>(null);
-
-  useEffect(() => {
-    const language = appConfig.language === "en" ? "en" : "zh-CN";
-    if (appI18n.resolvedLanguage !== language) {
-      void appI18n.changeLanguage(language);
-    }
-  }, [appConfig.language, appI18n]);
-
-  useEffect(() => {
-    document.title = appT("app.title");
-  }, [appT, appI18n.resolvedLanguage]);
-
-  // Apply user-configured theme accent, panel tint, and modal backdrop to document CSS variables
-  useEffect(() => {
-    const accent = appConfig.accent_color || "#783efe";
-    const tint = appConfig.panel_tint || "#0e0e11";
-    const modalOpacity = `${Math.round((appConfig.modal_backdrop_opacity ?? 0.45) * 100)}%`;
-    const modalBlur = `${appConfig.modal_backdrop_blur ?? 8}px`;
-    document.documentElement.style.setProperty("--app-accent-color", accent);
-    document.documentElement.style.setProperty("--app-panel-tint", tint);
-    document.documentElement.style.setProperty("--accent", accent);
-    document.documentElement.style.setProperty("--modal-backdrop-opacity", modalOpacity);
-    document.documentElement.style.setProperty("--modal-backdrop-blur", modalBlur);
-  }, [
-    appConfig.accent_color,
-    appConfig.panel_tint,
-    appConfig.modal_backdrop_opacity,
-    appConfig.modal_backdrop_blur,
-  ]);
-
-  // Console Mode state & dual-mode theme switching
-  const [isConsoleMode, setIsConsoleMode] = useState(false);
-  const isConsoleModeRef = useRef(false);
-  const wasFullscreenBeforeConsoleRef = useRef(false);
-  const [activeConsoleTheme, setActiveConsoleTheme] = useState<ThemeInfo | null>(null);
-  const [themesInitialMode, setThemesInitialMode] = useState<ThemeMode>("desktop");
-
-  useEffect(() => {
-    isConsoleModeRef.current = isConsoleMode;
-  }, [isConsoleMode]);
-
-  const applyActiveThemeForMode = useCallback(async (mode: ThemeMode) => {
-    try {
-      const themes = await invoke<ThemeInfo[]>("get_installed_themes");
-      const modeThemes = themes.filter(
-        (t) => (t.manifest.mode || "desktop") === mode
-      );
-      const fallbackId = mode === "console" ? "console-default" : "default";
-      const active =
-        modeThemes.find((t) => t.is_active) ||
-        modeThemes.find((t) => t.manifest.id === fallbackId) ||
-        modeThemes[0];
-      if (mode === "console") {
-        setActiveConsoleTheme(active || null);
-      }
-      if (active) {
-        applyTheme(active, mode);
-      }
-    } catch (err) {
-      console.warn(`Failed to apply active ${mode} theme:`, err);
-    }
-  }, []);
-
-  const appConfigRef = useRef<AppConfig>(appConfig);
-  useEffect(() => {
-    appConfigRef.current = appConfig;
-  }, [appConfig]);
-
-  const enterConsoleMode = useCallback(async (displayIdOverride?: string | null) => {
-    if (isConsoleModeRef.current) return;
-    setIsDrawerOpen(false);
-    setContextMenu(null);
-    try {
-      const win = getCurrentWindow();
-      const currentlyFs = await win.isFullscreen().catch(() => false);
-      wasFullscreenBeforeConsoleRef.current = currentlyFs;
-      const targetDisplayId =
-        displayIdOverride ?? appConfigRef.current.console_display_id ?? "auto";
-      if (!currentlyFs || (targetDisplayId && targetDisplayId !== "auto")) {
-        await win.setFullscreen(true, targetDisplayId || undefined);
-      }
-      const targetAudioId = appConfigRef.current.console_audio_output_id ?? "auto";
-      if (targetAudioId && targetAudioId !== "auto") {
-        await win.setAudioOutput(targetAudioId).catch(() => {});
-      }
-    } catch (err) {
-      console.warn("Could not toggle native fullscreen for Console Mode:", err);
-    }
-    setIsConsoleMode(true);
-    await applyActiveThemeForMode("console");
-  }, [applyActiveThemeForMode]);
-
-  const exitConsoleMode = useCallback(async () => {
-    if (!isConsoleModeRef.current) return;
-    setIsConsoleMode(false);
-    setIsHunterHubOpen(false);
-    try {
-      const win = getCurrentWindow();
-      await win.restoreAudioOutput().catch(() => {});
-      await win.setFullscreen(false);
-      if (wasFullscreenBeforeConsoleRef.current) {
-        await win.setFullscreen(true);
-      }
-    } catch (err) {
-      console.warn("Could not restore window fullscreen state:", err);
-    }
-    await applyActiveThemeForMode("desktop");
-  }, [applyActiveThemeForMode]);
-
-  // Global F12 Hotkey to toggle Console Mode
-  useEffect(() => {
-    const handleConsoleHotkey = (e: KeyboardEvent) => {
-      if (e.key === "F12") {
-        e.preventDefault();
-        if (isConsoleModeRef.current) {
-          exitConsoleMode();
-        } else {
-          enterConsoleMode();
-        }
-      }
-    };
-    window.addEventListener("keydown", handleConsoleHotkey);
-    return () => window.removeEventListener("keydown", handleConsoleHotkey);
-  }, [enterConsoleMode, exitConsoleMode]);
-
-  // Load and apply installed active desktop theme on startup
-  useEffect(() => {
-    applyActiveThemeForMode("desktop");
-  }, [applyActiveThemeForMode]);
-
-  const [showEmergencyResetToast, setShowEmergencyResetToast] = useState(false);
-
-  // Global Anti-Softlock Hotkey (Ctrl+Shift+F8) to force-revert active mode to immutable built-in default theme
-  useEffect(() => {
-    const handleEmergencyReset = async (e: KeyboardEvent) => {
-      if (e.ctrlKey && e.shiftKey && e.key === "F8") {
-        e.preventDefault();
-        const mode: ThemeMode = isConsoleModeRef.current ? "console" : "desktop";
-        const defaultId = mode === "console" ? "console-default" : "default";
-        console.warn(`[Anti-Softlock] Emergency ${mode} theme reset triggered (Ctrl+Shift+F8)`);
-        try {
-          if (mode === "console") {
-            await invoke("set_active_console_theme", { themeId: defaultId });
-          } else {
-            await invoke("set_active_theme", { themeId: defaultId });
-          }
-          removeCustomTheme();
-          await applyActiveThemeForMode(mode);
-          setShowEmergencyResetToast(true);
-          setTimeout(() => setShowEmergencyResetToast(false), 5000);
-        } catch (err) {
-          console.error("Failed to execute emergency theme reset:", err);
-        }
-      }
-    };
-
-    window.addEventListener("keydown", handleEmergencyReset);
-    return () => window.removeEventListener("keydown", handleEmergencyReset);
-  }, [applyActiveThemeForMode]);
+  // Application Config & Persistence (state, SQLite persistence refs, language/title/theme side effects)
+  const {
+    appConfig,
+    setAppConfig,
+    appConfigRef,
+    isConfigLoadedRef,
+    isApplyingRemoteConfigRef,
+    saveConfigTimeoutRef
+  } = useAppConfig();
 
   // Default cardWidth to 108 for 7 columns, persist in localStorage
   const [cardWidth, setCardWidth] = useState(() => {
@@ -328,16 +170,6 @@ export function App() {
   });
 
   const [isLoading, setIsLoading] = useState(true);
-  const [isScanning, setIsScanning] = useState(false);
-  const [isSyncingMetadata, setIsSyncingMetadata] = useState(false);
-  const [isFullRefreshing, setIsFullRefreshing] = useState(false);
-  const [fullRefreshProgress, setFullRefreshProgress] = useState<FullRefreshProgress | null>(null);
-  const [isLaunchingId, setIsLaunchingId] = useState<string | null>(null);
-  const [runningGameIds, setRunningGameIds] = useState<string[]>([]);
-  const [isFetchingMetaId, setIsFetchingMetaId] = useState<string | null>(null);
-  const [refreshingGameIds, setRefreshingGameIds] = useState<string[]>([]);
-  const lastLiveSyncRef = useRef<number>(0);
-  const revalidatedGamesRef = useRef<Map<string, number>>(new Map());
   const minimizeOnLaunchRef = useRef<boolean>(false);
   useEffect(() => {
     minimizeOnLaunchRef.current = Boolean(appConfig.minimize_on_game_launch);
@@ -361,11 +193,7 @@ export function App() {
   };
 
   // Context Menu state
-  const [contextMenu, setContextMenu] = useState<{
-    game: Game;
-    x: number;
-    y: number;
-  } | null>(null);
+  const [contextMenu, setContextMenu] = useState<ContextMenuState | null>(null);
 
   // Modals triggered from context menu
   const [steamGridDBGame, setSteamGridDBGame] = useState<Game | null>(null);
@@ -383,13 +211,16 @@ export function App() {
   const [hunterProfile, setHunterProfile] = useState<HunterProfile | null>(null);
 
   const achievementSummaryMap = useMemo(() => {
-    const map: Record<string, { total_achievements: number; unlocked_achievements: number; is_perfect: boolean }> = {};
+    const map: Record<
+      string,
+      { total_achievements: number; unlocked_achievements: number; is_perfect: boolean }
+    > = {};
     if (hunterProfile?.games_summaries) {
       for (const s of hunterProfile.games_summaries) {
         map[s.game_id] = {
           total_achievements: s.total_achievements,
           unlocked_achievements: s.unlocked_achievements,
-          is_perfect: s.is_perfect,
+          is_perfect: s.is_perfect
         };
       }
     }
@@ -402,35 +233,38 @@ export function App() {
       setHunterProfile(data);
     } catch (e) {}
   };
-
-  // Steam Integration state
-  const [steamIntegration, setSteamIntegration] = useState<LibraryIntegration>({
-    provider: "steam",
-    is_authenticated: false,
-    import_installed: true,
-    import_uninstalled: true,
-    sync_playtime: true,
+  // Console Mode state, theme switching, hotkeys and the shared config-save handler.
+  const {
+    isConsoleMode,
+    isConsoleModeRef,
+    activeConsoleTheme,
+    setActiveConsoleTheme,
+    themesInitialMode,
+    setThemesInitialMode,
+    applyActiveThemeForMode,
+    enterConsoleMode,
+    exitConsoleMode,
+    showEmergencyResetToast,
+    handleSaveAppConfig
+  } = useConsoleMode({
+    appConfigRef,
+    setAppConfig,
+    setViewMode,
+    setIsDrawerOpen,
+    setContextMenu,
+    setIsHunterHubOpen
   });
-  const [isAuthenticatingSteam, setIsAuthenticatingSteam] = useState(false);
 
-  // Epic Games Integration state
-  const [epicIntegration, setEpicIntegration] = useState<LibraryIntegration>({
-    provider: "epic",
-    is_authenticated: false,
-    import_installed: true,
-    import_uninstalled: true,
-    sync_playtime: false,
-  });
-  const [isAuthenticatingEpic, setIsAuthenticatingEpic] = useState(false);
-  const [isScanningEpic, setIsScanningEpic] = useState(false);
-  const [isSyncingRa, setIsSyncingRa] = useState(false);
   const [isWindowMaximized, setIsWindowMaximized] = useState(false);
 
   useEffect(() => {
     if (typeof window === "undefined" || !("__TAURI_INTERNALS__" in window)) return;
     try {
       const appWindow = getCurrentWindow();
-      appWindow.isMaximized().then(setIsWindowMaximized).catch(() => {});
+      appWindow
+        .isMaximized()
+        .then(setIsWindowMaximized)
+        .catch(() => {});
       const unlisten = appWindow.onResized(async () => {
         try {
           setIsWindowMaximized(await appWindow.isMaximized());
@@ -464,7 +298,7 @@ export function App() {
         }>("get_games_page", {
           limit: pageSize,
           offset,
-          includeHeavyFields: false,
+          includeHeavyFields: false
         });
         if (!page || !Array.isArray(page.games)) break;
         collected.push(...page.games);
@@ -487,53 +321,50 @@ export function App() {
     hydratedGamesRef.current = hydratedGames;
   }, [hydratedGames]);
 
-  const hydrateGameById = useCallback(
-    async (gameId: string, siblingIds?: string[]) => {
-      if (!gameId) return;
-      const fetchOne = async (id: string): Promise<Game | null> => {
-        if (hydratedGamesRef.current[id]) return hydratedGamesRef.current[id];
-        if (hydratingIdsRef.current.has(id)) return null;
-        hydratingIdsRef.current.add(id);
-        try {
-          const full = await invoke<Game | null>("get_game_by_id", { gameId: id });
-          if (full) {
-            setHydratedGames((prev) => {
-              const keys = Object.keys(prev).filter((k) => k !== full.id);
-              const next: Record<string, Game> = {};
-              // Keep at most 15 previous entries + the new entry = 16 max
-              const startIdx = Math.max(0, keys.length - 15);
-              for (let i = startIdx; i < keys.length; i++) {
-                next[keys[i]] = prev[keys[i]];
-              }
-              next[full.id] = full;
-              return next;
-            });
-          }
-          return full;
-        } catch {
-          return null;
-        } finally {
-          hydratingIdsRef.current.delete(id);
+  const hydrateGameById = useCallback(async (gameId: string, siblingIds?: string[]) => {
+    if (!gameId) return;
+    const fetchOne = async (id: string): Promise<Game | null> => {
+      if (hydratedGamesRef.current[id]) return hydratedGamesRef.current[id];
+      if (hydratingIdsRef.current.has(id)) return null;
+      hydratingIdsRef.current.add(id);
+      try {
+        const full = await invoke<Game | null>("get_game_by_id", { gameId: id });
+        if (full) {
+          setHydratedGames((prev) => {
+            const keys = Object.keys(prev).filter((k) => k !== full.id);
+            const next: Record<string, Game> = {};
+            // Keep at most 15 previous entries + the new entry = 16 max
+            const startIdx = Math.max(0, keys.length - 15);
+            for (let i = startIdx; i < keys.length; i++) {
+              next[keys[i]] = prev[keys[i]];
+            }
+            next[full.id] = full;
+            return next;
+          });
         }
-      };
+        return full;
+      } catch {
+        return null;
+      } finally {
+        hydratingIdsRef.current.delete(id);
+      }
+    };
 
-      const primary = await fetchOne(gameId);
-      // If a merged game's primary copy lacks description or trailers, also hydrate siblings
-      // so merged metadata inheritance populates identically in both Desktop and Console Mode.
-      if (
-        siblingIds &&
-        siblingIds.length > 0 &&
-        (!primary?.description?.trim() || !primary?.trailers?.length)
-      ) {
-        for (const sibId of siblingIds.slice(0, 2)) {
-          if (sibId && sibId !== gameId) {
-            await fetchOne(sibId);
-          }
+    const primary = await fetchOne(gameId);
+    // If a merged game's primary copy lacks description or trailers, also hydrate siblings
+    // so merged metadata inheritance populates identically in both Desktop and Console Mode.
+    if (
+      siblingIds &&
+      siblingIds.length > 0 &&
+      (!primary?.description?.trim() || !primary?.trailers?.length)
+    ) {
+      for (const sibId of siblingIds.slice(0, 2)) {
+        if (sibId && sibId !== gameId) {
+          await fetchOne(sibId);
         }
       }
-    },
-    []
-  );
+    }
+  }, []);
 
   // Load games, application config and integration state on mount
   const loadInitialData = async () => {
@@ -612,7 +443,10 @@ export function App() {
         if (storedLastId && list.some((g) => g.id === storedLastId)) {
           setSelectedGameId(storedLastId);
           selectedGameIdRef.current = storedLastId;
-        } else if (!selectedGameIdRef.current || !list.some((g) => g.id === selectedGameIdRef.current)) {
+        } else if (
+          !selectedGameIdRef.current ||
+          !list.some((g) => g.id === selectedGameIdRef.current)
+        ) {
           const retro = list.find((g) => g.title.toLowerCase().includes("retroarch"));
           const fallback = retro ? retro.id : list[0].id;
           setSelectedGameId(fallback);
@@ -640,39 +474,12 @@ export function App() {
     }
   };
 
-  // Auto-persist session & layout state to SQLite config
-  useEffect(() => {
-    if (!isConfigLoadedRef.current || isApplyingRemoteConfigRef.current) return;
-
-    if (saveConfigTimeoutRef.current) clearTimeout(saveConfigTimeoutRef.current);
-    saveConfigTimeoutRef.current = window.setTimeout(() => {
-      setAppConfig((prev) => {
-        const updated: AppConfig = {
-          ...prev,
-          last_selected_game_id: selectedGameId,
-          view_mode: viewMode,
-          card_width: cardWidth,
-          grid_width_percent: gridWidthPercent,
-          status_filter: statusFilter,
-          sort_by: sortBy,
-          sort_direction: sortDirection,
-          group_by: groupBy,
-          show_favorites_only: showFavoritesOnly,
-          selected_genres: selectedGenres,
-          selected_developers: selectedDevelopers,
-          selected_sources: selectedSources,
-        };
-        invoke("save_app_config", { config: updated }).catch((e) =>
-          console.warn("Failed to persist app config:", e)
-        );
-        return updated;
-      });
-    }, 500);
-
-    return () => {
-      if (saveConfigTimeoutRef.current) clearTimeout(saveConfigTimeoutRef.current);
-    };
-  }, [
+  // Auto-persist session & layout state to SQLite config (debounced; suppressed during remote config apply)
+  useConfigAutoPersist({
+    isConfigLoadedRef,
+    isApplyingRemoteConfigRef,
+    saveConfigTimeoutRef,
+    setAppConfig,
     selectedGameId,
     viewMode,
     cardWidth,
@@ -684,8 +491,8 @@ export function App() {
     showFavoritesOnly,
     selectedGenres,
     selectedDevelopers,
-    selectedSources,
-  ]);
+    selectedSources
+  });
 
   useEffect(() => {
     loadInitialData();
@@ -710,9 +517,7 @@ export function App() {
         if (lastPlayed) {
           setGames((prev) =>
             prev.map((g) =>
-              g.id === id
-                ? { ...g, last_played: lastPlayed, played_on_other_device: false }
-                : g
+              g.id === id ? { ...g, last_played: lastPlayed, played_on_other_device: false } : g
             )
           );
         }
@@ -741,7 +546,9 @@ export function App() {
       setIsLaunchingId((curr) => (curr === id ? null : curr));
 
       if (minimizeOnLaunchRef.current || isConsoleModeRef.current) {
-        getCurrentWindow().restore().catch(() => {});
+        getCurrentWindow()
+          .restore()
+          .catch(() => {});
       }
       setGames((prev) =>
         prev.map((g) => {
@@ -750,7 +557,7 @@ export function App() {
               ...g,
               playtime_seconds: g.playtime_seconds + elapsed_seconds,
               last_played,
-              played_on_other_device: false,
+              played_on_other_device: false
             };
           }
           return g;
@@ -759,7 +566,8 @@ export function App() {
 
       invoke<Game | null>("get_game_by_id", { gameId: id })
         .then((stopped) => {
-          if (stopped) pluginRuntime.emit("game:exit", { game: stopped, durationSeconds: elapsed_seconds });
+          if (stopped)
+            pluginRuntime.emit("game:exit", { game: stopped, durationSeconds: elapsed_seconds });
         })
         .catch(() => {});
 
@@ -767,9 +575,7 @@ export function App() {
       window.setTimeout(() => {
         invoke<Game>("refresh_game_live_data", { gameId: id })
           .then((updated) => {
-            setGames((prev) =>
-              prev.map((g) => (g.id === id ? { ...g, ...updated } : g))
-            );
+            setGames((prev) => prev.map((g) => (g.id === id ? { ...g, ...updated } : g)));
             loadHunterStats();
           })
           .catch(() => {
@@ -924,985 +730,16 @@ export function App() {
     };
   }, []);
 
-  const [isWindowFocused, setIsWindowFocused] = useState<boolean>(() =>
-    typeof document !== "undefined" ? document.hasFocus() : true
-  );
-
-  useEffect(() => {
-    const onFocus = () => setIsWindowFocused(true);
-    const onBlur = () => setIsWindowFocused(false);
-    window.addEventListener("focus", onFocus);
-    window.addEventListener("blur", onBlur);
-    return () => {
-      window.removeEventListener("focus", onFocus);
-      window.removeEventListener("blur", onBlur);
-    };
-  }, []);
-
-  // Zero-GPU In-Game Hibernate: pause all background videos immediately when launching/playing,
-  // and freeze all CSS animations & blur shaders once the game is running on top (or window loses focus).
-  useEffect(() => {
-    const isGameSessionActive = runningGameIds.length > 0 || isLaunchingId !== null;
-    const shouldFreezeAnimations =
-      runningGameIds.length > 0 && (!isLaunchingId || !isWindowFocused);
-
-    if (shouldFreezeAnimations) {
-      document.documentElement.dataset.gameRunning = "true";
-    } else {
-      delete document.documentElement.dataset.gameRunning;
-    }
-
-    if (isGameSessionActive) {
-      document.querySelectorAll<HTMLVideoElement>("video").forEach((v) => {
-        if (!v.paused) {
-          v.dataset.pausedForGame = "true";
-          v.pause();
-        }
-      });
-    } else {
-      document
-        .querySelectorAll<HTMLVideoElement>('video[data-paused-for-game="true"]')
-        .forEach((v) => {
-          delete v.dataset.pausedForGame;
-          if (v.dataset.inView !== "false") {
-            v.play().catch(() => {});
-          }
-        });
-    }
-  }, [runningGameIds.length, isLaunchingId, isWindowFocused]);
-
-  // Periodic sync of running games to guarantee immediate state reconciliation
-  useEffect(() => {
-    if (runningGameIds.length === 0) return;
-
-    const interval = setInterval(async () => {
-      try {
-        const activeIds = await invoke<string[]>("get_running_games");
-        setRunningGameIds((prev) => {
-          const filtered = prev.filter((id) => activeIds.includes(id));
-          if (filtered.length !== prev.length) {
-            if (
-              filtered.length === 0 &&
-              (minimizeOnLaunchRef.current || isConsoleModeRef.current)
-            ) {
-              getCurrentWindow().restore().catch(() => {});
-            }
-            return filtered;
-          }
-          return prev;
-        });
-      } catch (err) {
-        console.error("Failed to sync running games:", err);
-      }
-    }, 2000);
-
-    return () => clearInterval(interval);
-  }, [runningGameIds]);
-
-  // "Living Library" Smart Auto-Freshness (Zero 24/7 Polling)
-  // 1) Startup + Window Focus Throttled Live Pulse (playtimes & last_played across Steam & Epic, 15m cooldown)
-  // 2) One-Time Active Library Achievement Warmup (installed or played Steam/Epic games)
-  useEffect(() => {
-    if (isLoading) return;
-
-    const LIVE_PULSE_COOLDOWN_MS = 15 * 60 * 1000;
-
-    const pulseLivePlaytimes = async () => {
-      const now = Date.now();
-      if (now - lastLiveSyncRef.current < LIVE_PULSE_COOLDOWN_MS) return;
-      lastLiveSyncRef.current = now;
-      try {
-        await invoke<number>("sync_live_playtimes");
-      } catch (e) {
-        // Non-fatal silent background pulse
-      }
-    };
-
-    const artworkOptimizeTimer = window.setTimeout(() => {
-      invoke<number>("optimize_animated_artwork").catch(() => {});
-    }, 1000);
-
-    const startupPulseTimer = window.setTimeout(() => {
-      pulseLivePlaytimes();
-    }, 2500);
-
-    const warmupTimer = window.setTimeout(() => {
-      invoke<number>("warmup_active_achievements")
-        .then((indexed) => {
-          if (indexed > 0) {
-            loadHunterStats();
-          }
-        })
-        .catch(() => {});
-    }, 3500);
-
-    const handleWindowFocus = () => {
-      if (document.visibilityState === "visible") {
-        pulseLivePlaytimes();
-      }
-    };
-
-    window.addEventListener("focus", handleWindowFocus);
-    document.addEventListener("visibilitychange", handleWindowFocus);
-
-    return () => {
-      clearTimeout(artworkOptimizeTimer);
-      clearTimeout(startupPulseTimer);
-      clearTimeout(warmupTimer);
-      window.removeEventListener("focus", handleWindowFocus);
-      document.removeEventListener("visibilitychange", handleWindowFocus);
-    };
-  }, [isLoading]);
-
-  // 3) Debounced On-Select Stale-While-Revalidate (900ms settle, 30m TTL per game)
-  const gamesRef = useRef<Game[]>(games);
-  gamesRef.current = games;
-
-  useEffect(() => {
-    if (!selectedGameId || isLoading) return;
-    const game = gamesRef.current.find((g) => g.id === selectedGameId);
-    if (!game) return;
-
-    const src = game.source.toLowerCase();
-    if (src !== "steam" && src !== "epic") return;
-    if (!game.is_installed && (game.playtime_seconds || 0) === 0) return;
-
-    const REVALIDATE_TTL_MS = 30 * 60 * 1000;
-    const lastChecked = revalidatedGamesRef.current.get(game.id) || 0;
-    if (Date.now() - lastChecked < REVALIDATE_TTL_MS) return;
-
-    const timer = window.setTimeout(() => {
-      revalidatedGamesRef.current.set(game.id, Date.now());
-      invoke("sync_game_achievements", { gameId: game.id })
-        .then(() => loadHunterStats())
-        .catch(() => {});
-    }, 900);
-
-    return () => clearTimeout(timer);
-  }, [selectedGameId, isLoading]);
-
-  // Scan Steam Library with return count
-  const handleScanLibrary = async (): Promise<ScanResult> => {
-    try {
-      setIsScanning(true);
-      const res = await invoke<ScanResult>("scan_steam_library");
-      const list = await fetchGamesPaginated();
-      setGames(list);
-      const integration = await invoke<LibraryIntegration>("get_steam_integration");
-      if (integration) setSteamIntegration(integration);
-
-      const currentSelected = selectedGameIdRef.current;
-      if (list.length > 0 && (!currentSelected || !list.some((g) => g.id === currentSelected))) {
-        const retro = list.find((g) => g.title.toLowerCase().includes("retroarch"));
-        const fallbackId = retro ? retro.id : list[0].id;
-        handleSelectGame(fallbackId);
-      }
-      return res;
-    } catch (err) {
-      console.error("Error scanning Steam library:", err);
-      throw err;
-    } finally {
-      setIsScanning(false);
-    }
-  };
-
-  // Clear all games from database
-  const handleClearLibrary = async () => {
-    try {
-      await invoke("clear_all_games");
-      setGames([]);
-      setSelectedGameId(null);
-      selectedGameIdRef.current = null;
-      try {
-        localStorage.removeItem("openplay_last_selected_game_id");
-      } catch {}
-    } catch (err) {
-      console.error("Error clearing library:", err);
-    }
-  };
-
-  // Steam Auth Handlers
-  const handleOpenSteamLogin = async () => {
-    try {
-      setIsAuthenticatingSteam(true);
-      await invoke("open_steam_login_window");
-    } catch (err) {
-      console.error("Failed to open Steam login window:", err);
-      alert(appTRef.current("app.errors.steamLogin", { error: String(err) }));
-    } finally {
-      setIsAuthenticatingSteam(false);
-    }
-  };
-
-  const handleAuthenticateSteamManual = async (idOrVanity: string) => {
-    try {
-      setIsAuthenticatingSteam(true);
-      const updated = await invoke<LibraryIntegration>("authenticate_steam_account", { idOrVanity });
-      setSteamIntegration(updated);
-      await handleScanLibrary();
-    } catch (err) {
-      console.error("Failed to authenticate Steam:", err);
-      alert(appTRef.current("app.errors.steamAuthentication", { error: String(err) }));
-    } finally {
-      setIsAuthenticatingSteam(false);
-    }
-  };
-
-  const handleLogoutSteam = async () => {
-    try {
-      const updated = await invoke<LibraryIntegration>("logout_steam");
-      setSteamIntegration(updated);
-    } catch (err) {
-      console.error("Failed to log out of Steam:", err);
-    }
-  };
-
-  const handleSaveSteamIntegration = async (updated: LibraryIntegration) => {
-    try {
-      await invoke("save_steam_integration", { integration: updated });
-      setSteamIntegration(updated);
-    } catch (err) {
-      console.error("Failed to save integration settings:", err);
-    }
-  };
-
-  // Epic Games Auth & Sync Handlers
-  const handleScanEpicLibrary = async (): Promise<ScanResult> => {
-    try {
-      setIsScanningEpic(true);
-      const res = await invoke<ScanResult>("scan_epic_library");
-      const list = await fetchGamesPaginated();
-      setGames(list);
-      const integration = await invoke<LibraryIntegration>("get_epic_integration");
-      if (integration) setEpicIntegration(integration);
-
-      const currentSelected = selectedGameIdRef.current;
-      if (list.length > 0 && (!currentSelected || !list.some((g) => g.id === currentSelected))) {
-        const retro = list.find((g) => g.title.toLowerCase().includes("retroarch"));
-        const fallbackId = retro ? retro.id : list[0].id;
-        handleSelectGame(fallbackId);
-      }
-      return res;
-    } catch (err) {
-      console.error("Error scanning Epic library:", err);
-      throw err;
-    } finally {
-      setIsScanningEpic(false);
-    }
-  };
-
-  const handleOpenEpicLogin = async () => {
-    try {
-      setIsAuthenticatingEpic(true);
-      await invoke("open_epic_login_window");
-    } catch (err) {
-      console.error("Failed to open Epic login window:", err);
-      alert(appTRef.current("app.errors.epicLogin", { error: String(err) }));
-    } finally {
-      setIsAuthenticatingEpic(false);
-    }
-  };
-
-  const handleAuthenticateEpicManual = async (code: string) => {
-    try {
-      setIsAuthenticatingEpic(true);
-      const updated = await invoke<LibraryIntegration>("authenticate_epic_code", { code });
-      setEpicIntegration(updated);
-      await handleScanEpicLibrary();
-    } catch (err) {
-      console.error("Failed to authenticate Epic code:", err);
-      alert(appTRef.current("app.errors.epicAuthentication", { error: String(err) }));
-    } finally {
-      setIsAuthenticatingEpic(false);
-    }
-  };
-
-  const handleLogoutEpic = async () => {
-    try {
-      const updated = await invoke<LibraryIntegration>("logout_epic");
-      setEpicIntegration(updated);
-    } catch (err) {
-      console.error("Failed to log out of Epic:", err);
-    }
-  };
-
-  const handleSaveEpicIntegration = async (updated: LibraryIntegration) => {
-    try {
-      await invoke("save_epic_integration", { integration: updated });
-      setEpicIntegration(updated);
-    } catch (err) {
-      console.error("Failed to save Epic integration settings:", err);
-    }
-  };
-
-  // Install Game (Delegates to native launcher / store protocol without modifying last_played)
-  const handleInstallGame = async (game: Game) => {
-    try {
-      await invoke("install_game", { gameId: game.id });
-    } catch (err: any) {
-      console.warn("Could not start installation automatically:", err);
-      const msg =
-        typeof err === "string"
-          ? err
-          : err?.message || appTRef.current("app.errors.installationUnavailable");
-      alert(msg);
-    }
-  };
-
-  // Launch Game (Supports default action or custom Dual Launch actionId)
-  const handleLaunchGame = async (game: Game, actionId?: string, skipSaveCheck = false) => {
-    let target = game;
-    // If target game is not installed but has an installed sibling, launch that sibling
-    if (!target.is_installed && target.sibling_games && target.sibling_games.length > 0) {
-      const installedSib = target.sibling_games.find((s) => s.is_installed);
-      if (installedSib) target = installedSib;
-    }
-
-    // Guard: Uninstalled games cannot be played; trigger install without touching last_played
-    if (!target.is_installed) {
-      await handleInstallGame(target);
-      return;
-    }
-
-    if (!skipSaveCheck && target.cloud_save_enabled) {
-      try {
-        const preCheck = await invoke<PreLaunchSaveCheck>("check_pre_launch_cloud_save", {
-          gameId: target.id,
-        });
-        if (preCheck?.status === "newer_peer_available" && preCheck.latest_snapshot) {
-          setNewerSavePrompt({
-            game: target,
-            actionId,
-            snapshot: preCheck.latest_snapshot,
-          });
-          return;
-        }
-      } catch (saveErr) {
-        console.warn("Pre-launch cloud save check failed (continuing launch):", saveErr);
-      }
-    }
-
-    try {
-      const now = new Date();
-      const pad = (n: number) => n.toString().padStart(2, "0");
-      const nowStr = `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())} ${pad(now.getHours())}:${pad(now.getMinutes())}`;
-
-      handleSelectGame(target.id);
-      setIsLaunchingId(target.id);
-
-      // Immediately update last_played so UI and sorting reflect it without delay
-      setGames((prev) =>
-        prev.map((g) =>
-          g.id === target.id
-            ? { ...g, last_played: nowStr, played_on_other_device: false }
-            : g
-        )
-      );
-
-      const res = await invoke<string>("launch_game", {
-        gameId: target.id,
-        actionId: actionId || null,
-      });
-      if (res && res.includes(":")) {
-        setGames((prev) =>
-          prev.map((g) =>
-            g.id === target.id
-              ? { ...g, last_played: res, played_on_other_device: false }
-              : g
-          )
-        );
-      }
-
-      // In Desktop Mode, honor the user's minimize-on-launch preference.
-      // In Console Mode, stay fullscreen behind the game showing the Launching overlay (0% GPU hibernate once focused away)
-      // so the desktop wallpaper is never exposed.
-      if (appConfig.minimize_on_game_launch && !isConsoleModeRef.current) {
-        try {
-          await getCurrentWindow().minimize();
-        } catch (e) {}
-      }
-
-      // Transition to running state
-      setRunningGameIds((prev) => (prev.includes(game.id) ? prev : [...prev, game.id]));
-
-      // Keep launching state active for 2.5s before showing Running state
-      setTimeout(() => {
-        setIsLaunchingId((current) => (current === game.id ? null : current));
-      }, 2500);
-    } catch (err) {
-      console.error("Failed to launch game:", err);
-      setIsLaunchingId(null);
-      setRunningGameIds((prev) => prev.filter((id) => id !== game.id));
-      alert(appTRef.current("app.errors.launch", { error: String(err) }));
-    }
-  };
-
-  // Toggle Hide / Unhide Game
-  const handleToggleHideGame = async (game: Game) => {
-    const newHidden = !game.is_hidden;
-    try {
-      await invoke("set_game_hidden", { id: game.id, hidden: newHidden });
-      setGames((prev) =>
-        prev.map((g) => (g.id === game.id ? { ...g, is_hidden: newHidden } : g))
-      );
-    } catch (err) {
-      console.error("Failed to toggle hide game:", err);
-    }
-  };
-
-  // Duplicate Merger Actions
-  const handleUnmergeGame = (game: Game) => {
-    const allIds = [game.id, ...(game.sibling_games || []).map((s) => s.id)];
-    const existing = appConfig.unmerged_game_ids || [];
-    const nextUnmerged = Array.from(new Set([...existing, ...allIds]));
-    const nextCfg: AppConfig = { ...appConfig, unmerged_game_ids: nextUnmerged };
-    setAppConfig(nextCfg);
-    invoke("save_app_config", { config: nextCfg }).catch(console.error);
-  };
-
-  const handleMergeGame = (game: Game, targetCandidate: Game) => {
-    const removeIds = new Set([
-      game.id,
-      ...(game.sibling_games || []).map((s) => s.id),
-      targetCandidate.id,
-      ...(targetCandidate.sibling_games || []).map((s) => s.id),
-    ]);
-    const existing = appConfig.unmerged_game_ids || [];
-    const nextUnmerged = existing.filter((id) => !removeIds.has(id));
-    const nextCfg: AppConfig = {
-      ...appConfig,
-      merge_duplicates: true,
-      unmerged_game_ids: nextUnmerged,
-    };
-    setAppConfig(nextCfg);
-    invoke("save_app_config", { config: nextCfg }).catch(console.error);
-  };
-
-  // Stop / Exit Running Game
-  const handleStopGame = async (game: Game) => {
-    try {
-      await invoke("stop_game", { gameId: game.id });
-      setRunningGameIds((prev) => prev.filter((id) => id !== game.id));
-      setIsLaunchingId((curr) => (curr === game.id ? null : curr));
-    } catch (err) {
-      console.error("Failed to stop game:", err);
-    }
-  };
-
-  // Refresh All (Does the two below: Refresh All libraries + Refresh All Metadata)
-  const handleRefreshAll = async () => {
-    try {
-      setIsFullRefreshing(true);
-      await Promise.allSettled([handleScanLibrary(), handleScanEpicLibrary()]);
-      await invoke<number>("sync_all_metadata", { installedOnly: false });
-      const list = await fetchGamesPaginated();
-      setGames(list);
-    } catch (err) {
-      console.error("Failed Refresh All:", err);
-    } finally {
-      setIsFullRefreshing(false);
-    }
-  };
-
-  // Sync RetroAchievements Library
-  const handleSyncRetroAchievements = async () => {
-    setIsSyncingRa(true);
-    try {
-      await invoke("sync_retroachievements");
-      const list = await fetchGamesPaginated();
-      setGames(list);
-    } catch (err: any) {
-      console.error("Failed to sync RetroAchievements:", err);
-      throw err;
-    } finally {
-      setIsSyncingRa(false);
-    }
-  };
-
-  // Refresh All Libraries
-  const handleRefreshAllLibraries = async () => {
-    try {
-      setIsScanning(true);
-      await invoke("sync_all_libraries", { playtimeOnly: false });
-      const list = await fetchGamesPaginated();
-      setGames(list);
-    } catch (err) {
-      console.error("Failed to refresh all libraries:", err);
-      await Promise.allSettled([
-        handleScanLibrary(),
-        handleScanEpicLibrary(),
-        handleSyncRetroAchievements(),
-      ]);
-    } finally {
-      setIsScanning(false);
-    }
-  };
-
-  // Refresh All Metadata (Replaces only empty fields from native stores)
-  const handleRefreshAllMetadata = async () => {
-    try {
-      setIsSyncingMetadata(true);
-      await invoke<number>("sync_all_metadata", { installedOnly: false });
-      const list = await fetchGamesPaginated();
-      setGames(list);
-    } catch (err) {
-      console.error("Failed to refresh all metadata:", err);
-    } finally {
-      setIsSyncingMetadata(false);
-    }
-  };
-
-  // Refresh Installed Metadata (Replaces only empty fields for installed games from native stores)
-  const handleRefreshInstalledMetadata = async () => {
-    try {
-      setIsSyncingMetadata(true);
-      await invoke<number>("sync_all_metadata", { installedOnly: true });
-      const list = await fetchGamesPaginated();
-      setGames(list);
-    } catch (err) {
-      console.error("Failed to refresh installed metadata:", err);
-    } finally {
-      setIsSyncingMetadata(false);
-    }
-  };
-
-  // Refresh Specific Library Provider (Stores, Consoles, RetroAchievements)
-  const handleRefreshLibrary = async (provider: string) => {
-    const p = provider.toLowerCase();
-    if (p === "steam") {
-      await handleScanLibrary();
-    } else if (p === "epic") {
-      await handleScanEpicLibrary();
-    } else if (p === "retroachievements") {
-      await handleSyncRetroAchievements();
-    } else if (p.startsWith("console:")) {
-      const consoleId = provider.replace("console:", "");
-      try {
-        setIsScanning(true);
-        await invoke<number>("scan_and_import_console_roms", { consoleId });
-        const list = await fetchGamesPaginated();
-        setGames(list);
-      } catch (err) {
-        console.error("Failed to rescan console ROMs:", err);
-      } finally {
-        setIsScanning(false);
-      }
-    } else {
-      try {
-        setIsScanning(true);
-        await invoke("scan_provider_library", { provider: p });
-        const list = await fetchGamesPaginated();
-        setGames(list);
-      } catch (err) {
-        console.error(`Failed to scan provider '${provider}':`, err);
-      } finally {
-        setIsScanning(false);
-      }
-    }
-  };
-
-  // Toggle Favorite
-  const handleToggleFavorite = async (gameId: string) => {
-    try {
-      const mergedGroup = filteredGames.find(
-        (g) => g.id === gameId || g.sibling_games?.some((s) => s.id === gameId)
-      );
-      const allIds = mergedGroup
-        ? [mergedGroup.id, ...(mergedGroup.sibling_games || []).map((s) => s.id)]
-        : [gameId];
-
-      const newState = await invoke<boolean>("toggle_favorite", { gameId });
-
-      // Keep all sibling copies in SQLite synchronized
-      for (const id of allIds) {
-        if (id !== gameId) {
-          invoke("set_game_favorite", { gameId: id, isFavorite: newState }).catch(() => {});
-        }
-      }
-
-      setGames((prev) =>
-        prev.map((g) => (allIds.includes(g.id) ? { ...g, is_favorite: newState } : g))
-      );
-    } catch (err) {
-      console.error("Failed to toggle favorite:", err);
-    }
-  };
-
-  // Remove Game from Library (Local games)
-  const handleRemoveGame = async (game: Game) => {
-    const confirmed = window.confirm(
-      appTRef.current("app.errors.removeConfirm", { title: game.title })
-    );
-    if (!confirmed) return;
-
-    try {
-      await invoke("delete_game", { gameId: game.id });
-      setGames((prev) => prev.filter((g) => g.id !== game.id));
-      if (selectedGameId === game.id) {
-        setSelectedGameId(null);
-      }
-      if (editingGame?.id === game.id) {
-        setEditingGame(null);
-      }
-    } catch (err) {
-      console.error("Failed to remove game:", err);
-      alert(appTRef.current("app.errors.remove", { error: String(err) }));
-    }
-  };
-
-  // Fetch Steam metadata for game
-  const handleFetchMetadata = async (gameId: string) => {
-    try {
-      setIsFetchingMetaId(gameId);
-      const updated = await invoke<Game>("fetch_game_metadata", { gameId });
-      setGames((prev) => prev.map((g) => (g.id === gameId ? updated : g)));
-      setHydratedGames((prev) => ({ ...prev, [updated.id]: updated }));
-    } catch (err) {
-      console.error("Failed to fetch metadata:", err);
-    } finally {
-      setIsFetchingMetaId(null);
-    }
-  };
-
-  // Refresh live game data (HLTB, Achievements, Store Playtime & Last Played)
-  const handleRefreshGameLive = useCallback(async (gameId: string) => {
-    try {
-      setRefreshingGameIds((prev) => (prev.includes(gameId) ? prev : [...prev, gameId]));
-      const updated = await invoke<Game>("refresh_game_live_data", { gameId });
-      setGames((prev) =>
-        prev.map((g) => (g.id === gameId ? { ...g, ...updated } : g))
-      );
-      setHydratedGames((prev) =>
-        prev[gameId] ? { ...prev, [gameId]: { ...prev[gameId], ...updated } } : prev
-      );
-      await loadHunterStats();
-    } catch (err) {
-      console.error("Failed to refresh game live data:", err);
-    } finally {
-      setRefreshingGameIds((prev) => prev.filter((id) => id !== gameId));
-    }
-  }, []);
-
-  // Always hydrate the full SQLite record before opening EditGameModal so lean summary rows
-  // can never overwrite description, screenshots, trailers, notes, or play_actions on save.
-  const handleOpenEditGame = useCallback(async (game: Game) => {
-    try {
-      const full =
-        hydratedGamesRef.current[game.id] ||
-        (await invoke<Game | null>("get_game_by_id", { gameId: game.id }));
-      if (full) {
-        setHydratedGames((prev) => ({ ...prev, [full.id]: full }));
-        setEditingGame({ ...game, ...full });
-        return;
-      }
-    } catch {}
-    setEditingGame(game);
-  }, []);
-
-  // Save edited game
-  const handleSaveGame = async (updated: Game) => {
-    try {
-      const savedPrimary = (await invoke<Game>("save_game", { game: updated })) || updated;
-
-      // Keep hydrated cache in sync immediately
-      setHydratedGames((prev) => ({
-        ...prev,
-        [savedPrimary.id]: savedPrimary,
-      }));
-
-      // If this game belongs to a merged multi-platform group, sync shared metadata across its siblings
-      const mergedGroup = allMergedGames.find(
-        (g) => g.id === savedPrimary.id || g.sibling_games?.some((s) => s.id === savedPrimary.id)
-      );
-
-      if (mergedGroup && mergedGroup.sibling_games && mergedGroup.sibling_games.length > 0) {
-        const allGroupCopies = [mergedGroup, ...mergedGroup.sibling_games];
-        const siblingCopies = allGroupCopies.filter((c) => c.id !== savedPrimary.id);
-        const savedSiblings: Record<string, Game> = {};
-
-        for (const sib of siblingCopies) {
-          // Hydrate sibling first so sibling-specific play_actions / fields are never lost
-          const fullSib =
-            hydratedGamesRef.current[sib.id] ||
-            (await invoke<Game | null>("get_game_by_id", { gameId: sib.id }).catch(() => null)) ||
-            sib;
-
-          const syncedSib: Game = {
-            ...fullSib,
-            title: savedPrimary.title,
-            sorting_title: savedPrimary.sorting_title,
-            cover_image: savedPrimary.cover_image,
-            background_image: savedPrimary.background_image,
-            logo_image: savedPrimary.logo_image,
-            icon_image: savedPrimary.icon_image,
-            description: savedPrimary.description,
-            notes: savedPrimary.notes,
-            developer: savedPrimary.developer,
-            publisher: savedPrimary.publisher,
-            series: savedPrimary.series,
-            age_rating: savedPrimary.age_rating,
-            release_date: savedPrimary.release_date,
-            genres: savedPrimary.genres,
-            tags: savedPrimary.tags,
-            categories: savedPrimary.categories,
-            features: savedPrimary.features,
-            critic_score: savedPrimary.critic_score,
-            community_score: savedPrimary.community_score,
-            user_rating: savedPrimary.user_rating,
-            completion_status: savedPrimary.completion_status,
-            auto_beaten: savedPrimary.auto_beaten,
-            is_favorite: savedPrimary.is_favorite,
-            is_hidden: savedPrimary.is_hidden,
-            hltb_main: savedPrimary.hltb_main,
-            hltb_extra: savedPrimary.hltb_extra,
-            hltb_completionist: savedPrimary.hltb_completionist,
-            links: savedPrimary.links,
-            trailers: savedPrimary.trailers,
-            screenshots: savedPrimary.screenshots,
-            // Individual platform fields (playtime_seconds, last_played, install_directory, executable_path, play_actions, is_installed) are untouched!
-          };
-          savedSiblings[sib.id] = syncedSib;
-          invoke("save_game", { game: syncedSib }).catch((e) =>
-            console.warn("Failed to sync sibling metadata in SQLite:", e)
-          );
-        }
-
-        setHydratedGames((prev) => {
-          const next = { ...prev, [savedPrimary.id]: savedPrimary };
-          for (const [sid, sGame] of Object.entries(savedSiblings)) {
-            if (prev[sid]) next[sid] = sGame;
-          }
-          return next;
-        });
-
-        setGames((prev) =>
-          prev.map((g) => {
-            if (g.id === savedPrimary.id) return savedPrimary;
-            if (savedSiblings[g.id]) return savedSiblings[g.id];
-            return g;
-          })
-        );
-      } else {
-        setGames((prev) => prev.map((g) => (g.id === savedPrimary.id ? savedPrimary : g)));
-      }
-    } catch (err) {
-      console.error("Failed to save game:", err);
-    }
-  };
-
-  // Context Menu Handlers
-  const handleOpenContextMenu = (game: Game, x: number, y: number) => {
-    setContextMenu({ game, x, y });
-  };
-
-  const handleCloseContextMenu = () => {
-    setContextMenu(null);
-  };
-
-  const handleApplyArtworkGlobal = async (updates: any) => {
-    if (!steamGridDBGame) return;
-    try {
-      const updated = await invoke<Game>("apply_custom_artwork", {
-        gameId: steamGridDBGame.id,
-        game_id: steamGridDBGame.id,
-        coverImage: updates.coverImage ?? updates.cover_image,
-        cover_image: updates.coverImage ?? updates.cover_image,
-        backgroundImage: updates.backgroundImage ?? updates.background_image,
-        background_image: updates.backgroundImage ?? updates.background_image,
-        logoImage: updates.logoImage ?? updates.logo_image,
-        logo_image: updates.logoImage ?? updates.logo_image,
-        iconImage: updates.iconImage ?? updates.icon_image,
-        icon_image: updates.iconImage ?? updates.icon_image,
-      });
-      // Keep sibling artwork in sync
-      const mergedGroup = filteredGames.find(
-        (g) => g.id === steamGridDBGame.id || g.sibling_games?.some((s) => s.id === steamGridDBGame.id)
-      );
-      if (mergedGroup && mergedGroup.sibling_games && mergedGroup.sibling_games.length > 0) {
-        const allGroupIds = [mergedGroup.id, ...mergedGroup.sibling_games.map((s) => s.id)];
-        for (const sid of allGroupIds) {
-          if (sid !== updated.id) {
-            invoke("apply_custom_artwork", {
-              gameId: sid,
-              game_id: sid,
-              coverImage: updated.cover_image,
-              cover_image: updated.cover_image,
-              backgroundImage: updated.background_image,
-              background_image: updated.background_image,
-              logoImage: updated.logo_image,
-              logo_image: updated.logo_image,
-              iconImage: updated.icon_image,
-              icon_image: updated.icon_image,
-            }).catch(() => {});
-          }
-        }
-        setGames((prev) =>
-          prev.map((g) =>
-            allGroupIds.includes(g.id)
-              ? {
-                  ...g,
-                  cover_image: updated.cover_image,
-                  background_image: updated.background_image,
-                  logo_image: updated.logo_image,
-                  icon_image: updated.icon_image,
-                }
-              : g
-          )
-        );
-      } else {
-        setGames((prev) =>
-          prev.map((g) => (g.id === updated.id ? { ...g, ...updated } : g))
-        );
-      }
-    } catch (err: any) {
-      console.error("Failed to apply artwork:", err);
-    }
-  };
-
-  const handleSaveTrailersGlobal = async (trailers: GameTrailer[]) => {
-    if (!trailerGame) return;
-    const base =
-      hydratedGamesRef.current[trailerGame.id] ||
-      (await invoke<Game | null>("get_game_by_id", { gameId: trailerGame.id }).catch(() => null)) ||
-      trailerGame;
-    const updated = {
-      ...base,
-      trailers,
-    };
-    await handleSaveGame(updated);
-    setTrailerGame(updated);
-  };
-
-  // Add manual game
-  const handleAddGame = async (partialGame: Partial<Game>) => {
-    try {
-      const newGame: Game = {
-        id: partialGame.id || `manual_${Date.now()}`,
-        title: partialGame.title || appT("app.untitledGame"),
-        source: partialGame.source || "Manual",
-        is_installed: true,
-        is_favorite: false,
-        playtime_seconds: 0,
-        platforms: ["Windows", "Linux"],
-        genres: partialGame.genres || [],
-        features: [],
-        links: [],
-        screenshots: [],
-        ...partialGame,
-      };
-      const saved = await invoke<Game>("save_game", { game: newGame });
-      const list = await fetchGamesPaginated();
-      setGames(list);
-      const targetId =
-        saved?.id ||
-        (list.find((g) => g.title.toLowerCase() === (newGame.title || "").toLowerCase()) || newGame).id;
-      handleSelectGame(targetId);
-    } catch (err) {
-      console.error("Failed to add manual game:", err);
-    }
-  };
-
-  const handleReloadGames = async () => {
-    try {
-      const list = await fetchGamesPaginated();
-      setGames(list);
-      await loadHunterStats();
-    } catch (err) {
-      console.error("Failed to reload games:", err);
-    }
-  };
-
-  // Auto-save user notes (always hydrate full record first so description/trailers/screenshots are preserved)
-  const handleSaveNotes = async (gameId: string, notes: string) => {
-    const base =
-      hydratedGamesRef.current[gameId] ||
-      (await invoke<Game | null>("get_game_by_id", { gameId }).catch(() => null)) ||
-      games.find((g) => g.id === gameId);
-    if (!base) return;
-    const updated = { ...base, notes };
-    await handleSaveGame(updated);
-  };
-
-  // Calculate counts for badges and filters
-  const totalCount = games.length;
-  const installedCount = useMemo(() => games.filter((g) => g.is_installed).length, [games]);
-  const uninstalledCount = useMemo(() => games.filter((g) => !g.is_installed).length, [games]);
-  const favoritesCount = useMemo(() => games.filter((g) => g.is_favorite).length, [games]);
-  const hiddenGamesCount = useMemo(() => games.filter((g) => g.is_hidden).length, [games]);
-
-  // Aggregate available Genres / Tags with counts
-  const availableGenres = useMemo(() => {
-    const counts: Record<string, number> = {};
-    games.forEach((g) => {
-      g.genres.forEach((genre) => {
-        const trimmed = genre.trim();
-        if (trimmed) counts[trimmed] = (counts[trimmed] || 0) + 1;
-      });
+  // Running games, window focus, GPU hibernation and the "Living Library" freshness pulses.
+  const { runningGameIds, setRunningGameIds, isLaunchingId, setIsLaunchingId, isWindowFocused } =
+    useLiveLibrarySync({
+      games,
+      selectedGameId,
+      isLoading,
+      minimizeOnLaunchRef,
+      isConsoleModeRef,
+      loadHunterStats
     });
-    return Object.entries(counts)
-      .map(([name, count]) => ({ name, count }))
-      .sort((a, b) => b.count - a.count || a.name.localeCompare(b.name));
-  }, [games]);
-
-  // Aggregate available Developers with counts
-  const availableDevelopers = useMemo(() => {
-    const counts: Record<string, number> = {};
-    games.forEach((g) => {
-      const dev = g.developer?.trim();
-      if (dev) counts[dev] = (counts[dev] || 0) + 1;
-    });
-    return Object.entries(counts)
-      .map(([name, count]) => ({ name, count }))
-      .sort((a, b) => b.count - a.count || a.name.localeCompare(b.name));
-  }, [games]);
-
-  // Aggregate available Sources / Libraries with counts
-  const availableSources = useMemo(() => {
-    const counts: Record<string, number> = {};
-    games.forEach((g) => {
-      const src = g.source?.trim() || "Manual";
-      counts[src] = (counts[src] || 0) + 1;
-    });
-    return Object.entries(counts)
-      .map(([name, count]) => ({ name, count }))
-      .sort((a, b) => b.count - a.count || a.name.localeCompare(b.name));
-  }, [games]);
-
-  const handleToggleGenre = (genre: string) => {
-    setSelectedGenres((prev) =>
-      prev.includes(genre) ? prev.filter((g) => g !== genre) : [...prev, genre]
-    );
-  };
-
-  const handleToggleDeveloper = (dev: string) => {
-    setSelectedDevelopers((prev) =>
-      prev.includes(dev) ? prev.filter((d) => d !== dev) : [...prev, dev]
-    );
-  };
-
-  const handleToggleSource = (src: string) => {
-    setSelectedSources((prev) =>
-      prev.includes(src) ? prev.filter((s) => s !== src) : [...prev, src]
-    );
-  };
-
-  const handleResetFilters = () => {
-    setShowFavoritesOnly(false);
-    setShowHiddenOnly(false);
-    setSelectedGenres([]);
-    setSelectedDevelopers([]);
-    setSelectedSources([]);
-  };
-
-  const activeFilterCount = useMemo(() => {
-    return (
-      (showFavoritesOnly ? 1 : 0) +
-      (showHiddenOnly ? 1 : 0) +
-      selectedGenres.length +
-      selectedDevelopers.length +
-      selectedSources.length
-    );
-  }, [showFavoritesOnly, showHiddenOnly, selectedGenres, selectedDevelopers, selectedSources]);
 
   // Single Source of Truth: overlay hydrated full records onto games BEFORE merging duplicates,
   // so Desktop Mode and Console Mode ALWAYS receive identical per-game metadata.
@@ -1923,7 +760,7 @@ export function App() {
               play_actions: g.play_actions?.length ? g.play_actions : full.play_actions,
               hltb_main: g.hltb_main ?? full.hltb_main,
               hltb_extra: g.hltb_extra ?? full.hltb_extra,
-              hltb_completionist: g.hltb_completionist ?? full.hltb_completionist,
+              hltb_completionist: g.hltb_completionist ?? full.hltb_completionist
             };
           });
 
@@ -1963,16 +800,14 @@ export function App() {
       // Filter by Tags / Genres
       if (selectedGenres.length > 0) {
         const allGenres = Array.from(new Set(allCopies.flatMap((c) => c.genres || [])));
-        const hasGenre = allGenres.some((genre) =>
-          selectedGenres.includes(genre.trim())
-        );
+        const hasGenre = allGenres.some((genre) => selectedGenres.includes(genre.trim()));
         if (!hasGenre) return false;
       }
 
       // Filter by Developer
       if (selectedDevelopers.length > 0) {
-        const hasDev = allCopies.some((c) =>
-          c.developer && selectedDevelopers.includes(c.developer.trim())
+        const hasDev = allCopies.some(
+          (c) => c.developer && selectedDevelopers.includes(c.developer.trim())
         );
         if (!hasDev) return false;
       }
@@ -2004,7 +839,9 @@ export function App() {
       let cmp = 0;
       switch (sortBy) {
         case "title":
-          cmp = (a.sorting_title || a.title).localeCompare(b.sorting_title || b.title, undefined, { sensitivity: "base" });
+          cmp = (a.sorting_title || a.title).localeCompare(b.sorting_title || b.title, undefined, {
+            sensitivity: "base"
+          });
           break;
         case "playtime":
           cmp = (a.playtime_seconds || 0) - (b.playtime_seconds || 0);
@@ -2015,7 +852,8 @@ export function App() {
           if (aHas && bHas) {
             const aMs = parseLastPlayedMs(a.last_played);
             const bMs = parseLastPlayedMs(b.last_played);
-            cmp = aMs !== bMs ? aMs - bMs : (a.last_played || "").localeCompare(b.last_played || "");
+            cmp =
+              aMs !== bMs ? aMs - bMs : (a.last_played || "").localeCompare(b.last_played || "");
           } else if (aHas && !bHas) {
             cmp = 1;
           } else if (!aHas && bHas) {
@@ -2049,8 +887,91 @@ export function App() {
     selectedSources,
     searchQuery,
     sortBy,
-    sortDirection,
+    sortDirection
   ]);
+
+  // Library actions: provider scans/refreshes, auth, launch/install/stop, favorites, saves & metadata.
+  const {
+    steamIntegration,
+    setSteamIntegration,
+    epicIntegration,
+    setEpicIntegration,
+    isScanning,
+    isScanningEpic,
+    isSyncingMetadata,
+    isFullRefreshing,
+    setIsFullRefreshing,
+    fullRefreshProgress,
+    setFullRefreshProgress,
+    isFetchingMetaId,
+    refreshingGameIds,
+    isAuthenticatingSteam,
+    isAuthenticatingEpic,
+    isSyncingRa,
+    handleScanLibrary,
+    handleClearLibrary,
+    handleOpenSteamLogin,
+    handleAuthenticateSteamManual,
+    handleLogoutSteam,
+    handleSaveSteamIntegration,
+    handleScanEpicLibrary,
+    handleOpenEpicLogin,
+    handleAuthenticateEpicManual,
+    handleLogoutEpic,
+    handleSaveEpicIntegration,
+    handleInstallGame,
+    handleLaunchGame,
+    handleToggleHideGame,
+    handleUnmergeGame,
+    handleMergeGame,
+    handleStopGame,
+    handleRefreshAll,
+    handleSyncRetroAchievements,
+    handleRefreshAllLibraries,
+    handleRefreshAllMetadata,
+    handleRefreshInstalledMetadata,
+    handleRefreshLibrary,
+    handleToggleFavorite,
+    handleRemoveGame,
+    handleFetchMetadata,
+    handleRefreshGameLive,
+    handleOpenEditGame,
+    handleSaveGame,
+    handleOpenContextMenu,
+    handleCloseContextMenu,
+    handleApplyArtworkGlobal,
+    handleSaveTrailersGlobal,
+    handleAddGame,
+    handleReloadGames,
+    handleSaveNotes
+  } = useLibraryActions({
+    t: appT,
+    appTRef,
+    games,
+    setGames,
+    selectedGameId,
+    setSelectedGameId,
+    selectedGameIdRef,
+    handleSelectGame,
+    fetchGamesPaginated,
+    filteredGames,
+    allMergedGames,
+    appConfig,
+    setAppConfig,
+    hydratedGamesRef,
+    setHydratedGames,
+    editingGame,
+    setEditingGame,
+    setContextMenu,
+    setNewerSavePrompt,
+    steamGridDBGame,
+    trailerGame,
+    setTrailerGame,
+    setRunningGameIds,
+    setIsLaunchingId,
+    isConsoleModeRef,
+    loadHunterStats
+  });
 
   // Keep selectedGame valid when filtered games change
   useEffect(() => {
@@ -2095,7 +1016,11 @@ export function App() {
     if (!games || games.length === 0) return;
 
     let pool: Game[] = [];
-    if (hunterProfile && hunterProfile.games_summaries && hunterProfile.games_summaries.length > 0) {
+    if (
+      hunterProfile &&
+      hunterProfile.games_summaries &&
+      hunterProfile.games_summaries.length > 0
+    ) {
       // Top 25 finished games summaries
       const top25Summaries = hunterProfile.games_summaries
         .filter((s) => s.total_achievements > 0)
@@ -2154,10 +1079,8 @@ export function App() {
   const handleGamepadLaunchOrInstall = useCallback(
     (g: Game) => {
       const hasInstalled =
-        g.is_installed ||
-        (g.sibling_games && g.sibling_games.some((s) => s.is_installed));
-      const isInstalledInContext =
-        statusFilter === "uninstalled" ? false : hasInstalled;
+        g.is_installed || (g.sibling_games && g.sibling_games.some((s) => s.is_installed));
+      const isInstalledInContext = statusFilter === "uninstalled" ? false : hasInstalled;
       if (!isInstalledInContext) {
         handleInstallGame(g);
       } else {
@@ -2190,86 +1113,148 @@ export function App() {
       onGridWidthPercentChange={handleGridWidthPercentChange}
       searchQuery={searchQuery}
       onSearchChange={setSearchQuery}
-      isRunningOrLaunching={
-        runningGameIds.length > 0 || isLaunchingId !== null
-      }
+      isRunningOrLaunching={runningGameIds.length > 0 || isLaunchingId !== null}
     >
-    <div
-      data-theme-part="workspace-root"
-      className={`h-screen w-screen flex flex-col bg-[#07080c] text-slate-100 overflow-hidden relative font-sans select-none ${
-        isWindowMaximized ? "" : "border border-white/10 shadow-2xl"
-      }`}
-    >
-      {/* Global Dynamic Blurred Game Background with Seamless Morphing Crossfade */}
-      {!isConsoleMode && (
-        <DynamicBackground
-          src={isHunterHubOpen ? hunterHeroUrl || selectedHeroUrl : selectedHeroUrl}
-          blur={appConfig.background_blur}
-          opacity={appConfig.background_opacity}
-        />
-      )}
+      <div
+        data-theme-part="workspace-root"
+        className={`h-screen w-screen flex flex-col bg-[#07080c] text-slate-100 overflow-hidden relative font-sans select-none ${
+          isWindowMaximized ? "" : "border border-white/10 shadow-2xl"
+        }`}
+      >
+        {/* Global Dynamic Blurred Game Background with Seamless Morphing Crossfade */}
+        {!isConsoleMode && (
+          <DynamicBackground
+            src={isHunterHubOpen ? hunterHeroUrl || selectedHeroUrl : selectedHeroUrl}
+            blur={appConfig.background_blur}
+            opacity={appConfig.background_opacity}
+          />
+        )}
 
-      {/* Foreground UI */}
-      <div className="relative z-10 flex flex-col h-full w-full">
-        {isConsoleMode ? (
-          <>
-            <ConsoleModeRoot
-              games={allMergedGames}
-              appConfig={appConfig}
-              activeConsoleTheme={activeConsoleTheme}
-              achievementSummaryMap={achievementSummaryMap}
-              runningGameId={runningGameIds[0] || null}
-              launchingGameId={isLaunchingId}
-              isWindowFocused={isWindowFocused}
-              onRequestHydrateGame={hydrateGameById}
-              isRefreshing={isScanning || isFullRefreshing || isSyncingMetadata}
-              isExternalModalOpen={
-                isSettingsOpen ||
-                isThemesOpen ||
-                isPluginsOpen ||
-                isLibraryManagerOpen ||
-                isAddModalOpen ||
-                isHunterHubOpen ||
-                !!editingGame ||
-                !!contextMenu ||
-                !!steamGridDBGame ||
-                !!trailerGame ||
-                !!saveManagerGame ||
-                !!newerSavePrompt
-              }
-              onUpdateAppConfig={async (partial) => {
-                const updated = { ...appConfig, ...partial };
-                setAppConfig(updated);
-                try {
-                  await invoke("save_app_config", { config: updated });
-                } catch (e) {
-                  console.warn("Failed to persist console config:", e);
+        {/* Foreground UI */}
+        <div className="relative z-10 flex flex-col h-full w-full">
+          {isConsoleMode ? (
+            <>
+              <ConsoleModeRoot
+                games={allMergedGames}
+                appConfig={appConfig}
+                activeConsoleTheme={activeConsoleTheme}
+                achievementSummaryMap={achievementSummaryMap}
+                runningGameId={runningGameIds[0] || null}
+                launchingGameId={isLaunchingId}
+                isWindowFocused={isWindowFocused}
+                onRequestHydrateGame={hydrateGameById}
+                isRefreshing={isScanning || isFullRefreshing || isSyncingMetadata}
+                isExternalModalOpen={
+                  isSettingsOpen ||
+                  isThemesOpen ||
+                  isPluginsOpen ||
+                  isLibraryManagerOpen ||
+                  isAddModalOpen ||
+                  isHunterHubOpen ||
+                  !!editingGame ||
+                  !!contextMenu ||
+                  !!steamGridDBGame ||
+                  !!trailerGame ||
+                  !!saveManagerGame ||
+                  !!newerSavePrompt
                 }
-              }}
-              onLaunchGame={handleLaunchGame}
-              onInstallGame={handleInstallGame}
-              onToggleFavorite={(game) => handleToggleFavorite(game.id)}
-              onUpdateGame={handleSaveGame}
-              onOpenGameOptions={(game) =>
-                setContextMenu({
-                  game,
-                  x: Math.round(window.innerWidth * 0.5),
-                  y: Math.round(window.innerHeight * 0.45),
-                })
-              }
-              onOpenSaveManager={(game) => setSaveManagerGame(game)}
-              onOpenAchievementHub={() => setIsHunterHubOpen(true)}
-              onRefreshLibraries={handleRefreshAll}
-              onOpenConsoleThemes={() => {
-                setThemesInitialMode("console");
-                setIsThemesOpen(true);
-              }}
-              onOpenSettings={() => handleOpenSettings("console")}
-              onExitConsoleMode={exitConsoleMode}
-            />
+                onUpdateAppConfig={async (partial) => {
+                  const updated = { ...appConfig, ...partial };
+                  setAppConfig(updated);
+                  try {
+                    await invoke("save_app_config", { config: updated });
+                  } catch (e) {
+                    console.warn("Failed to persist console config:", e);
+                  }
+                }}
+                onLaunchGame={handleLaunchGame}
+                onInstallGame={handleInstallGame}
+                onToggleFavorite={(game) => handleToggleFavorite(game.id)}
+                onUpdateGame={handleSaveGame}
+                onOpenGameOptions={(game) =>
+                  setContextMenu({
+                    game,
+                    x: Math.round(window.innerWidth * 0.5),
+                    y: Math.round(window.innerHeight * 0.45)
+                  })
+                }
+                onOpenSaveManager={(game) => setSaveManagerGame(game)}
+                onOpenAchievementHub={() => setIsHunterHubOpen(true)}
+                onRefreshLibraries={handleRefreshAll}
+                onOpenConsoleThemes={() => {
+                  setThemesInitialMode("console");
+                  setIsThemesOpen(true);
+                }}
+                onOpenSettings={() => handleOpenSettings("console")}
+                onExitConsoleMode={exitConsoleMode}
+              />
 
-            {isHunterHubOpen && (
-              <div className="fixed inset-0 z-50 bg-[#06080f]/95 backdrop-blur-xl flex flex-col">
+              {isHunterHubOpen && (
+                <div className="fixed inset-0 z-50 bg-[#06080f]/95 backdrop-blur-xl flex flex-col">
+                  <AchievementHunterHub
+                    onBackToLibrary={() => {
+                      setIsHunterHubOpen(false);
+                      loadHunterStats();
+                    }}
+                    games={games}
+                    onCycleBackground={cycleHunterHero}
+                  />
+                </div>
+              )}
+            </>
+          ) : (
+            <>
+              {/* Top Navigation Bar */}
+              <TopNav
+                onToggleDrawer={() => setIsDrawerOpen(true)}
+                searchQuery={searchQuery}
+                onSearchChange={setSearchQuery}
+                viewMode={viewMode}
+                onViewModeChange={setViewMode}
+                statusFilter={statusFilter}
+                onStatusFilterChange={setStatusFilter}
+                showFavoritesOnly={showFavoritesOnly}
+                onToggleFavoritesOnly={() => setShowFavoritesOnly(!showFavoritesOnly)}
+                favoritesCount={favoritesCount}
+                showHiddenGames={showHiddenGames}
+                onToggleShowHidden={handleToggleShowHidden}
+                showHiddenOnly={showHiddenOnly}
+                onToggleHiddenOnly={handleToggleHiddenOnly}
+                hiddenGamesCount={hiddenGamesCount}
+                availableGenres={availableGenres}
+                selectedGenres={selectedGenres}
+                onToggleGenre={handleToggleGenre}
+                availableDevelopers={availableDevelopers}
+                selectedDevelopers={selectedDevelopers}
+                onToggleDeveloper={handleToggleDeveloper}
+                availableSources={availableSources}
+                selectedSources={selectedSources}
+                onToggleSource={handleToggleSource}
+                onResetFilters={handleResetFilters}
+                activeFilterCount={activeFilterCount}
+                sortBy={sortBy}
+                onSortByChange={(newSort) => {
+                  setSortBy(newSort);
+                  setSortDirection(newSort === "title" ? "asc" : "desc");
+                }}
+                sortDirection={sortDirection}
+                onToggleSortDirection={() =>
+                  setSortDirection((prev) => (prev === "asc" ? "desc" : "asc"))
+                }
+                groupBy={groupBy}
+                onGroupByChange={handleGroupByChange}
+                onOpenSettings={handleOpenSettings}
+                availableUpdate={availableUpdate}
+                onOpenAchievementHub={() => setIsHunterHubOpen(true)}
+                hunterLevel={hunterProfile?.level}
+                hunterScore={hunterProfile?.total_score}
+                totalCount={totalCount}
+                installedCount={installedCount}
+                uninstalledCount={uninstalledCount}
+              />
+
+              {/* Main Workspace Area */}
+              {isHunterHubOpen ? (
                 <AchievementHunterHub
                   onBackToLibrary={() => {
                     setIsHunterHubOpen(false);
@@ -2278,635 +1263,528 @@ export function App() {
                   games={games}
                   onCycleBackground={cycleHunterHero}
                 />
-              </div>
-            )}
-          </>
-        ) : (
-        <>
-        {/* Top Navigation Bar */}
-        <TopNav
-          onToggleDrawer={() => setIsDrawerOpen(true)}
-          searchQuery={searchQuery}
-          onSearchChange={setSearchQuery}
-          viewMode={viewMode}
-          onViewModeChange={setViewMode}
-          statusFilter={statusFilter}
-          onStatusFilterChange={setStatusFilter}
-          showFavoritesOnly={showFavoritesOnly}
-          onToggleFavoritesOnly={() => setShowFavoritesOnly(!showFavoritesOnly)}
-          favoritesCount={favoritesCount}
-          showHiddenGames={showHiddenGames}
-          onToggleShowHidden={handleToggleShowHidden}
-          showHiddenOnly={showHiddenOnly}
-          onToggleHiddenOnly={handleToggleHiddenOnly}
-          hiddenGamesCount={hiddenGamesCount}
-          availableGenres={availableGenres}
-          selectedGenres={selectedGenres}
-          onToggleGenre={handleToggleGenre}
-          availableDevelopers={availableDevelopers}
-          selectedDevelopers={selectedDevelopers}
-          onToggleDeveloper={handleToggleDeveloper}
-          availableSources={availableSources}
-          selectedSources={selectedSources}
-          onToggleSource={handleToggleSource}
-          onResetFilters={handleResetFilters}
-          activeFilterCount={activeFilterCount}
-          sortBy={sortBy}
-          onSortByChange={(newSort) => {
-            setSortBy(newSort);
-            setSortDirection(newSort === "title" ? "asc" : "desc");
-          }}
-          sortDirection={sortDirection}
-          onToggleSortDirection={() =>
-            setSortDirection((prev) => (prev === "asc" ? "desc" : "asc"))
-          }
-          groupBy={groupBy}
-          onGroupByChange={handleGroupByChange}
-          onOpenSettings={handleOpenSettings}
-          availableUpdate={availableUpdate}
-          onOpenAchievementHub={() => setIsHunterHubOpen(true)}
-          hunterLevel={hunterProfile?.level}
-          hunterScore={hunterProfile?.total_score}
-          totalCount={totalCount}
-          installedCount={installedCount}
-          uninstalledCount={uninstalledCount}
-        />
-
-        {/* Main Workspace Area */}
-        {isHunterHubOpen ? (
-          <AchievementHunterHub
-            onBackToLibrary={() => {
-              setIsHunterHubOpen(false);
-              loadHunterStats();
-            }}
-            games={games}
-            onCycleBackground={cycleHunterHero}
-          />
-        ) : (
-          <main data-theme-part="workspace-main" className="flex-1 flex overflow-hidden relative">
-          {isLoading ? (
-            <div className="flex-1 flex flex-col items-center justify-center space-y-3">
-              <Loader2 className="w-8 h-8 theme-accent-text animate-spin" />
-              <p className="text-sm text-slate-400">{appT("app.loadingLibrary")}</p>
-            </div>
-          ) : filteredGames.length === 0 ? (
-            <div className="flex-1 flex flex-col items-center justify-center p-8 text-center space-y-4">
-              <Gamepad2 className="w-16 h-16 text-slate-600 mb-2" />
-              <div className="max-w-md">
-                <h3 className="text-lg font-bold text-slate-200">
-                  {searchQuery
-                    ? appT("app.empty.noMatches")
-                    : appT("app.empty.library")}
-                </h3>
-                <p className="text-xs text-slate-400 mt-1">
-                  {searchQuery
-                    ? appT("app.empty.noMatchesDescription")
-                    : appT("app.empty.libraryDescription")}
-                </p>
-              </div>
-              {!searchQuery && (
-                <div className="flex space-x-3">
-                  <button
-                    onClick={() => setIsLibraryManagerOpen(true)}
-                    className="flex items-center space-x-2 px-5 py-2.5 theme-accent-btn text-white font-bold rounded-xl text-xs transition-all shadow-md cursor-pointer"
-                  >
-                    <Sparkles className="w-4 h-4" />
-                    <span>{appT("app.empty.openLibraryManager")}</span>
-                  </button>
-                </div>
-              )}
-            </div>
-          ) : viewMode === "split" ? (
-            /* Split View: Fixed 7-Column Grid on Left + Details on Right */
-            <div key="split" data-theme-part="workspace-split" className="flex-1 flex overflow-hidden w-full h-full animate-view-fade">
-              {/* Left Column: Poster Grid */}
-              <div
-                data-theme-part="split-left"
-                style={{ width: `${gridWidthPercent}%` }}
-                className="flex flex-col h-full bg-transparent shrink-0 relative"
-              >
-                <GameGrid
-                  games={filteredGames}
-                  selectedGameId={selectedGame?.id}
-                  onSelectGame={handleSelectGameCard}
-                  onLaunchGame={handleLaunchGame}
-                  cardWidth={cardWidth}
-                  isLaunchingId={isLaunchingId}
-                  runningGameIds={runningGameIds}
-                  onContextMenu={handleOpenContextMenu}
-                  groupBy={groupBy}
-                  achievementSummaryMap={achievementSummaryMap}
-                  statusFilter={statusFilter}
-                />
-                <PosterZoomSlider
-                  cardWidth={cardWidth}
-                  minWidth={80}
-                  maxWidth={360}
-                  onChange={handleCardWidthChange}
-                />
-              </div>
-
-              {/* Right Column: Game Details Pane */}
-              <div data-theme-part="split-right" className="flex-1 flex flex-col h-full bg-transparent overflow-hidden">
-                {selectedGame ? (
-                  <GameDetails
-                    game={selectedGame}
-                    onLaunch={handleLaunchGame}
-                    onInstall={handleInstallGame}
-                    onStop={handleStopGame}
-                    onToggleFavorite={handleToggleFavorite}
-                    onOpenEdit={(g) => handleOpenEditGame(g)}
-                    onRemoveGame={handleRemoveGame}
-                    onFetchMetadata={handleFetchMetadata}
-                    onRefreshGame={handleRefreshGameLive}
-                    isRefreshing={refreshingGameIds.includes(selectedGame.id)}
-                    isLaunching={isLaunchingId === selectedGame.id}
-                    isRunning={runningGameIds.includes(selectedGame.id)}
-                    isFetchingMeta={isFetchingMetaId === selectedGame.id}
-                    onSaveNotes={handleSaveNotes}
-                    onUpdateGame={handleSaveGame}
-                    onOpenContextMenu={handleOpenContextMenu}
-                    onOpenSteamGridDB={(g) => setSteamGridDBGame(g)}
-                    onOpenTrailers={(g) => setTrailerGame(g)}
-                    onOpenSaveManager={(g) => setSaveManagerGame(g)}
-                    saveRefreshNonce={saveRefreshNonce}
-                    selectedGenres={selectedGenres}
-                    onToggleGenre={handleToggleGenre}
-                    selectedDevelopers={selectedDevelopers}
-                    onToggleDeveloper={handleToggleDeveloper}
-                    selectedSources={selectedSources}
-                    onToggleSource={handleToggleSource}
-                    statusFilter={statusFilter}
-                    trailerAutoplay={appConfig.trailer_autoplay ?? true}
-                    trailerMuted={appConfig.trailer_muted ?? true}
-                    lastPlayedDateFormat={appConfig.last_played_date_format ?? "date_and_time"}
-                  />
-                ) : (
-                  <div className="flex-1 flex items-center justify-center text-slate-400 text-xs">
-                    {appT("app.selectGame")}
-                  </div>
-                )}
-              </div>
-            </div>
-          ) : viewMode === "grid" ? (
-            /* Full Grid View */
-            <div key="grid" data-theme-part="workspace-grid" className="flex-1 flex flex-col h-full bg-transparent animate-view-fade">
-              <GameGrid
-                games={filteredGames}
-                selectedGameId={selectedGame?.id}
-                onSelectGame={handleSelectGameCard}
-                onLaunchGame={handleLaunchGame}
-                cardWidth={cardWidth}
-                isLaunchingId={isLaunchingId}
-                runningGameIds={runningGameIds}
-                onContextMenu={handleOpenContextMenu}
-                groupBy={groupBy}
-                achievementSummaryMap={achievementSummaryMap}
-                statusFilter={statusFilter}
-              />
-              <PosterZoomSlider
-                cardWidth={cardWidth}
-                minWidth={80}
-                maxWidth={360}
-                onChange={handleCardWidthChange}
-              />
-            </div>
-          ) : (
-            /* List View */
-            <div
-              key="list"
-              data-theme-part="workspace-table"
-              data-gamepad-zone="game-grid"
-              data-gamepad-scroll="game-grid"
-              className="flex-1 overflow-y-auto p-4 bg-transparent animate-view-fade"
-            >
-            <table className="w-full text-left text-xs text-slate-300">
-              <thead className="text-[11px] uppercase tracking-wider text-slate-500 border-b border-[#1f2436]">
-                <tr>
-                  <th className="py-2.5 px-3">{appT("app.list.title")}</th>
-                  <th className="py-2.5 px-3">{appT("app.list.source")}</th>
-                  <th className="py-2.5 px-3">{appT("app.list.developer")}</th>
-                  <th className="py-2.5 px-3">{appT("app.list.playtime")}</th>
-                  <th className="py-2.5 px-3">{appT("app.list.status")}</th>
-                  <th className="py-2.5 px-3 text-right">{appT("app.list.actions")}</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-[#181c2a]">
-                {filteredGames.map((g) => (
-                  <tr
-                    key={g.id}
-                    data-gamepad-card-id={g.id}
-                    data-gamepad-atomic="true"
-                    onClick={() => {
-                      handleSelectGame(g.id);
-                      setViewMode("split");
-                    }}
-                    onContextMenu={(e) => {
-                      e.preventDefault();
-                      e.stopPropagation();
-                      handleSelectGame(g.id);
-                      handleOpenContextMenu(g, e.clientX, e.clientY);
-                    }}
-                    className="hover:bg-[#151825] cursor-pointer transition-colors"
-                  >
-                    <td className="py-2.5 px-3 font-semibold text-slate-100 flex items-center space-x-2">
-                      <span>{g.title}</span>
-                      {g.is_favorite && (
-                        <span className="text-amber-400">★</span>
-                      )}
-                    </td>
-                    <td className="py-2.5 px-3 text-slate-400">
-                      {getSourceDisplayName(g.source, appT)}
-                    </td>
-                    <td className="py-2.5 px-3 text-slate-400">
-                      {g.developer || "—"}
-                    </td>
-                    <td className="py-2.5 px-3 theme-accent-text font-mono">
-                      {appT("app.list.minutes", {
-                        count: Math.round(g.playtime_seconds / 60),
-                      })}
-                    </td>
-                    <td className="py-2.5 px-3">
-                      <span className="px-2 py-0.5 rounded text-[10px] bg-slate-800 text-slate-300">
-                        {(() => {
-                          const status = g.completion_status as
-                            | keyof typeof COMPLETION_STATUS_TRANSLATION_KEYS
-                            | undefined;
-                          const statusKey = status
-                            ? COMPLETION_STATUS_TRANSLATION_KEYS[status]
-                            : undefined;
-                          return statusKey
-                            ? appT(statusKey)
-                            : g.completion_status || appT("app.statuses.notPlayed");
-                        })()}
-                      </span>
-                    </td>
-                    <td className="py-2.5 px-3 text-right">
-                      {(() => {
-                        const hasInstalled = g.is_installed || (g.sibling_games && g.sibling_games.some((s) => s.is_installed));
-                        const isInstalledInContext = statusFilter === "uninstalled" ? false : hasInstalled;
-                        return (
+              ) : (
+                <main
+                  data-theme-part="workspace-main"
+                  className="flex-1 flex overflow-hidden relative"
+                >
+                  {isLoading ? (
+                    <div className="flex-1 flex flex-col items-center justify-center space-y-3">
+                      <Loader2 className="w-8 h-8 theme-accent-text animate-spin" />
+                      <p className="text-sm text-slate-400">{appT("app.loadingLibrary")}</p>
+                    </div>
+                  ) : filteredGames.length === 0 ? (
+                    <div className="flex-1 flex flex-col items-center justify-center p-8 text-center space-y-4">
+                      <Gamepad2 className="w-16 h-16 text-slate-600 mb-2" />
+                      <div className="max-w-md">
+                        <h3 className="text-lg font-bold text-slate-200">
+                          {searchQuery ? appT("app.empty.noMatches") : appT("app.empty.library")}
+                        </h3>
+                        <p className="text-xs text-slate-400 mt-1">
+                          {searchQuery
+                            ? appT("app.empty.noMatchesDescription")
+                            : appT("app.empty.libraryDescription")}
+                        </p>
+                      </div>
+                      {!searchQuery && (
+                        <div className="flex space-x-3">
                           <button
-                            onClick={(e) => {
-                              e.stopPropagation();
-                              if (!isInstalledInContext) {
-                                handleInstallGame(g);
-                              } else {
-                                handleLaunchGame(g);
-                              }
-                            }}
-                            className="px-3 py-1 theme-accent-subtle-bg hover:opacity-90 theme-accent-text border border-[var(--app-accent-color)]/40 rounded text-xs font-semibold cursor-pointer"
+                            onClick={() => setIsLibraryManagerOpen(true)}
+                            className="flex items-center space-x-2 px-5 py-2.5 theme-accent-btn text-white font-bold rounded-xl text-xs transition-all shadow-md cursor-pointer"
                           >
-                            {isInstalledInContext ? appT("app.play") : appT("app.install")}
+                            <Sparkles className="w-4 h-4" />
+                            <span>{appT("app.empty.openLibraryManager")}</span>
                           </button>
-                        );
-                      })()}
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-        )}
-          </main>
-        )}
-        </>
-        )}
+                        </div>
+                      )}
+                    </div>
+                  ) : viewMode === "split" ? (
+                    /* Split View: Fixed 7-Column Grid on Left + Details on Right */
+                    <div
+                      key="split"
+                      data-theme-part="workspace-split"
+                      className="flex-1 flex overflow-hidden w-full h-full animate-view-fade"
+                    >
+                      {/* Left Column: Poster Grid */}
+                      <div
+                        data-theme-part="split-left"
+                        style={{ width: `${gridWidthPercent}%` }}
+                        className="flex flex-col h-full bg-transparent shrink-0 relative"
+                      >
+                        <GameGrid
+                          games={filteredGames}
+                          selectedGameId={selectedGame?.id}
+                          onSelectGame={handleSelectGameCard}
+                          onLaunchGame={handleLaunchGame}
+                          cardWidth={cardWidth}
+                          isLaunchingId={isLaunchingId}
+                          runningGameIds={runningGameIds}
+                          onContextMenu={handleOpenContextMenu}
+                          groupBy={groupBy}
+                          achievementSummaryMap={achievementSummaryMap}
+                          statusFilter={statusFilter}
+                        />
+                        <PosterZoomSlider
+                          cardWidth={cardWidth}
+                          minWidth={80}
+                          maxWidth={360}
+                          onChange={handleCardWidthChange}
+                        />
+                      </div>
 
-      {/* Left Sliding Drawer */}
-      <LeftDrawer
-        isOpen={isDrawerOpen}
-        onClose={() => setIsDrawerOpen(false)}
-        onEnterConsoleMode={enterConsoleMode}
-        onOpenLibraryManager={() => {
-          setLibraryManagerTab("steam");
-          setIsLibraryManagerOpen(true);
-        }}
-        onOpenThemes={() => {
-          setThemesInitialMode("desktop");
-          setIsThemesOpen(true);
-        }}
-        onOpenPlugins={() => setIsPluginsOpen(true)}
-        onOpenSettings={handleOpenSettings}
-        gameCount={filteredGames.length}
-        onRefreshAll={handleRefreshAll}
-        onRefreshAllLibraries={handleRefreshAllLibraries}
-        onRefreshAllMetadata={handleRefreshAllMetadata}
-        onRefreshInstalledMetadata={handleRefreshInstalledMetadata}
-        onRefreshLibrary={handleRefreshLibrary}
-        isSyncingMetadata={isSyncingMetadata}
-        isScanning={isScanning}
-        isFullRefreshing={isFullRefreshing}
-      />
+                      {/* Right Column: Game Details Pane */}
+                      <div
+                        data-theme-part="split-right"
+                        className="flex-1 flex flex-col h-full bg-transparent overflow-hidden"
+                      >
+                        {selectedGame ? (
+                          <GameDetails
+                            game={selectedGame}
+                            onLaunch={handleLaunchGame}
+                            onInstall={handleInstallGame}
+                            onStop={handleStopGame}
+                            onToggleFavorite={handleToggleFavorite}
+                            onOpenEdit={(g) => handleOpenEditGame(g)}
+                            onRemoveGame={handleRemoveGame}
+                            onFetchMetadata={handleFetchMetadata}
+                            onRefreshGame={handleRefreshGameLive}
+                            isRefreshing={refreshingGameIds.includes(selectedGame.id)}
+                            isLaunching={isLaunchingId === selectedGame.id}
+                            isRunning={runningGameIds.includes(selectedGame.id)}
+                            isFetchingMeta={isFetchingMetaId === selectedGame.id}
+                            onSaveNotes={handleSaveNotes}
+                            onUpdateGame={handleSaveGame}
+                            onOpenContextMenu={handleOpenContextMenu}
+                            onOpenSteamGridDB={(g) => setSteamGridDBGame(g)}
+                            onOpenTrailers={(g) => setTrailerGame(g)}
+                            onOpenSaveManager={(g) => setSaveManagerGame(g)}
+                            saveRefreshNonce={saveRefreshNonce}
+                            selectedGenres={selectedGenres}
+                            onToggleGenre={handleToggleGenre}
+                            selectedDevelopers={selectedDevelopers}
+                            onToggleDeveloper={handleToggleDeveloper}
+                            selectedSources={selectedSources}
+                            onToggleSource={handleToggleSource}
+                            statusFilter={statusFilter}
+                            trailerAutoplay={appConfig.trailer_autoplay ?? true}
+                            trailerMuted={appConfig.trailer_muted ?? true}
+                            lastPlayedDateFormat={
+                              appConfig.last_played_date_format ?? "date_and_time"
+                            }
+                          />
+                        ) : (
+                          <div className="flex-1 flex items-center justify-center text-slate-400 text-xs">
+                            {appT("app.selectGame")}
+                          </div>
+                        )}
+                      </div>
+                    </div>
+                  ) : viewMode === "grid" ? (
+                    /* Full Grid View */
+                    <div
+                      key="grid"
+                      data-theme-part="workspace-grid"
+                      className="flex-1 flex flex-col h-full bg-transparent animate-view-fade"
+                    >
+                      <GameGrid
+                        games={filteredGames}
+                        selectedGameId={selectedGame?.id}
+                        onSelectGame={handleSelectGameCard}
+                        onLaunchGame={handleLaunchGame}
+                        cardWidth={cardWidth}
+                        isLaunchingId={isLaunchingId}
+                        runningGameIds={runningGameIds}
+                        onContextMenu={handleOpenContextMenu}
+                        groupBy={groupBy}
+                        achievementSummaryMap={achievementSummaryMap}
+                        statusFilter={statusFilter}
+                      />
+                      <PosterZoomSlider
+                        cardWidth={cardWidth}
+                        minWidth={80}
+                        maxWidth={360}
+                        onChange={handleCardWidthChange}
+                      />
+                    </div>
+                  ) : (
+                    /* List View */
+                    <div
+                      key="list"
+                      data-theme-part="workspace-table"
+                      data-gamepad-zone="game-grid"
+                      data-gamepad-scroll="game-grid"
+                      className="flex-1 overflow-y-auto p-4 bg-transparent animate-view-fade"
+                    >
+                      <table className="w-full text-left text-xs text-slate-300">
+                        <thead className="text-[11px] uppercase tracking-wider text-slate-500 border-b border-[#1f2436]">
+                          <tr>
+                            <th className="py-2.5 px-3">{appT("app.list.title")}</th>
+                            <th className="py-2.5 px-3">{appT("app.list.source")}</th>
+                            <th className="py-2.5 px-3">{appT("app.list.developer")}</th>
+                            <th className="py-2.5 px-3">{appT("app.list.playtime")}</th>
+                            <th className="py-2.5 px-3">{appT("app.list.status")}</th>
+                            <th className="py-2.5 px-3 text-right">{appT("app.list.actions")}</th>
+                          </tr>
+                        </thead>
+                        <tbody className="divide-y divide-[#181c2a]">
+                          {filteredGames.map((g) => (
+                            <tr
+                              key={g.id}
+                              data-gamepad-card-id={g.id}
+                              data-gamepad-atomic="true"
+                              onClick={() => {
+                                handleSelectGame(g.id);
+                                setViewMode("split");
+                              }}
+                              onContextMenu={(e) => {
+                                e.preventDefault();
+                                e.stopPropagation();
+                                handleSelectGame(g.id);
+                                handleOpenContextMenu(g, e.clientX, e.clientY);
+                              }}
+                              className="hover:bg-[#151825] cursor-pointer transition-colors"
+                            >
+                              <td className="py-2.5 px-3 font-semibold text-slate-100 flex items-center space-x-2">
+                                <span>{g.title}</span>
+                                {g.is_favorite && <span className="text-amber-400">★</span>}
+                              </td>
+                              <td className="py-2.5 px-3 text-slate-400">
+                                {getSourceDisplayName(g.source, appT)}
+                              </td>
+                              <td className="py-2.5 px-3 text-slate-400">{g.developer || "—"}</td>
+                              <td className="py-2.5 px-3 theme-accent-text font-mono">
+                                {appT("app.list.minutes", {
+                                  count: Math.round(g.playtime_seconds / 60)
+                                })}
+                              </td>
+                              <td className="py-2.5 px-3">
+                                <span className="px-2 py-0.5 rounded text-[10px] bg-slate-800 text-slate-300">
+                                  {(() => {
+                                    const status = g.completion_status as
+                                      keyof typeof COMPLETION_STATUS_TRANSLATION_KEYS | undefined;
+                                    const statusKey = status
+                                      ? COMPLETION_STATUS_TRANSLATION_KEYS[status]
+                                      : undefined;
+                                    return statusKey
+                                      ? appT(statusKey)
+                                      : g.completion_status || appT("app.statuses.notPlayed");
+                                  })()}
+                                </span>
+                              </td>
+                              <td className="py-2.5 px-3 text-right">
+                                {(() => {
+                                  const hasInstalled =
+                                    g.is_installed ||
+                                    (g.sibling_games &&
+                                      g.sibling_games.some((s) => s.is_installed));
+                                  const isInstalledInContext =
+                                    statusFilter === "uninstalled" ? false : hasInstalled;
+                                  return (
+                                    <button
+                                      onClick={(e) => {
+                                        e.stopPropagation();
+                                        if (!isInstalledInContext) {
+                                          handleInstallGame(g);
+                                        } else {
+                                          handleLaunchGame(g);
+                                        }
+                                      }}
+                                      className="px-3 py-1 theme-accent-subtle-bg hover:opacity-90 theme-accent-text border border-[var(--app-accent-color)]/40 rounded text-xs font-semibold cursor-pointer"
+                                    >
+                                      {isInstalledInContext
+                                        ? appT("app.play")
+                                        : appT("app.install")}
+                                    </button>
+                                  );
+                                })()}
+                              </td>
+                            </tr>
+                          ))}
+                        </tbody>
+                      </table>
+                    </div>
+                  )}
+                </main>
+              )}
+            </>
+          )}
 
-      {/* Library Manager Modal (Categorized Manual, Emulation, Providers) */}
-      <LibraryManagerModal
-        isOpen={isLibraryManagerOpen}
-        onClose={() => setIsLibraryManagerOpen(false)}
-        initialTab={libraryManagerTab}
-        onRefreshGames={handleReloadGames}
-        onGameAdded={(newGame) => {
-          setGames((prev) => {
-            const exists = prev.some((g) => g.id === newGame.id);
-            return exists
-              ? prev.map((g) => (g.id === newGame.id ? newGame : g))
-              : [newGame, ...prev];
-          });
-          handleSelectGame(newGame.id);
-        }}
-        steamIntegration={steamIntegration}
-        onOpenSteamLogin={handleOpenSteamLogin}
-        onAuthenticateManual={handleAuthenticateSteamManual}
-        onLogoutSteam={handleLogoutSteam}
-        onSaveSteamIntegration={handleSaveSteamIntegration}
-        onSyncSteamLibrary={handleScanLibrary}
-        onClearLibrary={handleClearLibrary}
-        isSyncing={isScanning}
-        isAuthenticating={isAuthenticatingSteam}
-        epicIntegration={epicIntegration}
-        onOpenEpicLogin={handleOpenEpicLogin}
-        onAuthenticateEpicManual={handleAuthenticateEpicManual}
-        onLogoutEpic={handleLogoutEpic}
-        onSaveEpicIntegration={handleSaveEpicIntegration}
-        onSyncEpicLibrary={handleScanEpicLibrary}
-        isSyncingEpic={isScanningEpic}
-        isAuthenticatingEpic={isAuthenticatingEpic}
-        config={appConfig}
-        onSaveConfig={(updated) => {
-          const prevDisplayId = appConfigRef.current.console_display_id || "auto";
-          const nextDisplayId = updated.console_display_id || "auto";
-          const prevAudioId = appConfigRef.current.console_audio_output_id || "auto";
-          const nextAudioId = updated.console_audio_output_id || "auto";
-          appConfigRef.current = updated;
-          setAppConfig(updated);
-          invoke("save_app_config", { config: updated }).catch((e) =>
-            console.warn("Failed to persist config:", e)
-          );
-          if (updated.view_mode) setViewMode(updated.view_mode as ViewMode);
-          if (isConsoleModeRef.current && prevDisplayId !== nextDisplayId) {
-            const win = getCurrentWindow();
-            if (nextDisplayId === "auto") {
-              win
-                .setFullscreen(false)
-                .then(() => win.setFullscreen(true))
-                .catch(() => {});
-            } else {
-              win.setFullscreen(true, nextDisplayId).catch(() => {});
-            }
-          }
-          if (isConsoleModeRef.current && prevAudioId !== nextAudioId) {
-            const win = getCurrentWindow();
-            if (nextAudioId === "auto") {
-              win.restoreAudioOutput().catch(() => {});
-            } else {
-              win.setAudioOutput(nextAudioId).catch(() => {});
-            }
-          }
-        }}
-        onSyncRetroAchievements={handleSyncRetroAchievements}
-        isSyncingRa={isSyncingRa}
-      />
+          {/* Left Sliding Drawer */}
+          <LeftDrawer
+            isOpen={isDrawerOpen}
+            onClose={() => setIsDrawerOpen(false)}
+            onEnterConsoleMode={enterConsoleMode}
+            onOpenLibraryManager={() => {
+              setLibraryManagerTab("steam");
+              setIsLibraryManagerOpen(true);
+            }}
+            onOpenThemes={() => {
+              setThemesInitialMode("desktop");
+              setIsThemesOpen(true);
+            }}
+            onOpenPlugins={() => setIsPluginsOpen(true)}
+            onOpenSettings={handleOpenSettings}
+            gameCount={filteredGames.length}
+            onRefreshAll={handleRefreshAll}
+            onRefreshAllLibraries={handleRefreshAllLibraries}
+            onRefreshAllMetadata={handleRefreshAllMetadata}
+            onRefreshInstalledMetadata={handleRefreshInstalledMetadata}
+            onRefreshLibrary={handleRefreshLibrary}
+            isSyncingMetadata={isSyncingMetadata}
+            isScanning={isScanning}
+            isFullRefreshing={isFullRefreshing}
+          />
 
-      {/* Add Manual Game Modal */}
-      <AddGameModal
-        isOpen={isAddModalOpen}
-        onClose={() => setIsAddModalOpen(false)}
-        onAddGame={handleAddGame}
-      />
+          {/* Library Manager Modal (Categorized Manual, Emulation, Providers) */}
+          <LibraryManagerModal
+            isOpen={isLibraryManagerOpen}
+            onClose={() => setIsLibraryManagerOpen(false)}
+            initialTab={libraryManagerTab}
+            onRefreshGames={handleReloadGames}
+            onGameAdded={(newGame) => {
+              setGames((prev) => {
+                const exists = prev.some((g) => g.id === newGame.id);
+                return exists
+                  ? prev.map((g) => (g.id === newGame.id ? newGame : g))
+                  : [newGame, ...prev];
+              });
+              handleSelectGame(newGame.id);
+            }}
+            steamIntegration={steamIntegration}
+            onOpenSteamLogin={handleOpenSteamLogin}
+            onAuthenticateManual={handleAuthenticateSteamManual}
+            onLogoutSteam={handleLogoutSteam}
+            onSaveSteamIntegration={handleSaveSteamIntegration}
+            onSyncSteamLibrary={handleScanLibrary}
+            onClearLibrary={handleClearLibrary}
+            isSyncing={isScanning}
+            isAuthenticating={isAuthenticatingSteam}
+            epicIntegration={epicIntegration}
+            onOpenEpicLogin={handleOpenEpicLogin}
+            onAuthenticateEpicManual={handleAuthenticateEpicManual}
+            onLogoutEpic={handleLogoutEpic}
+            onSaveEpicIntegration={handleSaveEpicIntegration}
+            onSyncEpicLibrary={handleScanEpicLibrary}
+            isSyncingEpic={isScanningEpic}
+            isAuthenticatingEpic={isAuthenticatingEpic}
+            config={appConfig}
+            onSaveConfig={handleSaveAppConfig}
+            onSyncRetroAchievements={handleSyncRetroAchievements}
+            isSyncingRa={isSyncingRa}
+          />
 
-      {/* Edit Game Modal */}
-      <EditGameModal
-        game={editingGame}
-        isOpen={!!editingGame}
-        onClose={() => setEditingGame(null)}
-        onSave={handleSaveGame}
-        onOpenSteamGridDB={(g) => setSteamGridDBGame(g)}
-        onOpenSaveManager={(g) => setSaveManagerGame(g)}
-        onRemoveGame={handleRemoveGame}
-      />
+          {/* Add Manual Game Modal */}
+          <AddGameModal
+            isOpen={isAddModalOpen}
+            onClose={() => setIsAddModalOpen(false)}
+            onAddGame={handleAddGame}
+          />
 
-      {/* Settings Modal */}
-      <SettingsModal
-        isOpen={isSettingsOpen}
-        onClose={() => setIsSettingsOpen(false)}
-        onOpenThemes={() => {
-          setIsSettingsOpen(false);
-          setThemesInitialMode("desktop");
-          setIsThemesOpen(true);
-        }}
-        initialTab={settingsInitialTab}
-        initialUpdateResult={availableUpdate}
-        onScanLibrary={handleScanLibrary}
-        onReloadGames={handleReloadGames}
-        isScanning={isScanning}
-        totalGames={games.length}
-        config={appConfig}
-        onSaveConfig={(updated) => {
-          const prevDisplayId = appConfigRef.current.console_display_id || "auto";
-          const nextDisplayId = updated.console_display_id || "auto";
-          const prevAudioId = appConfigRef.current.console_audio_output_id || "auto";
-          const nextAudioId = updated.console_audio_output_id || "auto";
-          appConfigRef.current = updated;
-          setAppConfig(updated);
-          invoke("save_app_config", { config: updated }).catch((e) =>
-            console.warn("Failed to persist config:", e)
-          );
-          if (updated.view_mode) setViewMode(updated.view_mode as ViewMode);
-          if (isConsoleModeRef.current && prevDisplayId !== nextDisplayId) {
-            const win = getCurrentWindow();
-            if (nextDisplayId === "auto") {
-              win
-                .setFullscreen(false)
-                .then(() => win.setFullscreen(true))
-                .catch(() => {});
-            } else {
-              win.setFullscreen(true, nextDisplayId).catch(() => {});
-            }
-          }
-          if (isConsoleModeRef.current && prevAudioId !== nextAudioId) {
-            const win = getCurrentWindow();
-            if (nextAudioId === "auto") {
-              win.restoreAudioOutput().catch(() => {});
-            } else {
-              win.setAudioOutput(nextAudioId).catch(() => {});
-            }
-          }
-        }}
-      />
+          {/* Edit Game Modal */}
+          <EditGameModal
+            game={editingGame}
+            isOpen={!!editingGame}
+            onClose={() => setEditingGame(null)}
+            onSave={handleSaveGame}
+            onOpenSteamGridDB={(g) => setSteamGridDBGame(g)}
+            onOpenSaveManager={(g) => setSaveManagerGame(g)}
+            onRemoveGame={handleRemoveGame}
+          />
 
-      {/* Themes Manager Modal */}
-      <ThemesManagerModal
-        isOpen={isThemesOpen}
-        onClose={() => setIsThemesOpen(false)}
-        initialMode={themesInitialMode}
-        activeAppMode={isConsoleMode ? "console" : "desktop"}
-        onThemeChanged={(theme, mode) => {
-          if (mode === "console") {
-            setActiveConsoleTheme(theme);
-            setAppConfig((prev) => ({
-              ...prev,
-              active_console_theme_id: theme.manifest.id,
-            }));
-          } else {
-            setAppConfig((prev) => ({
-              ...prev,
-              active_theme_id: theme.manifest.id,
-            }));
-          }
-        }}
-      />
+          {/* Settings Modal */}
+          <SettingsModal
+            isOpen={isSettingsOpen}
+            onClose={() => setIsSettingsOpen(false)}
+            onOpenThemes={() => {
+              setIsSettingsOpen(false);
+              setThemesInitialMode("desktop");
+              setIsThemesOpen(true);
+            }}
+            initialTab={settingsInitialTab}
+            initialUpdateResult={availableUpdate}
+            onScanLibrary={handleScanLibrary}
+            onReloadGames={handleReloadGames}
+            isScanning={isScanning}
+            totalGames={games.length}
+            config={appConfig}
+            onSaveConfig={handleSaveAppConfig}
+          />
 
-      {/* Plugins Manager Modal */}
-      <PluginsManagerModal
-        isOpen={isPluginsOpen}
-        onClose={() => setIsPluginsOpen(false)}
-        onPluginsChanged={() => {
-          pluginRuntime.syncWithBackend();
-        }}
-      />
+          {/* Themes Manager Modal */}
+          <ThemesManagerModal
+            isOpen={isThemesOpen}
+            onClose={() => setIsThemesOpen(false)}
+            initialMode={themesInitialMode}
+            activeAppMode={isConsoleMode ? "console" : "desktop"}
+            onThemeChanged={(theme, mode) => {
+              if (mode === "console") {
+                setActiveConsoleTheme(theme);
+                setAppConfig((prev) => ({
+                  ...prev,
+                  active_console_theme_id: theme.manifest.id
+                }));
+              } else {
+                setAppConfig((prev) => ({
+                  ...prev,
+                  active_theme_id: theme.manifest.id
+                }));
+              }
+            }}
+          />
 
-      {/* Right-Click Dots Context Menu at Point of Click */}
-      {contextMenu && (
-        <GameContextMenu
-          game={contextMenu.game}
-          x={contextMenu.x}
-          y={contextMenu.y}
-          onClose={handleCloseContextMenu}
-          onLaunch={handleLaunchGame}
-          onInstall={handleInstallGame}
-          onStop={handleStopGame}
-          isRunning={runningGameIds.includes(contextMenu.game.id)}
-          isLaunching={isLaunchingId === contextMenu.game.id}
-          onOpenSteamGridDB={(g) => setSteamGridDBGame(g)}
-          onOpenTrailers={(g) => setTrailerGame(g)}
-          onToggleFavorite={handleToggleFavorite}
-          onFetchMetadata={handleFetchMetadata}
-          isFetchingMeta={isFetchingMetaId === contextMenu.game.id}
-          onRefreshGame={handleRefreshGameLive}
-          isRefreshing={refreshingGameIds.includes(contextMenu.game.id)}
-          onOpenEdit={(g) => handleOpenEditGame(g)}
-          onOpenSaveManager={(g) => setSaveManagerGame(g)}
-          onRemoveGame={handleRemoveGame}
-          onToggleHide={handleToggleHideGame}
-          onUnmerge={handleUnmergeGame}
-          onMerge={handleMergeGame}
-          mergeCandidate={findMergeCandidate(contextMenu.game, games, appConfig.unmerged_game_ids ?? [])}
-        />
-      )}
+          {/* Plugins Manager Modal */}
+          <PluginsManagerModal
+            isOpen={isPluginsOpen}
+            onClose={() => setIsPluginsOpen(false)}
+            onPluginsChanged={() => {
+              pluginRuntime.syncWithBackend();
+            }}
+          />
 
-      {/* SteamGridDB Artwork Selection Modal */}
-      {steamGridDBGame && (
-        <SteamGridDBModal
-          isOpen={!!steamGridDBGame}
-          onClose={() => setSteamGridDBGame(null)}
-          game={steamGridDBGame}
-          onApplyArtwork={handleApplyArtworkGlobal}
-        />
-      )}
-
-      {/* Video Trailer Manager Modal */}
-      {trailerGame && (
-        <TrailerModal
-          isOpen={!!trailerGame}
-          onClose={() => setTrailerGame(null)}
-          game={trailerGame}
-          onSaveTrailers={handleSaveTrailersGlobal}
-        />
-      )}
-
-      {/* Save Location & Cloud Save Manager Modal */}
-      <SaveManagerModal
-        game={saveManagerGame}
-        isOpen={!!saveManagerGame}
-        onClose={() => setSaveManagerGame(null)}
-        onOpenCloudSettings={() => handleOpenSettings("backup")}
-        onGameUpdated={(updated) => {
-          setGames((prev) =>
-            prev.map((g) => (g.id === updated.id ? { ...g, ...updated } : g))
-          );
-          setSaveManagerGame((curr) =>
-            curr && curr.id === updated.id ? { ...curr, ...updated } : curr
-          );
-        }}
-        onSaveStateChanged={() => setSaveRefreshNonce((n) => n + 1)}
-      />
-
-      {/* Pre-Launch Newer Peer Cloud Save Prompt */}
-      <NewerCloudSaveModal
-        game={newerSavePrompt?.game ?? null}
-        snapshot={newerSavePrompt?.snapshot ?? null}
-        isOpen={!!newerSavePrompt}
-        onClose={() => setNewerSavePrompt(null)}
-        onLoadAndPlay={async () => {
-          if (!newerSavePrompt) return;
-          const { game: g, actionId, snapshot } = newerSavePrompt;
-          await invoke("restore_cloud_save_snapshot", {
-            gameId: g.id,
-            snapshotId: snapshot.id,
-          });
-          setSaveRefreshNonce((n) => n + 1);
-          setNewerSavePrompt(null);
-          await handleLaunchGame(g, actionId, true);
-        }}
-        onOpenSaveManager={() => {
-          if (!newerSavePrompt) return;
-          const g = newerSavePrompt.game;
-          setNewerSavePrompt(null);
-          setSaveManagerGame(g);
-        }}
-        onLaunchAnyway={() => {
-          if (!newerSavePrompt) return;
-          const { game: g, actionId } = newerSavePrompt;
-          setNewerSavePrompt(null);
-          handleLaunchGame(g, actionId, true);
-        }}
-      />
-
-      {/* Floating Full Library Refresh Progress Widget */}
-      {fullRefreshProgress && (
-        <div className="fixed bottom-6 right-6 z-50 bg-[#12141c]/95 border theme-accent-subtle-border rounded-2xl p-4 shadow-2xl backdrop-blur-2xl max-w-sm w-full animate-in fade-in slide-in-from-bottom-4 duration-300">
-          <div className="flex items-center justify-between mb-2">
-            <div className="flex items-center space-x-2.5">
-              <RefreshCw
-                className={`w-4 h-4 theme-accent-text ${
-                  fullRefreshProgress.phase === "completed" ? "" : "animate-spin"
-                }`}
-              />
-              <span className="text-xs font-bold text-zinc-100 uppercase tracking-wider">
-                {fullRefreshProgress.phase === "completed"
-                  ? appT("app.refresh.complete")
-                  : appT("app.refresh.full")}
-              </span>
-            </div>
-            <span className="text-xs font-mono theme-accent-text">
-              {fullRefreshProgress.current} / {fullRefreshProgress.total}
-            </span>
-          </div>
-          <div className="text-xs text-zinc-300 truncate mb-2.5">
-            {fullRefreshProgress.message}
-          </div>
-          <div className="w-full bg-white/10 rounded-full h-1.5 overflow-hidden">
-            <div
-              className="theme-accent-bg h-1.5 rounded-full transition-all duration-300 shadow-[0_0_8px_var(--app-accent-color)]"
-              style={{
-                width: `${Math.min(
-                  100,
-                  (fullRefreshProgress.current / Math.max(1, fullRefreshProgress.total)) * 100
-                )}%`,
-              }}
+          {/* Right-Click Dots Context Menu at Point of Click */}
+          {contextMenu && (
+            <GameContextMenu
+              game={contextMenu.game}
+              x={contextMenu.x}
+              y={contextMenu.y}
+              onClose={handleCloseContextMenu}
+              onLaunch={handleLaunchGame}
+              onInstall={handleInstallGame}
+              onStop={handleStopGame}
+              isRunning={runningGameIds.includes(contextMenu.game.id)}
+              isLaunching={isLaunchingId === contextMenu.game.id}
+              onOpenSteamGridDB={(g) => setSteamGridDBGame(g)}
+              onOpenTrailers={(g) => setTrailerGame(g)}
+              onToggleFavorite={handleToggleFavorite}
+              onFetchMetadata={handleFetchMetadata}
+              isFetchingMeta={isFetchingMetaId === contextMenu.game.id}
+              onRefreshGame={handleRefreshGameLive}
+              isRefreshing={refreshingGameIds.includes(contextMenu.game.id)}
+              onOpenEdit={(g) => handleOpenEditGame(g)}
+              onOpenSaveManager={(g) => setSaveManagerGame(g)}
+              onRemoveGame={handleRemoveGame}
+              onToggleHide={handleToggleHideGame}
+              onUnmerge={handleUnmergeGame}
+              onMerge={handleMergeGame}
+              mergeCandidate={findMergeCandidate(
+                contextMenu.game,
+                games,
+                appConfig.unmerged_game_ids ?? []
+              )}
             />
-          </div>
-        </div>
-      )}
+          )}
 
-      {/* Anti-Softlock Emergency Recovery Banner */}
-      {showEmergencyResetToast && (
-        <div id="openplay-emergency-toast">
-          <span>{appT("app.emergencyThemeReset")}</span>
+          {/* SteamGridDB Artwork Selection Modal */}
+          {steamGridDBGame && (
+            <SteamGridDBModal
+              isOpen={!!steamGridDBGame}
+              onClose={() => setSteamGridDBGame(null)}
+              game={steamGridDBGame}
+              onApplyArtwork={handleApplyArtworkGlobal}
+            />
+          )}
+
+          {/* Video Trailer Manager Modal */}
+          {trailerGame && (
+            <TrailerModal
+              isOpen={!!trailerGame}
+              onClose={() => setTrailerGame(null)}
+              game={trailerGame}
+              onSaveTrailers={handleSaveTrailersGlobal}
+            />
+          )}
+
+          {/* Save Location & Cloud Save Manager Modal */}
+          <SaveManagerModal
+            game={saveManagerGame}
+            isOpen={!!saveManagerGame}
+            onClose={() => setSaveManagerGame(null)}
+            onOpenCloudSettings={() => handleOpenSettings("backup")}
+            onGameUpdated={(updated) => {
+              setGames((prev) => prev.map((g) => (g.id === updated.id ? { ...g, ...updated } : g)));
+              setSaveManagerGame((curr) =>
+                curr && curr.id === updated.id ? { ...curr, ...updated } : curr
+              );
+            }}
+            onSaveStateChanged={() => setSaveRefreshNonce((n) => n + 1)}
+          />
+
+          {/* Pre-Launch Newer Peer Cloud Save Prompt */}
+          <NewerCloudSaveModal
+            game={newerSavePrompt?.game ?? null}
+            snapshot={newerSavePrompt?.snapshot ?? null}
+            isOpen={!!newerSavePrompt}
+            onClose={() => setNewerSavePrompt(null)}
+            onLoadAndPlay={async () => {
+              if (!newerSavePrompt) return;
+              const { game: g, actionId, snapshot } = newerSavePrompt;
+              await invoke("restore_cloud_save_snapshot", {
+                gameId: g.id,
+                snapshotId: snapshot.id
+              });
+              setSaveRefreshNonce((n) => n + 1);
+              setNewerSavePrompt(null);
+              await handleLaunchGame(g, actionId, true);
+            }}
+            onOpenSaveManager={() => {
+              if (!newerSavePrompt) return;
+              const g = newerSavePrompt.game;
+              setNewerSavePrompt(null);
+              setSaveManagerGame(g);
+            }}
+            onLaunchAnyway={() => {
+              if (!newerSavePrompt) return;
+              const { game: g, actionId } = newerSavePrompt;
+              setNewerSavePrompt(null);
+              handleLaunchGame(g, actionId, true);
+            }}
+          />
+
+          {/* Floating Full Library Refresh Progress Widget */}
+          {fullRefreshProgress && (
+            <div className="fixed bottom-6 right-6 z-50 bg-[#12141c]/95 border theme-accent-subtle-border rounded-2xl p-4 shadow-2xl backdrop-blur-2xl max-w-sm w-full animate-in fade-in slide-in-from-bottom-4 duration-300">
+              <div className="flex items-center justify-between mb-2">
+                <div className="flex items-center space-x-2.5">
+                  <RefreshCw
+                    className={`w-4 h-4 theme-accent-text ${
+                      fullRefreshProgress.phase === "completed" ? "" : "animate-spin"
+                    }`}
+                  />
+                  <span className="text-xs font-bold text-zinc-100 uppercase tracking-wider">
+                    {fullRefreshProgress.phase === "completed"
+                      ? appT("app.refresh.complete")
+                      : appT("app.refresh.full")}
+                  </span>
+                </div>
+                <span className="text-xs font-mono theme-accent-text">
+                  {fullRefreshProgress.current} / {fullRefreshProgress.total}
+                </span>
+              </div>
+              <div className="text-xs text-zinc-300 truncate mb-2.5">
+                {fullRefreshProgress.message}
+              </div>
+              <div className="w-full bg-white/10 rounded-full h-1.5 overflow-hidden">
+                <div
+                  className="theme-accent-bg h-1.5 rounded-full transition-all duration-300 shadow-[0_0_8px_var(--app-accent-color)]"
+                  style={{
+                    width: `${Math.min(
+                      100,
+                      (fullRefreshProgress.current / Math.max(1, fullRefreshProgress.total)) * 100
+                    )}%`
+                  }}
+                />
+              </div>
+            </div>
+          )}
+
+          {/* Anti-Softlock Emergency Recovery Banner */}
+          {showEmergencyResetToast && (
+            <div id="openplay-emergency-toast">
+              <span>{appT("app.emergencyThemeReset")}</span>
+            </div>
+          )}
         </div>
-      )}
       </div>
-    </div>
     </GamepadProvider>
   );
 }

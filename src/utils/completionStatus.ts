@@ -1,13 +1,7 @@
 import { Game } from "../types/game";
 
 export type CompletionStatus =
-  | "Auto"
-  | "Untouched"
-  | "In Progress"
-  | "Hunting"
-  | "Beaten"
-  | "Mastered"
-  | "Forgotten";
+  "Auto" | "Untouched" | "In Progress" | "Hunting" | "Beaten" | "Mastered" | "Forgotten";
 
 export const ALL_COMPLETION_STATUSES: CompletionStatus[] = [
   "Auto",
@@ -16,7 +10,7 @@ export const ALL_COMPLETION_STATUSES: CompletionStatus[] = [
   "Beaten",
   "Hunting",
   "Mastered",
-  "Forgotten",
+  "Forgotten"
 ];
 
 export function normalizeCompletionStatus(raw?: string | null): CompletionStatus {
@@ -45,7 +39,11 @@ export interface EffectiveStatusResult {
 
 export function getEffectiveCompletionStatus(
   game: Game,
-  summary?: { total_achievements?: number; unlocked_achievements?: number; is_perfect?: boolean } | null
+  summary?: {
+    total_achievements?: number;
+    unlocked_achievements?: number;
+    is_perfect?: boolean;
+  } | null
 ): EffectiveStatusResult {
   const raw = (game.completion_status || "Auto").trim();
   const isAutoMode = raw === "Auto" || !raw;
@@ -122,32 +120,36 @@ function formatStatusResult(status: CompletionStatus, isAuto: boolean): Effectiv
         status,
         isAuto,
         label: isAuto ? "Mastered (Auto)" : "Mastered",
-        badgeClass: "bg-amber-500/20 text-amber-300 border-amber-500/40 shadow-[0_0_12px_rgba(245,158,11,0.2)]",
-        iconName: "Crown",
+        badgeClass:
+          "bg-amber-500/20 text-amber-300 border-amber-500/40 shadow-[0_0_12px_rgba(245,158,11,0.2)]",
+        iconName: "Crown"
       };
     case "Beaten":
       return {
         status,
         isAuto,
         label: isAuto ? "Beaten (Auto)" : "Beaten",
-        badgeClass: "bg-emerald-500/20 text-emerald-300 border-emerald-500/40 shadow-[0_0_12px_rgba(16,185,129,0.2)]",
-        iconName: "ShieldCheck",
+        badgeClass:
+          "bg-emerald-500/20 text-emerald-300 border-emerald-500/40 shadow-[0_0_12px_rgba(16,185,129,0.2)]",
+        iconName: "ShieldCheck"
       };
     case "Hunting":
       return {
         status,
         isAuto,
         label: isAuto ? "Hunting (Auto)" : "Hunting",
-        badgeClass: "bg-purple-500/20 text-purple-300 border-purple-500/40 shadow-[0_0_12px_rgba(168,85,247,0.2)]",
-        iconName: "Target",
+        badgeClass:
+          "bg-purple-500/20 text-purple-300 border-purple-500/40 shadow-[0_0_12px_rgba(168,85,247,0.2)]",
+        iconName: "Target"
       };
     case "In Progress":
       return {
         status,
         isAuto,
         label: isAuto ? "In Progress (Auto)" : "In Progress",
-        badgeClass: "bg-cyan-500/20 text-cyan-300 border-cyan-500/40 shadow-[0_0_12px_rgba(6,182,212,0.2)]",
-        iconName: "Flame",
+        badgeClass:
+          "bg-cyan-500/20 text-cyan-300 border-cyan-500/40 shadow-[0_0_12px_rgba(6,182,212,0.2)]",
+        iconName: "Flame"
       };
     case "Forgotten":
       return {
@@ -155,7 +157,7 @@ function formatStatusResult(status: CompletionStatus, isAuto: boolean): Effectiv
         isAuto,
         label: isAuto ? "Forgotten (Auto)" : "Forgotten",
         badgeClass: "bg-orange-500/15 text-orange-300 border-orange-500/30",
-        iconName: "Clock",
+        iconName: "Clock"
       };
     case "Untouched":
     default:
@@ -164,7 +166,7 @@ function formatStatusResult(status: CompletionStatus, isAuto: boolean): Effectiv
         isAuto,
         label: isAuto ? "Untouched (Auto)" : "Untouched",
         badgeClass: "bg-zinc-800/60 text-zinc-400 border-white/10",
-        iconName: "CircleDot",
+        iconName: "CircleDot"
       };
   }
 }
@@ -195,7 +197,7 @@ export function shouldPromptBeatenModal(game: Game): boolean {
   if (currentPlaytime < mainStorySec) return false;
 
   // 10% step (at least 1 hour = 3600s)
-  const stepSec = Math.max(3600, Math.round(hltb * 3600 * 0.10));
+  const stepSec = Math.max(3600, Math.round(hltb * 3600 * 0.1));
 
   if (game.beaten_prompt_playtime && game.beaten_prompt_playtime > 0) {
     if (currentPlaytime < game.beaten_prompt_playtime + stepSec) {
@@ -213,10 +215,11 @@ export function getNextBeatenPromptHours(game: Game): number | null {
   const hltb = game.hltb_main;
   if (!hltb || hltb <= 0) return null;
   const currentPlaytime = game.playtime_seconds || 0;
-  const stepSec = Math.max(3600, Math.round(hltb * 3600 * 0.10));
-  const baseSec = game.beaten_prompt_playtime && game.beaten_prompt_playtime > 0
-    ? Math.max(game.beaten_prompt_playtime, currentPlaytime)
-    : currentPlaytime;
+  const stepSec = Math.max(3600, Math.round(hltb * 3600 * 0.1));
+  const baseSec =
+    game.beaten_prompt_playtime && game.beaten_prompt_playtime > 0
+      ? Math.max(game.beaten_prompt_playtime, currentPlaytime)
+      : currentPlaytime;
   const nextSec = baseSec + stepSec;
   return Math.round((nextSec / 3600) * 10) / 10;
 }

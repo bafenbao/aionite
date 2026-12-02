@@ -32,7 +32,7 @@ export const UltrawideMediaStage: React.FC<UltrawideMediaStageProps> = ({
   className = "",
   onLoadedData,
   onEnded,
-  onError,
+  onError
 }) => {
   const { t } = useTranslation();
   const mainVideoRef = useRef<HTMLVideoElement>(null);
@@ -58,7 +58,7 @@ export const UltrawideMediaStage: React.FC<UltrawideMediaStageProps> = ({
     const attachStream = (video: HTMLVideoElement, reportErrors: boolean) => {
       const hls = new Hls({
         enableWorker: true,
-        lowLatencyMode: true,
+        lowLatencyMode: true
       });
       hls.loadSource(src);
       hls.attachMedia(video);
@@ -136,7 +136,7 @@ export const UltrawideMediaStage: React.FC<UltrawideMediaStageProps> = ({
           aria-hidden="true"
           className="absolute inset-0 w-full h-full object-cover scale-115"
           style={{
-            filter: "blur(54px) saturate(1.28) brightness(0.82)",
+            filter: "blur(54px) saturate(1.28) brightness(0.82)"
           }}
         />
       ) : (
@@ -147,7 +147,7 @@ export const UltrawideMediaStage: React.FC<UltrawideMediaStageProps> = ({
           aria-hidden="true"
           className="absolute inset-0 w-full h-full object-cover scale-115"
           style={{
-            filter: "blur(54px) saturate(1.28) brightness(0.82)",
+            filter: "blur(54px) saturate(1.28) brightness(0.82)"
           }}
         />
       )}

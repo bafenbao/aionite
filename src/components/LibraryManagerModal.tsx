@@ -16,7 +16,7 @@ import {
   Layers,
   Sparkles,
   CheckCircle2,
-  Trash2,
+  Trash2
 } from "lucide-react";
 import { LocalGamesTab } from "./library/LocalGamesTab";
 import { RetroAchievementsTab } from "./library/RetroAchievementsTab";
@@ -49,15 +49,7 @@ export type CategoryTab =
   | "manual_local";
 
 export type ProviderId =
-  | "gog"
-  | "xbox"
-  | "battlenet"
-  | "ea"
-  | "ubisoft"
-  | "riot"
-  | "amazon"
-  | "googleplay"
-  | "roblox";
+  "gog" | "xbox" | "battlenet" | "ea" | "ubisoft" | "riot" | "amazon" | "googleplay" | "roblox";
 
 interface ProviderMeta {
   id: ProviderId;
@@ -104,7 +96,7 @@ const EXTRA_PROVIDERS: ProviderMeta[] = [
     localNoteKey: "libraryManager.providers.gog.localNote",
     hasCloudAuth: true,
     hasPlaytimeSync: true,
-    cloudNoteKey: "libraryManager.providers.gog.cloudNote",
+    cloudNoteKey: "libraryManager.providers.gog.cloudNote"
   },
   {
     id: "xbox",
@@ -114,7 +106,7 @@ const EXTRA_PROVIDERS: ProviderMeta[] = [
     localNoteKey: "libraryManager.providers.xbox.localNote",
     hasCloudAuth: true,
     hasPlaytimeSync: true,
-    cloudNoteKey: "libraryManager.providers.xbox.cloudNote",
+    cloudNoteKey: "libraryManager.providers.xbox.cloudNote"
   },
   {
     id: "battlenet",
@@ -124,7 +116,7 @@ const EXTRA_PROVIDERS: ProviderMeta[] = [
     localNoteKey: "libraryManager.providers.battlenet.localNote",
     hasCloudAuth: true,
     hasPlaytimeSync: false,
-    cloudNoteKey: "libraryManager.providers.battlenet.cloudNote",
+    cloudNoteKey: "libraryManager.providers.battlenet.cloudNote"
   },
   {
     id: "ea",
@@ -134,7 +126,7 @@ const EXTRA_PROVIDERS: ProviderMeta[] = [
     localNoteKey: "libraryManager.providers.ea.localNote",
     hasCloudAuth: true,
     hasPlaytimeSync: true,
-    cloudNoteKey: "libraryManager.providers.ea.cloudNote",
+    cloudNoteKey: "libraryManager.providers.ea.cloudNote"
   },
   {
     id: "ubisoft",
@@ -144,7 +136,7 @@ const EXTRA_PROVIDERS: ProviderMeta[] = [
     localNoteKey: "libraryManager.providers.ubisoft.localNote",
     hasCloudAuth: true,
     hasPlaytimeSync: true,
-    cloudNoteKey: "libraryManager.providers.ubisoft.cloudNote",
+    cloudNoteKey: "libraryManager.providers.ubisoft.cloudNote"
   },
   {
     id: "amazon",
@@ -154,7 +146,7 @@ const EXTRA_PROVIDERS: ProviderMeta[] = [
     localNoteKey: "libraryManager.providers.amazon.localNote",
     hasCloudAuth: true,
     hasPlaytimeSync: false,
-    cloudNoteKey: "libraryManager.providers.amazon.cloudNote",
+    cloudNoteKey: "libraryManager.providers.amazon.cloudNote"
   },
   {
     id: "riot",
@@ -163,7 +155,7 @@ const EXTRA_PROVIDERS: ProviderMeta[] = [
     descriptionKey: "libraryManager.providers.riot.description",
     localNoteKey: "libraryManager.providers.riot.localNote",
     hasCloudAuth: false,
-    hasPlaytimeSync: false,
+    hasPlaytimeSync: false
   },
   {
     id: "googleplay",
@@ -173,7 +165,7 @@ const EXTRA_PROVIDERS: ProviderMeta[] = [
     localNoteKey: "libraryManager.providers.googleplay.localNote",
     hasCloudAuth: false,
     hasPlaytimeSync: false,
-    isInactive: true,
+    isInactive: true
   },
   {
     id: "roblox",
@@ -183,8 +175,8 @@ const EXTRA_PROVIDERS: ProviderMeta[] = [
     localNoteKey: "libraryManager.providers.roblox.localNote",
     hasCloudAuth: false,
     hasPlaytimeSync: false,
-    isInactive: true,
-  },
+    isInactive: true
+  }
 ];
 
 /**
@@ -427,7 +419,7 @@ export const LibraryManagerModal: React.FC<LibraryManagerModalProps> = ({
   config,
   onSaveConfig,
   onSyncRetroAchievements,
-  isSyncingRa,
+  isSyncingRa
 }) => {
   const { t } = useTranslation();
   const [activeTab, setActiveTab] = useState<CategoryTab>(initialTab);
@@ -438,7 +430,9 @@ export const LibraryManagerModal: React.FC<LibraryManagerModalProps> = ({
   const [syncStatusMsg, setSyncStatusMsg] = useState<string | null>(null);
 
   // Extra 9 Providers state
-  const [providerIntegrations, setProviderIntegrations] = useState<Record<string, LibraryIntegration>>({});
+  const [providerIntegrations, setProviderIntegrations] = useState<
+    Record<string, LibraryIntegration>
+  >({});
   const [syncingProvider, setSyncingProvider] = useState<string | null>(null);
   const [authProvider, setAuthProvider] = useState<string | null>(null);
   const [providerManualInput, setProviderManualInput] = useState("");
@@ -454,7 +448,9 @@ export const LibraryManagerModal: React.FC<LibraryManagerModalProps> = ({
     if (!isOpen) return;
     EXTRA_PROVIDERS.forEach(async (p) => {
       try {
-        const integ = await invoke<LibraryIntegration>("get_provider_integration", { provider: p.id });
+        const integ = await invoke<LibraryIntegration>("get_provider_integration", {
+          provider: p.id
+        });
         setProviderIntegrations((prev) => ({ ...prev, [p.id]: integ }));
       } catch {}
     });
@@ -465,11 +461,20 @@ export const LibraryManagerModal: React.FC<LibraryManagerModalProps> = ({
       if (event.payload) {
         setAuthProvider("gog");
         try {
-          const updated = await invoke<LibraryIntegration>("authenticate_gog_code", { code: event.payload });
+          const updated = await invoke<LibraryIntegration>("authenticate_gog_code", {
+            code: event.payload
+          });
           setProviderIntegrations((prev) => ({ ...prev, gog: updated }));
-          setSyncStatusMsg(t("libraryManager.common.connected", { provider: "GOG Galaxy", username: updated.username || t("libraryManager.steam.authenticated") }));
+          setSyncStatusMsg(
+            t("libraryManager.common.connected", {
+              provider: "GOG Galaxy",
+              username: updated.username || t("libraryManager.steam.authenticated")
+            })
+          );
         } catch (err) {
-          setSyncStatusMsg(t("libraryManager.common.loginFailed", { provider: "GOG", error: String(err) }));
+          setSyncStatusMsg(
+            t("libraryManager.common.loginFailed", { provider: "GOG", error: String(err) })
+          );
         } finally {
           setAuthProvider(null);
         }
@@ -480,11 +485,20 @@ export const LibraryManagerModal: React.FC<LibraryManagerModalProps> = ({
       if (event.payload) {
         setAuthProvider("xbox");
         try {
-          const updated = await invoke<LibraryIntegration>("authenticate_xbox_token", { token: event.payload });
+          const updated = await invoke<LibraryIntegration>("authenticate_xbox_token", {
+            token: event.payload
+          });
           setProviderIntegrations((prev) => ({ ...prev, xbox: updated }));
-          setSyncStatusMsg(t("libraryManager.common.connected", { provider: "Xbox Live", username: updated.username || t("libraryManager.steam.authenticated") }));
+          setSyncStatusMsg(
+            t("libraryManager.common.connected", {
+              provider: "Xbox Live",
+              username: updated.username || t("libraryManager.steam.authenticated")
+            })
+          );
         } catch (err) {
-          setSyncStatusMsg(t("libraryManager.common.loginFailed", { provider: "Xbox", error: String(err) }));
+          setSyncStatusMsg(
+            t("libraryManager.common.loginFailed", { provider: "Xbox", error: String(err) })
+          );
         } finally {
           setAuthProvider(null);
         }
@@ -495,11 +509,20 @@ export const LibraryManagerModal: React.FC<LibraryManagerModalProps> = ({
       if (event.payload) {
         setAuthProvider("battlenet");
         try {
-          const updated = await invoke<LibraryIntegration>("authenticate_battlenet_payload", { payload: event.payload });
+          const updated = await invoke<LibraryIntegration>("authenticate_battlenet_payload", {
+            payload: event.payload
+          });
           setProviderIntegrations((prev) => ({ ...prev, battlenet: updated }));
-          setSyncStatusMsg(t("libraryManager.common.connected", { provider: "Battle.net", username: updated.username || t("libraryManager.steam.authenticated") }));
+          setSyncStatusMsg(
+            t("libraryManager.common.connected", {
+              provider: "Battle.net",
+              username: updated.username || t("libraryManager.steam.authenticated")
+            })
+          );
         } catch (err) {
-          setSyncStatusMsg(t("libraryManager.common.loginFailed", { provider: "Battle.net", error: String(err) }));
+          setSyncStatusMsg(
+            t("libraryManager.common.loginFailed", { provider: "Battle.net", error: String(err) })
+          );
         } finally {
           setAuthProvider(null);
         }
@@ -510,11 +533,20 @@ export const LibraryManagerModal: React.FC<LibraryManagerModalProps> = ({
       if (event.payload) {
         setAuthProvider("ea");
         try {
-          const updated = await invoke<LibraryIntegration>("authenticate_ea_token", { token: event.payload });
+          const updated = await invoke<LibraryIntegration>("authenticate_ea_token", {
+            token: event.payload
+          });
           setProviderIntegrations((prev) => ({ ...prev, ea: updated }));
-          setSyncStatusMsg(t("libraryManager.common.connected", { provider: "EA", username: updated.username || t("libraryManager.steam.authenticated") }));
+          setSyncStatusMsg(
+            t("libraryManager.common.connected", {
+              provider: "EA",
+              username: updated.username || t("libraryManager.steam.authenticated")
+            })
+          );
         } catch (err) {
-          setSyncStatusMsg(t("libraryManager.common.loginFailed", { provider: "EA", error: String(err) }));
+          setSyncStatusMsg(
+            t("libraryManager.common.loginFailed", { provider: "EA", error: String(err) })
+          );
         } finally {
           setAuthProvider(null);
         }
@@ -525,11 +557,20 @@ export const LibraryManagerModal: React.FC<LibraryManagerModalProps> = ({
       if (event.payload) {
         setAuthProvider("ubisoft");
         try {
-          const updated = await invoke<LibraryIntegration>("authenticate_ubisoft_ticket", { payload: event.payload });
+          const updated = await invoke<LibraryIntegration>("authenticate_ubisoft_ticket", {
+            payload: event.payload
+          });
           setProviderIntegrations((prev) => ({ ...prev, ubisoft: updated }));
-          setSyncStatusMsg(t("libraryManager.common.connected", { provider: "Ubisoft Connect", username: updated.username || t("libraryManager.steam.authenticated") }));
+          setSyncStatusMsg(
+            t("libraryManager.common.connected", {
+              provider: "Ubisoft Connect",
+              username: updated.username || t("libraryManager.steam.authenticated")
+            })
+          );
         } catch (err) {
-          setSyncStatusMsg(t("libraryManager.common.loginFailed", { provider: "Ubisoft", error: String(err) }));
+          setSyncStatusMsg(
+            t("libraryManager.common.loginFailed", { provider: "Ubisoft", error: String(err) })
+          );
         } finally {
           setAuthProvider(null);
         }
@@ -540,11 +581,20 @@ export const LibraryManagerModal: React.FC<LibraryManagerModalProps> = ({
       if (event.payload) {
         setAuthProvider("amazon");
         try {
-          const updated = await invoke<LibraryIntegration>("authenticate_amazon_code", { code: event.payload });
+          const updated = await invoke<LibraryIntegration>("authenticate_amazon_code", {
+            code: event.payload
+          });
           setProviderIntegrations((prev) => ({ ...prev, amazon: updated }));
-          setSyncStatusMsg(t("libraryManager.common.connected", { provider: "Amazon Games", username: updated.username || t("libraryManager.steam.authenticated") }));
+          setSyncStatusMsg(
+            t("libraryManager.common.connected", {
+              provider: "Amazon Games",
+              username: updated.username || t("libraryManager.steam.authenticated")
+            })
+          );
         } catch (err) {
-          setSyncStatusMsg(t("libraryManager.common.loginFailed", { provider: "Amazon", error: String(err) }));
+          setSyncStatusMsg(
+            t("libraryManager.common.loginFailed", { provider: "Amazon", error: String(err) })
+          );
         } finally {
           setAuthProvider(null);
         }
@@ -577,7 +627,7 @@ export const LibraryManagerModal: React.FC<LibraryManagerModalProps> = ({
       import_installed: true,
       import_uninstalled: true,
       sync_playtime: true,
-      last_sync: null,
+      last_sync: null
     };
 
   const handleSaveProviderInteg = async (updated: LibraryIntegration) => {
@@ -585,7 +635,9 @@ export const LibraryManagerModal: React.FC<LibraryManagerModalProps> = ({
     try {
       await invoke("save_provider_integration", { integration: updated });
     } catch (err) {
-      setSyncStatusMsg(t("libraryManager.common.saveFailed", { provider: updated.provider, error: String(err) }));
+      setSyncStatusMsg(
+        t("libraryManager.common.saveFailed", { provider: updated.provider, error: String(err) })
+      );
     }
   };
 
@@ -626,7 +678,9 @@ export const LibraryManagerModal: React.FC<LibraryManagerModalProps> = ({
       } else if (id === "xbox") {
         updated = await invoke<LibraryIntegration>("authenticate_xbox_token", { token: raw });
       } else if (id === "battlenet") {
-        updated = await invoke<LibraryIntegration>("authenticate_battlenet_payload", { payload: raw });
+        updated = await invoke<LibraryIntegration>("authenticate_battlenet_payload", {
+          payload: raw
+        });
       } else if (id === "ea") {
         updated = await invoke<LibraryIntegration>("authenticate_ea_token", { token: raw });
       } else if (id === "ubisoft") {
@@ -639,7 +693,12 @@ export const LibraryManagerModal: React.FC<LibraryManagerModalProps> = ({
       setProviderIntegrations((prev) => ({ ...prev, [id]: updated }));
       setProviderManualInput("");
       setShowProviderManualInput(false);
-      setSyncStatusMsg(t("libraryManager.common.genericConnected", { provider: id.toUpperCase(), username: updated.username || t("libraryManager.steam.authenticated") }));
+      setSyncStatusMsg(
+        t("libraryManager.common.genericConnected", {
+          provider: id.toUpperCase(),
+          username: updated.username || t("libraryManager.steam.authenticated")
+        })
+      );
     } catch (err) {
       setSyncStatusMsg(t("libraryManager.common.authenticationError", { error: String(err) }));
     } finally {
@@ -662,7 +721,9 @@ export const LibraryManagerModal: React.FC<LibraryManagerModalProps> = ({
     setSyncingProvider(meta.id);
     try {
       const res = await invoke<ScanResult>("scan_provider_library", { provider: meta.id });
-      const updatedInteg = await invoke<LibraryIntegration>("get_provider_integration", { provider: meta.id });
+      const updatedInteg = await invoke<LibraryIntegration>("get_provider_integration", {
+        provider: meta.id
+      });
       setProviderIntegrations((prev) => ({ ...prev, [meta.id]: updatedInteg }));
       await onRefreshGames?.();
       setSyncStatusMsg(
@@ -671,17 +732,19 @@ export const LibraryManagerModal: React.FC<LibraryManagerModalProps> = ({
               provider: meta.name,
               installed: res.installed,
               uninstalled: res.uninstalled,
-              total: res.count,
+              total: res.count
             })
           : t("libraryManager.common.syncCompleteInstalled", {
               provider: meta.name,
               installed: res.installed,
-              total: res.count,
+              total: res.count
             })
       );
       setTimeout(() => setSyncStatusMsg(null), 6000);
     } catch (err) {
-      setSyncStatusMsg(t("libraryManager.common.syncError", { provider: meta.name, error: String(err) }));
+      setSyncStatusMsg(
+        t("libraryManager.common.syncError", { provider: meta.name, error: String(err) })
+      );
     } finally {
       setSyncingProvider(null);
     }
@@ -691,21 +754,21 @@ export const LibraryManagerModal: React.FC<LibraryManagerModalProps> = ({
   const handleToggleInstalled = () => {
     onSaveSteamIntegration({
       ...steamIntegration,
-      import_installed: !steamIntegration.import_installed,
+      import_installed: !steamIntegration.import_installed
     });
   };
 
   const handleToggleUninstalled = () => {
     onSaveSteamIntegration({
       ...steamIntegration,
-      import_uninstalled: !steamIntegration.import_uninstalled,
+      import_uninstalled: !steamIntegration.import_uninstalled
     });
   };
 
   const handleTogglePlaytime = () => {
     onSaveSteamIntegration({
       ...steamIntegration,
-      sync_playtime: !steamIntegration.sync_playtime,
+      sync_playtime: !steamIntegration.sync_playtime
     });
   };
 
@@ -727,7 +790,7 @@ export const LibraryManagerModal: React.FC<LibraryManagerModalProps> = ({
           t("libraryManager.steam.syncComplete", {
             installed: res.installed,
             uninstalled: res.uninstalled,
-            total: res.count,
+            total: res.count
           })
         );
       } else if (typeof res === "number") {
@@ -745,21 +808,21 @@ export const LibraryManagerModal: React.FC<LibraryManagerModalProps> = ({
   const handleToggleEpicInstalled = () => {
     onSaveEpicIntegration({
       ...epicIntegration,
-      import_installed: !epicIntegration.import_installed,
+      import_installed: !epicIntegration.import_installed
     });
   };
 
   const handleToggleEpicUninstalled = () => {
     onSaveEpicIntegration({
       ...epicIntegration,
-      import_uninstalled: !epicIntegration.import_uninstalled,
+      import_uninstalled: !epicIntegration.import_uninstalled
     });
   };
 
   const handleToggleEpicPlaytime = () => {
     onSaveEpicIntegration({
       ...epicIntegration,
-      sync_playtime: !epicIntegration.sync_playtime,
+      sync_playtime: !epicIntegration.sync_playtime
     });
   };
 
@@ -791,7 +854,7 @@ export const LibraryManagerModal: React.FC<LibraryManagerModalProps> = ({
           t("libraryManager.epic.syncComplete", {
             installed: res.installed,
             uninstalled: res.uninstalled,
-            total: res.count,
+            total: res.count
           })
         );
       } else if (typeof res === "number") {
@@ -835,9 +898,7 @@ export const LibraryManagerModal: React.FC<LibraryManagerModalProps> = ({
               <h2 className="text-base font-bold text-white tracking-wide">
                 {t("libraryManager.title")}
               </h2>
-              <p className="text-xs text-slate-400">
-                {t("libraryManager.subtitle")}
-              </p>
+              <p className="text-xs text-slate-400">{t("libraryManager.subtitle")}</p>
             </div>
           </div>
 
@@ -906,21 +967,28 @@ export const LibraryManagerModal: React.FC<LibraryManagerModalProps> = ({
 
                 {/* RetroAchievements */}
                 {(() => {
-                  const isRaConnected = Boolean(config?.retroachievements_username && config?.retroachievements_api_key);
+                  const isRaConnected = Boolean(
+                    config?.retroachievements_username && config?.retroachievements_api_key
+                  );
                   return (
                     <button
                       onClick={() => setActiveTab("retroachievements")}
-                      data-gamepad-tab-active={activeTab === "retroachievements" ? "true" : undefined}
+                      data-gamepad-tab-active={
+                        activeTab === "retroachievements" ? "true" : undefined
+                      }
                       className={`w-full flex items-center justify-between px-2.5 py-1.5 rounded-lg text-xs transition-all cursor-pointer ${
                         activeTab === "retroachievements"
                           ? getProviderBrandClasses("retroachievements", true)
                           : isRaConnected
-                          ? "text-slate-300 hover:text-white hover:bg-white/[0.06]"
-                          : "text-slate-400 opacity-55 hover:opacity-100 hover:bg-white/[0.06]"
+                            ? "text-slate-300 hover:text-white hover:bg-white/[0.06]"
+                            : "text-slate-400 opacity-55 hover:opacity-100 hover:bg-white/[0.06]"
                       }`}
                     >
                       <span className="flex items-center space-x-2">
-                        <PlatformIcon platform="retroachievements" className="w-3.5 h-3.5 shrink-0" />
+                        <PlatformIcon
+                          platform="retroachievements"
+                          className="w-3.5 h-3.5 shrink-0"
+                        />
                         <span>RetroAchievements</span>
                       </span>
                     </button>
@@ -945,8 +1013,8 @@ export const LibraryManagerModal: React.FC<LibraryManagerModalProps> = ({
                     activeTab === "steam"
                       ? getProviderBrandClasses("steam", true)
                       : steamIntegration.is_authenticated
-                      ? "text-slate-300 hover:text-white hover:bg-white/[0.06]"
-                      : "text-slate-400 opacity-55 hover:opacity-100 hover:bg-white/[0.06]"
+                        ? "text-slate-300 hover:text-white hover:bg-white/[0.06]"
+                        : "text-slate-400 opacity-55 hover:opacity-100 hover:bg-white/[0.06]"
                   }`}
                 >
                   <span className="flex items-center space-x-2">
@@ -963,8 +1031,8 @@ export const LibraryManagerModal: React.FC<LibraryManagerModalProps> = ({
                     activeTab === "epic"
                       ? getProviderBrandClasses("epic", true)
                       : epicIntegration.is_authenticated
-                      ? "text-slate-300 hover:text-white hover:bg-white/[0.06]"
-                      : "text-slate-400 opacity-55 hover:opacity-100 hover:bg-white/[0.06]"
+                        ? "text-slate-300 hover:text-white hover:bg-white/[0.06]"
+                        : "text-slate-400 opacity-55 hover:opacity-100 hover:bg-white/[0.06]"
                   }`}
                 >
                   <span className="flex items-center space-x-2">
@@ -992,10 +1060,10 @@ export const LibraryManagerModal: React.FC<LibraryManagerModalProps> = ({
                         isActive
                           ? getProviderBrandClasses(prov.id, true)
                           : prov.isInactive
-                          ? "text-slate-500 opacity-40 hover:opacity-80 hover:bg-white/[0.06]"
-                          : isConnected
-                          ? "text-slate-300 hover:text-white hover:bg-white/[0.06]"
-                          : "text-slate-400 opacity-55 hover:opacity-100 hover:bg-white/[0.06]"
+                            ? "text-slate-500 opacity-40 hover:opacity-80 hover:bg-white/[0.06]"
+                            : isConnected
+                              ? "text-slate-300 hover:text-white hover:bg-white/[0.06]"
+                              : "text-slate-400 opacity-55 hover:opacity-100 hover:bg-white/[0.06]"
                       }`}
                     >
                       <span className="flex items-center space-x-2">
@@ -1040,7 +1108,9 @@ export const LibraryManagerModal: React.FC<LibraryManagerModalProps> = ({
               <div className="space-y-6">
                 <div>
                   <h3 className="text-lg font-bold text-white flex items-center space-x-2">
-                    <span className={`p-1 px-2 rounded text-xs font-mono font-bold border ${getProviderBadgeClasses("steam")}`}>
+                    <span
+                      className={`p-1 px-2 rounded text-xs font-mono font-bold border ${getProviderBadgeClasses("steam")}`}
+                    >
                       STEAM
                     </span>
                     <span>{t("libraryManager.steam.integration")}</span>
@@ -1072,7 +1142,9 @@ export const LibraryManagerModal: React.FC<LibraryManagerModalProps> = ({
                         )}
                         <div>
                           <div className="font-bold text-white text-sm flex items-center space-x-2">
-                            <span>{steamIntegration.username || t("libraryManager.steam.user")}</span>
+                            <span>
+                              {steamIntegration.username || t("libraryManager.steam.user")}
+                            </span>
                             <span className="text-[9px] px-1.5 py-0.2 bg-emerald-500/20 text-emerald-400 rounded-full font-semibold border border-emerald-500/30">
                               {t("libraryManager.steam.authenticated")}
                             </span>
@@ -1104,14 +1176,20 @@ export const LibraryManagerModal: React.FC<LibraryManagerModalProps> = ({
                           className={`flex items-center space-x-2 px-5 py-2.5 ${getProviderButtonClasses("steam")} font-bold rounded-xl shadow-lg transition-all active:scale-[0.98] cursor-pointer`}
                         >
                           <LogIn className="w-4 h-4" />
-                          <span>{isAuthenticating ? t("libraryManager.steam.openingLogin") : t("libraryManager.steam.login")}</span>
+                          <span>
+                            {isAuthenticating
+                              ? t("libraryManager.steam.openingLogin")
+                              : t("libraryManager.steam.login")}
+                          </span>
                         </button>
 
                         <button
                           onClick={() => setShowManualInput(!showManualInput)}
                           className="text-xs text-slate-400 hover:text-slate-200 underline cursor-pointer"
                         >
-                          {showManualInput ? t("libraryManager.steam.hideManual") : t("libraryManager.steam.showManual")}
+                          {showManualInput
+                            ? t("libraryManager.steam.hideManual")
+                            : t("libraryManager.steam.showManual")}
                         </button>
                       </div>
 
@@ -1231,7 +1309,11 @@ export const LibraryManagerModal: React.FC<LibraryManagerModalProps> = ({
                     className={`flex items-center space-x-2 px-6 py-2.5 ${getProviderButtonClasses("steam")} font-bold rounded-xl transition-all shadow-md active:scale-[0.98] disabled:opacity-50 cursor-pointer`}
                   >
                     <RefreshCw className={`w-4 h-4 ${isSyncing ? "animate-spin" : ""}`} />
-                    <span>{isSyncing ? t("libraryManager.steam.scanning") : t("libraryManager.steam.scan")}</span>
+                    <span>
+                      {isSyncing
+                        ? t("libraryManager.steam.scanning")
+                        : t("libraryManager.steam.scan")}
+                    </span>
                   </button>
                 </div>
               </div>
@@ -1240,7 +1322,9 @@ export const LibraryManagerModal: React.FC<LibraryManagerModalProps> = ({
               <div className="space-y-6">
                 <div>
                   <h3 className="text-lg font-bold text-white flex items-center space-x-2">
-                    <span className={`p-1 px-2 rounded text-xs font-mono font-bold border ${getProviderBadgeClasses("epic")}`}>
+                    <span
+                      className={`p-1 px-2 rounded text-xs font-mono font-bold border ${getProviderBadgeClasses("epic")}`}
+                    >
                       EPIC
                     </span>
                     <span>{t("libraryManager.epic.integration")}</span>
@@ -1296,14 +1380,20 @@ export const LibraryManagerModal: React.FC<LibraryManagerModalProps> = ({
                           className={`flex items-center space-x-2 px-5 py-2.5 ${getProviderButtonClasses("epic")} font-bold rounded-xl shadow-lg transition-all active:scale-[0.98] cursor-pointer`}
                         >
                           <LogIn className="w-4 h-4" />
-                          <span>{isAuthenticatingEpic ? t("libraryManager.steam.openingLogin") : t("libraryManager.epic.login")}</span>
+                          <span>
+                            {isAuthenticatingEpic
+                              ? t("libraryManager.steam.openingLogin")
+                              : t("libraryManager.epic.login")}
+                          </span>
                         </button>
 
                         <button
                           onClick={() => setShowEpicManualInput(!showEpicManualInput)}
                           className="text-xs text-slate-400 hover:text-slate-200 underline cursor-pointer"
                         >
-                          {showEpicManualInput ? t("libraryManager.steam.hideManual") : t("libraryManager.epic.showManual")}
+                          {showEpicManualInput
+                            ? t("libraryManager.steam.hideManual")
+                            : t("libraryManager.epic.showManual")}
                         </button>
                       </div>
 
@@ -1423,11 +1513,18 @@ export const LibraryManagerModal: React.FC<LibraryManagerModalProps> = ({
                     className={`flex items-center space-x-2 px-6 py-2.5 ${getProviderButtonClasses("epic")} font-bold rounded-xl transition-all shadow-md active:scale-[0.98] disabled:opacity-50 cursor-pointer`}
                   >
                     <RefreshCw className={`w-4 h-4 ${isSyncingEpic ? "animate-spin" : ""}`} />
-                    <span>{isSyncingEpic ? t("libraryManager.epic.scanning") : t("libraryManager.epic.scan")}</span>
+                    <span>
+                      {isSyncingEpic
+                        ? t("libraryManager.epic.scanning")
+                        : t("libraryManager.epic.scan")}
+                    </span>
                   </button>
                 </div>
               </div>
-            ) : activeTab === "retroachievements" && config && onSaveConfig && onSyncRetroAchievements ? (
+            ) : activeTab === "retroachievements" &&
+              config &&
+              onSaveConfig &&
+              onSyncRetroAchievements ? (
               <RetroAchievementsTab
                 config={config}
                 onSaveConfig={onSaveConfig}
@@ -1465,7 +1562,9 @@ export const LibraryManagerModal: React.FC<LibraryManagerModalProps> = ({
                   <div className="space-y-6">
                     <div>
                       <h3 className="text-lg font-bold text-white flex items-center space-x-2">
-                        <span className={`p-1 px-2 rounded text-xs font-mono font-bold border ${getProviderBadgeClasses(meta.id)}`}>
+                        <span
+                          className={`p-1 px-2 rounded text-xs font-mono font-bold border ${getProviderBadgeClasses(meta.id)}`}
+                        >
                           {meta.badge}
                         </span>
                         <span>{meta.name}</span>
@@ -1490,13 +1589,20 @@ export const LibraryManagerModal: React.FC<LibraryManagerModalProps> = ({
                                   className="w-10 h-10 rounded-full border border-[var(--app-accent-color)] shadow-md"
                                 />
                               ) : (
-                                <div className={`w-10 h-10 rounded-full ${getProviderButtonClasses(meta.id)} flex items-center justify-center font-bold text-white shadow-md border border-white/20`}>
+                                <div
+                                  className={`w-10 h-10 rounded-full ${getProviderButtonClasses(meta.id)} flex items-center justify-center font-bold text-white shadow-md border border-white/20`}
+                                >
                                   {integ.username?.[0]?.toUpperCase() || meta.badge[0]}
                                 </div>
                               )}
                               <div>
                                 <div className="font-bold text-white text-sm flex items-center space-x-2">
-                                  <span>{integ.username || t("libraryManager.common.providerUser", { provider: meta.name })}</span>
+                                  <span>
+                                    {integ.username ||
+                                      t("libraryManager.common.providerUser", {
+                                        provider: meta.name
+                                      })}
+                                  </span>
                                   <span className="text-[9px] px-1.5 py-0.2 bg-emerald-500/20 text-emerald-400 rounded-full font-semibold border border-emerald-500/30">
                                     {t("libraryManager.steam.authenticated")}
                                   </span>
@@ -1533,7 +1639,9 @@ export const LibraryManagerModal: React.FC<LibraryManagerModalProps> = ({
                                 <span>
                                   {isProviderAuth
                                     ? t("libraryManager.steam.openingLogin")
-                                    : t("libraryManager.common.loginWithProvider", { provider: meta.name })}
+                                    : t("libraryManager.common.loginWithProvider", {
+                                        provider: meta.name
+                                      })}
                                 </span>
                               </button>
 
@@ -1581,12 +1689,16 @@ export const LibraryManagerModal: React.FC<LibraryManagerModalProps> = ({
                       <div className="space-y-2.5">
                         <label className="flex items-center justify-between p-2.5 rounded-lg theme-surface-card hover:bg-white/[0.06] cursor-pointer transition-colors">
                           <div className="flex items-center space-x-3">
-                            <HardDrive className={`w-4 h-4 ${getProviderBrandText(meta.id)} shrink-0`} />
+                            <HardDrive
+                              className={`w-4 h-4 ${getProviderBrandText(meta.id)} shrink-0`}
+                            />
                             <div>
                               <div className="font-semibold text-slate-200">
                                 {t("libraryManager.steam.importInstalled")}
                               </div>
-                              <div className="text-[10px] text-slate-400">{t(meta.localNoteKey)}</div>
+                              <div className="text-[10px] text-slate-400">
+                                {t(meta.localNoteKey)}
+                              </div>
                             </div>
                           </div>
                           <input
@@ -1595,7 +1707,7 @@ export const LibraryManagerModal: React.FC<LibraryManagerModalProps> = ({
                             onChange={() =>
                               handleSaveProviderInteg({
                                 ...integ,
-                                import_installed: !integ.import_installed,
+                                import_installed: !integ.import_installed
                               })
                             }
                             className={`w-4 h-4 rounded cursor-pointer ${getProviderCheckboxClasses(meta.id)}`}
@@ -1613,7 +1725,9 @@ export const LibraryManagerModal: React.FC<LibraryManagerModalProps> = ({
                                 <div className="text-[10px] text-slate-400">
                                   {meta.id === "riot"
                                     ? t("libraryManager.common.riotUninstalledDescription")
-                                    : t("libraryManager.common.providerUninstalledDescription", { provider: meta.name })}
+                                    : t("libraryManager.common.providerUninstalledDescription", {
+                                        provider: meta.name
+                                      })}
                                 </div>
                               </div>
                             </div>
@@ -1623,7 +1737,7 @@ export const LibraryManagerModal: React.FC<LibraryManagerModalProps> = ({
                               onChange={() =>
                                 handleSaveProviderInteg({
                                   ...integ,
-                                  import_uninstalled: !integ.import_uninstalled,
+                                  import_uninstalled: !integ.import_uninstalled
                                 })
                               }
                               className={`w-4 h-4 rounded cursor-pointer ${getProviderCheckboxClasses(meta.id)}`}
@@ -1640,7 +1754,9 @@ export const LibraryManagerModal: React.FC<LibraryManagerModalProps> = ({
                                   {t("libraryManager.steam.syncPlaytime")}
                                 </div>
                                 <div className="text-[10px] text-slate-400">
-                                  {t("libraryManager.common.providerPlaytimeDescription", { provider: meta.name })}
+                                  {t("libraryManager.common.providerPlaytimeDescription", {
+                                    provider: meta.name
+                                  })}
                                 </div>
                               </div>
                             </div>
@@ -1650,7 +1766,7 @@ export const LibraryManagerModal: React.FC<LibraryManagerModalProps> = ({
                               onChange={() =>
                                 handleSaveProviderInteg({
                                   ...integ,
-                                  sync_playtime: !integ.sync_playtime,
+                                  sync_playtime: !integ.sync_playtime
                                 })
                               }
                               className={`w-4 h-4 rounded cursor-pointer ${getProviderCheckboxClasses(meta.id)}`}
@@ -1679,7 +1795,9 @@ export const LibraryManagerModal: React.FC<LibraryManagerModalProps> = ({
                         disabled={isProviderSyncing}
                         className={`flex items-center space-x-2 px-6 py-2.5 ${getProviderButtonClasses(meta.id)} font-bold rounded-xl transition-all shadow-md active:scale-[0.98] disabled:opacity-50 cursor-pointer`}
                       >
-                        <RefreshCw className={`w-4 h-4 ${isProviderSyncing ? "animate-spin" : ""}`} />
+                        <RefreshCw
+                          className={`w-4 h-4 ${isProviderSyncing ? "animate-spin" : ""}`}
+                        />
                         <span>
                           {isProviderSyncing
                             ? t("libraryManager.common.scanningProvider", { provider: meta.name })
@@ -1695,7 +1813,9 @@ export const LibraryManagerModal: React.FC<LibraryManagerModalProps> = ({
               <div className="h-full flex flex-col items-center justify-center text-center p-8 space-y-3">
                 <Sparkles className="w-12 h-12 text-slate-600" />
                 <h3 className="text-base font-bold text-slate-200 capitalize">
-                  {t("libraryManager.common.integration", { category: activeTab.replace("_", " ") })}
+                  {t("libraryManager.common.integration", {
+                    category: activeTab.replace("_", " ")
+                  })}
                 </h3>
                 <p className="text-xs text-slate-400 max-w-sm leading-relaxed">
                   {t("libraryManager.common.comingSoonDescription")}

@@ -19,7 +19,7 @@ import {
   Loader2,
   RefreshCw,
   X,
-  Clock,
+  Clock
 } from "lucide-react";
 import { resolveImageSrc, isVideoSrc } from "../utils/image";
 
@@ -34,7 +34,7 @@ type TierFilter = "all" | "perfect" | "master" | "dedicated" | "progress" | "unt
 export const AchievementHunterHub: React.FC<AchievementHunterHubProps> = ({
   onBackToLibrary,
   games,
-  onCycleBackground,
+  onCycleBackground
 }) => {
   const { t } = useTranslation();
   const [profile, setProfile] = useState<HunterProfile | null>(null);
@@ -97,7 +97,8 @@ export const AchievementHunterHub: React.FC<AchievementHunterHubProps> = ({
 
   // Tier filtering for catalog
   const filteredGames = useMemo(() => {
-    if (!profile || typeof profile !== "object" || !Array.isArray(profile.games_summaries)) return [];
+    if (!profile || typeof profile !== "object" || !Array.isArray(profile.games_summaries))
+      return [];
     return profile.games_summaries.filter((s) => {
       // Search query
       if (searchQuery.trim()) {
@@ -108,18 +109,12 @@ export const AchievementHunterHub: React.FC<AchievementHunterHubProps> = ({
 
       // Tier filter
       if (tierFilter === "perfect") return s.is_perfect;
-      if (tierFilter === "master")
-        return s.completion_percentage >= 75.0 && !s.is_perfect;
+      if (tierFilter === "master") return s.completion_percentage >= 75.0 && !s.is_perfect;
       if (tierFilter === "dedicated")
-        return (
-          s.completion_percentage >= 50.0 && s.completion_percentage < 75.0
-        );
+        return s.completion_percentage >= 50.0 && s.completion_percentage < 75.0;
       if (tierFilter === "progress")
-        return (
-          s.completion_percentage > 0.0 && s.completion_percentage < 50.0
-        );
-      if (tierFilter === "untouched")
-        return s.completion_percentage === 0.0;
+        return s.completion_percentage > 0.0 && s.completion_percentage < 50.0;
+      if (tierFilter === "untouched") return s.completion_percentage === 0.0;
 
       return true;
     });
@@ -169,8 +164,8 @@ export const AchievementHunterHub: React.FC<AchievementHunterHubProps> = ({
     perfect_games_count = 0,
     rarest_achievements = [],
     almost_there_games = [],
-    games_summaries = [],
-  } = (profile && typeof profile === "object") ? profile : {};
+    games_summaries = []
+  } = profile && typeof profile === "object" ? profile : {};
 
   return (
     <div
@@ -217,11 +212,13 @@ export const AchievementHunterHub: React.FC<AchievementHunterHubProps> = ({
             className="flex items-center space-x-2 px-3 py-1.5 rounded-xl bg-white/5 hover:bg-white/10 text-zinc-300 hover:text-white transition-all cursor-pointer text-xs font-medium border border-white/5 disabled:opacity-50"
           >
             <RefreshCw
-              className={`w-3.5 h-3.5 ${
-                isSyncingAll ? "animate-spin text-amber-400" : ""
-              }`}
+              className={`w-3.5 h-3.5 ${isSyncingAll ? "animate-spin text-amber-400" : ""}`}
             />
-            <span>{isSyncingAll ? t("achievementHunterHub.syncingLibrary") : t("achievementHunterHub.syncAchievements")}</span>
+            <span>
+              {isSyncingAll
+                ? t("achievementHunterHub.syncingLibrary")
+                : t("achievementHunterHub.syncAchievements")}
+            </span>
           </button>
         </div>
       </div>
@@ -237,9 +234,7 @@ export const AchievementHunterHub: React.FC<AchievementHunterHubProps> = ({
               <div className="relative">
                 <div className="w-20 h-20 rounded-2xl bg-gradient-to-tr from-amber-500/20 via-yellow-400/10 to-amber-300/30 border-2 border-amber-400/50 flex flex-col items-center justify-center shadow-[0_0_25px_rgba(251,191,36,0.25)]">
                   <Crown className="w-6 h-6 text-amber-300 mb-0.5" />
-                  <span className="text-xl font-black text-white leading-none">
-                    {level}
-                  </span>
+                  <span className="text-xl font-black text-white leading-none">{level}</span>
                   <span className="text-[9px] uppercase font-bold text-amber-300/80 tracking-wider">
                     {t("achievementHunterHub.level")}
                   </span>
@@ -268,7 +263,12 @@ export const AchievementHunterHub: React.FC<AchievementHunterHubProps> = ({
                   </div>
                   <div className="flex justify-between text-[10px] text-zinc-400 font-mono">
                     <span>{total_score} XP</span>
-                    <span>{t("achievementHunterHub.nextLevelXp", { xp: next_level_xp, level: level + 1 })}</span>
+                    <span>
+                      {t("achievementHunterHub.nextLevelXp", {
+                        xp: next_level_xp,
+                        level: level + 1
+                      })}
+                    </span>
                   </div>
                 </div>
               </div>
@@ -287,7 +287,9 @@ export const AchievementHunterHub: React.FC<AchievementHunterHubProps> = ({
                     / {total_achievements_count.toLocaleString()}
                   </span>
                 </div>
-                <div className="text-[10px] text-zinc-400">{t("achievementHunterHub.acrossStartedGames")}</div>
+                <div className="text-[10px] text-zinc-400">
+                  {t("achievementHunterHub.acrossStartedGames")}
+                </div>
               </div>
 
               <div className="bg-black/30 border border-white/5 rounded-xl p-3.5 space-y-1">
@@ -298,7 +300,9 @@ export const AchievementHunterHub: React.FC<AchievementHunterHubProps> = ({
                 <div className="text-lg font-bold text-white">
                   {Math.round(average_completion_percent)}%
                 </div>
-                <div className="text-[10px] text-zinc-400">{t("achievementHunterHub.acrossStartedGames")}</div>
+                <div className="text-[10px] text-zinc-400">
+                  {t("achievementHunterHub.acrossStartedGames")}
+                </div>
               </div>
 
               <div className="bg-black/30 border border-white/5 rounded-xl p-3.5 space-y-1">
@@ -306,92 +310,95 @@ export const AchievementHunterHub: React.FC<AchievementHunterHubProps> = ({
                   <Trophy className="w-3.5 h-3.5 text-amber-400" />
                   <span>{t("achievementHunterHub.perfectGames")}</span>
                 </div>
-                <div className="text-lg font-bold text-amber-300">
-                  {perfect_games_count}
+                <div className="text-lg font-bold text-amber-300">{perfect_games_count}</div>
+                <div className="text-[10px] text-amber-200/60">
+                  {t("achievementHunterHub.completedTitles")}
                 </div>
-                <div className="text-[10px] text-amber-200/60">{t("achievementHunterHub.completedTitles")}</div>
               </div>
             </div>
           </div>
         </div>
 
         {/* 2. Top 5 Rarest / Recent Trophy Showcase */}
-        {rarest_achievements.length > 0 && (() => {
-          const hasMeasuredRarity = rarest_achievements.some((a) => a.rarity_percentage > 0);
-          return (
-            <div className="space-y-3">
-              <div className="flex items-center space-x-2">
-                {hasMeasuredRarity ? (
-                  <Sparkles className="w-4 h-4 text-amber-400" />
-                ) : (
-                  <Clock className="w-4 h-4 text-amber-400" />
-                )}
-                <h2 className="text-xs font-bold text-white uppercase tracking-wider">
-                  {hasMeasuredRarity
-                    ? t("achievementHunterHub.rarestTrophies")
-                    : t("achievementHunterHub.recentTrophies")}
-                </h2>
-              </div>
-
-            <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-3">
-              {rarest_achievements.map((ach) => (
-                <div
-                  key={`${ach.game_id}-${ach.api_name}`}
-                  role="button"
-                  data-gamepad-atomic="true"
-                  onClick={() => {
-                    const matched = games.find((g) => g.id === ach.game_id);
-                    setSelectedAchievement({
-                      achievement: ach,
-                      gameTitle: matched?.title,
-                      gameCover: matched?.cover_image,
-                    });
-                  }}
-                  className="bg-black/40 backdrop-blur-md border border-white/10 hover:border-amber-400/40 hover:bg-black/60 transition-all rounded-xl p-3 space-y-2 flex flex-col justify-between shadow-lg cursor-pointer group select-none"
-                >
-                  <div className="flex items-start space-x-3">
-                    <div className="w-11 h-11 rounded-lg bg-black/60 border border-white/10 overflow-hidden shrink-0">
-                      <img
-                        src={ach.icon_url}
-                        alt={ach.display_name}
-                        className="w-full h-full object-cover"
-                        onError={(e) => {
-                          (e.target as HTMLElement).style.display = "none";
-                        }}
-                      />
-                    </div>
-                    <div className="min-w-0 flex-1">
-                      <div className="text-xs font-bold text-white truncate">
-                        {ach.display_name}
-                      </div>
-                      <p className="text-[10px] text-zinc-400 line-clamp-2 mt-0.5">
-                        {ach.description || t("achievementHunterHub.unlockedRarityMilestone")}
-                      </p>
-                    </div>
-                  </div>
-
-                  <div className="flex items-center justify-between pt-1 border-t border-white/5">
-                    <span
-                      className={`text-[9px] font-extrabold px-1.5 py-0.5 rounded border leading-none ${getRarityBadge(
-                        ach.rarity_percentage
-                      )}`}
-                    >
-                      {ach.rarity_percentage > 0
-                        ? t("achievementHunterHub.rarityBadge", { rarity: ach.rarity_percentage })
-                        : t("achievementHunterHub.rarity.common")}
-                    </span>
-                    {ach.unlock_time && (
-                      <span className="text-[9px] text-zinc-400 font-mono">
-                        {formatUnlockDate(ach.unlock_time, true)}
-                      </span>
-                    )}
-                  </div>
+        {rarest_achievements.length > 0 &&
+          (() => {
+            const hasMeasuredRarity = rarest_achievements.some((a) => a.rarity_percentage > 0);
+            return (
+              <div className="space-y-3">
+                <div className="flex items-center space-x-2">
+                  {hasMeasuredRarity ? (
+                    <Sparkles className="w-4 h-4 text-amber-400" />
+                  ) : (
+                    <Clock className="w-4 h-4 text-amber-400" />
+                  )}
+                  <h2 className="text-xs font-bold text-white uppercase tracking-wider">
+                    {hasMeasuredRarity
+                      ? t("achievementHunterHub.rarestTrophies")
+                      : t("achievementHunterHub.recentTrophies")}
+                  </h2>
                 </div>
-              ))}
-            </div>
-          </div>
-          );
-        })()}
+
+                <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-3">
+                  {rarest_achievements.map((ach) => (
+                    <div
+                      key={`${ach.game_id}-${ach.api_name}`}
+                      role="button"
+                      data-gamepad-atomic="true"
+                      onClick={() => {
+                        const matched = games.find((g) => g.id === ach.game_id);
+                        setSelectedAchievement({
+                          achievement: ach,
+                          gameTitle: matched?.title,
+                          gameCover: matched?.cover_image
+                        });
+                      }}
+                      className="bg-black/40 backdrop-blur-md border border-white/10 hover:border-amber-400/40 hover:bg-black/60 transition-all rounded-xl p-3 space-y-2 flex flex-col justify-between shadow-lg cursor-pointer group select-none"
+                    >
+                      <div className="flex items-start space-x-3">
+                        <div className="w-11 h-11 rounded-lg bg-black/60 border border-white/10 overflow-hidden shrink-0">
+                          <img
+                            src={ach.icon_url}
+                            alt={ach.display_name}
+                            className="w-full h-full object-cover"
+                            onError={(e) => {
+                              (e.target as HTMLElement).style.display = "none";
+                            }}
+                          />
+                        </div>
+                        <div className="min-w-0 flex-1">
+                          <div className="text-xs font-bold text-white truncate">
+                            {ach.display_name}
+                          </div>
+                          <p className="text-[10px] text-zinc-400 line-clamp-2 mt-0.5">
+                            {ach.description || t("achievementHunterHub.unlockedRarityMilestone")}
+                          </p>
+                        </div>
+                      </div>
+
+                      <div className="flex items-center justify-between pt-1 border-t border-white/5">
+                        <span
+                          className={`text-[9px] font-extrabold px-1.5 py-0.5 rounded border leading-none ${getRarityBadge(
+                            ach.rarity_percentage
+                          )}`}
+                        >
+                          {ach.rarity_percentage > 0
+                            ? t("achievementHunterHub.rarityBadge", {
+                                rarity: ach.rarity_percentage
+                              })
+                            : t("achievementHunterHub.rarity.common")}
+                        </span>
+                        {ach.unlock_time && (
+                          <span className="text-[9px] text-zinc-400 font-mono">
+                            {formatUnlockDate(ach.unlock_time, true)}
+                          </span>
+                        )}
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            );
+          })()}
 
         {/* 3. 'Almost There' Carousel (Close to 100%) */}
         {almost_there_games.length > 0 && (
@@ -419,8 +426,8 @@ export const AchievementHunterHub: React.FC<AchievementHunterHubProps> = ({
                   >
                     <div className="flex items-center space-x-3">
                       <div className="w-12 h-16 rounded-md bg-black/60 border border-white/10 overflow-hidden shrink-0">
-                        {g.cover_image && (
-                          isVideoSrc(g.cover_image) ? (
+                        {g.cover_image &&
+                          (isVideoSrc(g.cover_image) ? (
                             <video
                               src={resolveImageSrc(g.cover_image)}
                               autoPlay
@@ -435,8 +442,7 @@ export const AchievementHunterHub: React.FC<AchievementHunterHubProps> = ({
                               alt={g.game_title}
                               className="w-full h-full object-cover group-hover:scale-105 transition-transform"
                             />
-                          )
-                        )}
+                          ))}
                       </div>
                       <div className="min-w-0 flex-1">
                         <div className="text-xs font-bold text-white truncate group-hover:text-amber-300 transition-colors">
@@ -448,7 +454,7 @@ export const AchievementHunterHub: React.FC<AchievementHunterHubProps> = ({
                         <div className="text-[10px] text-zinc-400">
                           {t("achievementHunterHub.unlockedProgress", {
                             unlocked: g.unlocked_achievements,
-                            total: g.total_achievements,
+                            total: g.total_achievements
                           })}
                         </div>
                       </div>
@@ -501,47 +507,42 @@ export const AchievementHunterHub: React.FC<AchievementHunterHubProps> = ({
             {[
               {
                 id: "all",
-                label: t("achievementHunterHub.filters.all", { count: games_summaries.length }),
+                label: t("achievementHunterHub.filters.all", { count: games_summaries.length })
               },
               {
                 id: "perfect",
-                label: t("achievementHunterHub.filters.perfect", { count: perfect_games_count }),
+                label: t("achievementHunterHub.filters.perfect", { count: perfect_games_count })
               },
               {
                 id: "master",
                 label: t("achievementHunterHub.filters.master", {
                   count: games_summaries.filter(
                     (s) => s.completion_percentage >= 75 && !s.is_perfect
-                  ).length,
-                }),
+                  ).length
+                })
               },
               {
                 id: "dedicated",
                 label: t("achievementHunterHub.filters.dedicated", {
                   count: games_summaries.filter(
-                    (s) =>
-                      s.completion_percentage >= 50 &&
-                      s.completion_percentage < 75
-                  ).length,
-                }),
+                    (s) => s.completion_percentage >= 50 && s.completion_percentage < 75
+                  ).length
+                })
               },
               {
                 id: "progress",
                 label: t("achievementHunterHub.filters.progress", {
                   count: games_summaries.filter(
-                    (s) =>
-                      s.completion_percentage > 0 &&
-                      s.completion_percentage < 50
-                  ).length,
-                }),
+                    (s) => s.completion_percentage > 0 && s.completion_percentage < 50
+                  ).length
+                })
               },
               {
                 id: "untouched",
                 label: t("achievementHunterHub.filters.untouched", {
-                  count: games_summaries.filter((s) => s.completion_percentage === 0)
-                    .length,
-                }),
-              },
+                  count: games_summaries.filter((s) => s.completion_percentage === 0).length
+                })
+              }
             ].map((filter) => (
               <button
                 key={filter.id}
@@ -584,8 +585,8 @@ export const AchievementHunterHub: React.FC<AchievementHunterHubProps> = ({
                   >
                     <div className="flex items-start space-x-3">
                       <div className="w-12 h-16 rounded-md bg-black/60 border border-white/10 overflow-hidden shrink-0">
-                        {g.cover_image && (
-                          isVideoSrc(g.cover_image) ? (
+                        {g.cover_image &&
+                          (isVideoSrc(g.cover_image) ? (
                             <video
                               src={resolveImageSrc(g.cover_image)}
                               autoPlay
@@ -600,8 +601,7 @@ export const AchievementHunterHub: React.FC<AchievementHunterHubProps> = ({
                               alt={g.game_title}
                               className="w-full h-full object-cover group-hover:scale-105 transition-transform"
                             />
-                          )
-                        )}
+                          ))}
                       </div>
                       <div className="min-w-0 flex-1 space-y-0.5">
                         <div className="text-xs font-bold text-white truncate group-hover:text-amber-300 transition-colors">
@@ -611,7 +611,7 @@ export const AchievementHunterHub: React.FC<AchievementHunterHubProps> = ({
                           <span>
                             {t("achievementHunterHub.unlockedProgress", {
                               unlocked: g.unlocked_achievements,
-                              total: g.total_achievements,
+                              total: g.total_achievements
                             })}
                           </span>
                           {matchedGame?.source && (
@@ -639,7 +639,11 @@ export const AchievementHunterHub: React.FC<AchievementHunterHubProps> = ({
                         />
                       </div>
                       <div className="flex items-center justify-between text-[10px] text-zinc-400">
-                        <span>{t("achievementHunterHub.completed", { percent: Math.round(g.completion_percentage) })}</span>
+                        <span>
+                          {t("achievementHunterHub.completed", {
+                            percent: Math.round(g.completion_percentage)
+                          })}
+                        </span>
                         <ChevronRight className="w-3.5 h-3.5 text-zinc-500 group-hover:text-white transition-colors" />
                       </div>
                     </div>
@@ -681,10 +685,7 @@ export const AchievementHunterHub: React.FC<AchievementHunterHubProps> = ({
               </button>
             </div>
 
-            <div
-              data-gamepad-scroll="achievement-inspector"
-              className="p-6 overflow-y-auto flex-1"
-            >
+            <div data-gamepad-scroll="achievement-inspector" className="p-6 overflow-y-auto flex-1">
               <AchievementsTab game={inspectGame} />
             </div>
           </div>

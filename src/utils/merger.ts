@@ -45,17 +45,13 @@ const KNOWN_BARE_TITLE_REBOOTS = new Set([
   "tombraider",
   "doom",
   "saintsrow",
-  "hitman",
+  "hitman"
 ]);
 
 /**
  * Strict safety check: determines if two game instances represent the same title across platforms.
  */
-export function canMergeGames(
-  g1: Game,
-  g2: Game,
-  unmergedIds: Set<string> = new Set()
-): boolean {
+export function canMergeGames(g1: Game, g2: Game, unmergedIds: Set<string> = new Set()): boolean {
   if (g1.id === g2.id) return false;
   if (unmergedIds.has(g1.id) || unmergedIds.has(g2.id)) return false;
 
@@ -74,7 +70,10 @@ export function canMergeGames(
   if (y1 !== null && y2 !== null) {
     const yearDiff = Math.abs(y1 - y2);
     const hasDistinctIdentifier = /\d+|(\b(ii|iii|iv|v|vi|vii|viii|ix|x)\b)/i.test(g1.title);
-    if (!hasDistinctIdentifier && (yearDiff >= 15 || (yearDiff >= 8 && KNOWN_BARE_TITLE_REBOOTS.has(key1)))) {
+    if (
+      !hasDistinctIdentifier &&
+      (yearDiff >= 15 || (yearDiff >= 8 && KNOWN_BARE_TITLE_REBOOTS.has(key1)))
+    ) {
       return false;
     }
   }
@@ -206,16 +205,32 @@ export function mergeDuplicateGames(
       if ((!primary.tags || primary.tags.length === 0) && sib.tags && sib.tags.length > 0) {
         primary.tags = sib.tags;
       }
-      if ((!primary.categories || primary.categories.length === 0) && sib.categories && sib.categories.length > 0) {
+      if (
+        (!primary.categories || primary.categories.length === 0) &&
+        sib.categories &&
+        sib.categories.length > 0
+      ) {
         primary.categories = sib.categories;
       }
-      if ((!primary.features || primary.features.length === 0) && sib.features && sib.features.length > 0) {
+      if (
+        (!primary.features || primary.features.length === 0) &&
+        sib.features &&
+        sib.features.length > 0
+      ) {
         primary.features = sib.features;
       }
-      if ((!primary.trailers || primary.trailers.length === 0) && sib.trailers && sib.trailers.length > 0) {
+      if (
+        (!primary.trailers || primary.trailers.length === 0) &&
+        sib.trailers &&
+        sib.trailers.length > 0
+      ) {
         primary.trailers = sib.trailers;
       }
-      if ((!primary.screenshots || primary.screenshots.length === 0) && sib.screenshots && sib.screenshots.length > 0) {
+      if (
+        (!primary.screenshots || primary.screenshots.length === 0) &&
+        sib.screenshots &&
+        sib.screenshots.length > 0
+      ) {
         primary.screenshots = sib.screenshots;
       }
       if ((!primary.links || primary.links.length === 0) && sib.links && sib.links.length > 0) {
@@ -250,10 +265,7 @@ export function mergeDuplicateGames(
 
     // Merge unique platform labels so category/platform filtering still discovers the game
     const combinedPlatforms = Array.from(
-      new Set([
-        ...(primary.platforms || []),
-        ...siblings.flatMap((s) => s.platforms || []),
-      ])
+      new Set([...(primary.platforms || []), ...siblings.flatMap((s) => s.platforms || [])])
     );
 
     primary.platforms = combinedPlatforms;
@@ -301,30 +313,38 @@ export function resolveMergedSiblingView(parentMerged: Game, selectedCopy: Game)
   }
   const otherSiblings = [
     parentMerged,
-    ...(parentMerged.sibling_games || []).filter((s) => s.id !== selectedCopy.id),
+    ...(parentMerged.sibling_games || []).filter((s) => s.id !== selectedCopy.id)
   ];
 
   return {
     ...selectedCopy,
-    cover_image: selectedCopy.cover_image?.trim() ? selectedCopy.cover_image : parentMerged.cover_image,
+    cover_image: selectedCopy.cover_image?.trim()
+      ? selectedCopy.cover_image
+      : parentMerged.cover_image,
     background_image: selectedCopy.background_image?.trim()
       ? selectedCopy.background_image
       : parentMerged.background_image,
     logo_image: selectedCopy.logo_image?.trim() ? selectedCopy.logo_image : parentMerged.logo_image,
     icon_image: selectedCopy.icon_image?.trim() ? selectedCopy.icon_image : parentMerged.icon_image,
-    description: selectedCopy.description?.trim() ? selectedCopy.description : parentMerged.description,
+    description: selectedCopy.description?.trim()
+      ? selectedCopy.description
+      : parentMerged.description,
     developer: selectedCopy.developer?.trim() ? selectedCopy.developer : parentMerged.developer,
     publisher: selectedCopy.publisher?.trim() ? selectedCopy.publisher : parentMerged.publisher,
     series: selectedCopy.series?.trim() ? selectedCopy.series : parentMerged.series,
     age_rating: selectedCopy.age_rating?.trim() ? selectedCopy.age_rating : parentMerged.age_rating,
-    release_date: selectedCopy.release_date?.trim() ? selectedCopy.release_date : parentMerged.release_date,
+    release_date: selectedCopy.release_date?.trim()
+      ? selectedCopy.release_date
+      : parentMerged.release_date,
     date_added: selectedCopy.date_added?.trim() ? selectedCopy.date_added : parentMerged.date_added,
     genres: selectedCopy.genres?.length ? selectedCopy.genres : parentMerged.genres,
     tags: selectedCopy.tags?.length ? selectedCopy.tags : parentMerged.tags,
     categories: selectedCopy.categories?.length ? selectedCopy.categories : parentMerged.categories,
     features: selectedCopy.features?.length ? selectedCopy.features : parentMerged.features,
     trailers: selectedCopy.trailers?.length ? selectedCopy.trailers : parentMerged.trailers,
-    screenshots: selectedCopy.screenshots?.length ? selectedCopy.screenshots : parentMerged.screenshots,
+    screenshots: selectedCopy.screenshots?.length
+      ? selectedCopy.screenshots
+      : parentMerged.screenshots,
     links: selectedCopy.links?.length ? selectedCopy.links : parentMerged.links,
     critic_score: selectedCopy.critic_score ?? parentMerged.critic_score,
     community_score: selectedCopy.community_score ?? parentMerged.community_score,
@@ -335,7 +355,7 @@ export function resolveMergedSiblingView(parentMerged: Game, selectedCopy: Game)
     notes: selectedCopy.notes?.trim() ? selectedCopy.notes : parentMerged.notes,
     platforms: parentMerged.platforms?.length ? parentMerged.platforms : selectedCopy.platforms,
     is_favorite: selectedCopy.is_favorite || parentMerged.is_favorite,
-    sibling_games: otherSiblings,
+    sibling_games: otherSiblings
   };
 }
 

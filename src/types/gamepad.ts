@@ -66,62 +66,65 @@ export const CONTROLLER_ACTIONS_META: ControllerActionMeta[] = [
     action: "confirm",
     label: "Confirm / Open Details",
     description: "Activate focused UI element, or open the Game Details pane from the Grid",
-    defaultButton: "South",
+    defaultButton: "South"
   },
   {
     action: "back",
     label: "Back / Close Layer",
     description: "Peel back one UI layer (Dropdown → Keyboard → Modal → Details → Grid)",
-    defaultButton: "East",
+    defaultButton: "East"
   },
   {
     action: "launch",
     label: "Quick Play / Install",
-    description: "Immediately launch or install the selected game (or Backspace in Virtual Keyboard)",
-    defaultButton: "West",
+    description:
+      "Immediately launch or install the selected game (or Backspace in Virtual Keyboard)",
+    defaultButton: "West"
   },
   {
     action: "context_menu",
     label: "Game Options / Context Menu",
     description: "Open the game context menu (or Spacebar in Virtual Keyboard)",
-    defaultButton: "North",
+    defaultButton: "North"
   },
   {
     action: "prev_tab",
     label: "Previous Tab / Filter",
     description: "Cycle backward through library filters, Game Details tabs, or modal tabs",
-    defaultButton: "LB",
+    defaultButton: "LB"
   },
   {
     action: "next_tab",
     label: "Next Tab / Filter",
     description: "Cycle forward through library filters, Game Details tabs, or modal tabs",
-    defaultButton: "RB",
+    defaultButton: "RB"
   },
   {
     action: "page_up",
     label: "Fast Scroll Up / Previous Group",
     description: "Jump up by group/page in the library grid or decrease slider by a large step",
-    defaultButton: "LT",
+    defaultButton: "LT"
   },
   {
     action: "page_down",
     label: "Fast Scroll Down / Next Group",
     description: "Jump down by group/page in the library grid or increase slider by a large step",
-    defaultButton: "RT",
+    defaultButton: "RT"
   },
   {
     action: "main_menu",
     label: "Toggle Main Drawer Menu",
-    description: "Open or close the aioNite left navigation drawer (or Confirm in Virtual Keyboard)",
-    defaultButton: "Start",
+    description:
+      "Open or close the aioNite left navigation drawer (or Confirm in Virtual Keyboard)",
+    defaultButton: "Start"
   },
   {
     action: "quick_search",
     label: "Quick Search / Layout Modifier",
-    description: "Tap to open Library Search; hold + LT/RT to adjust Poster Zoom or + Left/Right to resize Split View",
-    defaultButton: "Select",
-  },
+    description:
+      "Tap to open Library Search; hold + LT/RT to adjust Poster Zoom or + Left/Right to resize Split View",
+    defaultButton: "Select"
+  }
 ];
 
 export const DEFAULT_CONTROLLER_BINDINGS: Record<LogicalControllerAction, PhysicalGamepadButton> = {
@@ -134,7 +137,7 @@ export const DEFAULT_CONTROLLER_BINDINGS: Record<LogicalControllerAction, Physic
   page_up: "LT",
   page_down: "RT",
   main_menu: "Start",
-  quick_search: "Select",
+  quick_search: "Select"
 };
 
 /**
@@ -157,13 +160,15 @@ export const W3C_BUTTON_INDEX_MAP: Record<number, PhysicalGamepadButton> = {
   13: "DPadDown",
   14: "DPadLeft",
   15: "DPadRight",
-  16: "Guide",
+  16: "Guide"
 };
 
 /**
  * Auto-detects controller family from hardware ID string
  */
-export function detectControllerProfile(controllerId: string | null | undefined): ResolvedGlyphProfile {
+export function detectControllerProfile(
+  controllerId: string | null | undefined
+): ResolvedGlyphProfile {
   if (!controllerId) return "xbox";
   const lower = controllerId.toLowerCase();
   if (

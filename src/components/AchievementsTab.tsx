@@ -15,7 +15,7 @@ import {
   EyeOff,
   Sparkles,
   Loader2,
-  CheckCircle2,
+  CheckCircle2
 } from "lucide-react";
 
 interface AchievementsTabProps {
@@ -26,9 +26,7 @@ interface AchievementsTabProps {
 type StatusFilter = "all" | "unlocked" | "locked";
 type SortOption = "default" | "rarity_asc" | "rarity_desc" | "date" | "alpha";
 
-export const AchievementsTab: React.FC<AchievementsTabProps> = ({
-  game,
-}) => {
+export const AchievementsTab: React.FC<AchievementsTabProps> = ({ game }) => {
   const { t } = useTranslation();
   const [achievements, setAchievements] = useState<Achievement[]>([]);
   const [isLoading, setIsLoading] = useState(true);
@@ -53,21 +51,21 @@ export const AchievementsTab: React.FC<AchievementsTabProps> = ({
     srcLower === "epic"
       ? "Epic Games"
       : srcLower === "gog"
-      ? "GOG Galaxy"
-      : srcLower === "xbox"
-      ? "Xbox Live"
-      : srcLower === "ea app" || srcLower === "ea"
-      ? "EA App"
-      : srcLower.includes("retro")
-      ? "RetroAchievements"
-      : "Steam";
+        ? "GOG Galaxy"
+        : srcLower === "xbox"
+          ? "Xbox Live"
+          : srcLower === "ea app" || srcLower === "ea"
+            ? "EA App"
+            : srcLower.includes("retro")
+              ? "RetroAchievements"
+              : "Steam";
 
   // 1. Initial Load from Local SQLite Cache
   const loadCachedAchievements = async (autoSyncIfEmpty = true) => {
     try {
       setIsLoading(true);
       const list = await invoke<Achievement[]>("get_game_achievements", {
-        gameId: game.id,
+        gameId: game.id
       });
       setAchievements(list);
 
@@ -111,7 +109,7 @@ export const AchievementsTab: React.FC<AchievementsTabProps> = ({
       setIsSyncing(true);
       setSyncError(null);
       const updated = await invoke<Achievement[]>("sync_game_achievements", {
-        gameId: game.id,
+        gameId: game.id
       });
       setAchievements(updated);
     } catch (err: any) {
@@ -129,8 +127,7 @@ export const AchievementsTab: React.FC<AchievementsTabProps> = ({
     [achievements]
   );
   const lockedCount = totalCount - unlockedCount;
-  const completionPercentage =
-    totalCount > 0 ? (unlockedCount / totalCount) * 100 : 0;
+  const completionPercentage = totalCount > 0 ? (unlockedCount / totalCount) * 100 : 0;
   const isPerfectGame = totalCount > 0 && unlockedCount === totalCount;
 
   // 4. Filtering & Sorting
@@ -145,9 +142,7 @@ export const AchievementsTab: React.FC<AchievementsTabProps> = ({
         if (searchQuery.trim()) {
           const q = searchQuery.toLowerCase();
           const matchTitle = ach.display_name.toLowerCase().includes(q);
-          const matchDesc = ach.description
-            ? ach.description.toLowerCase().includes(q)
-            : false;
+          const matchDesc = ach.description ? ach.description.toLowerCase().includes(q) : false;
           if (!matchTitle && !matchDesc) return false;
         }
 
@@ -182,8 +177,7 @@ export const AchievementsTab: React.FC<AchievementsTabProps> = ({
           return a.is_unlocked ? -1 : 1;
         }
         return (
-          a.rarity_percentage - b.rarity_percentage ||
-          a.display_name.localeCompare(b.display_name)
+          a.rarity_percentage - b.rarity_percentage || a.display_name.localeCompare(b.display_name)
         );
       });
   }, [achievements, statusFilter, searchQuery, sortBy]);
@@ -193,24 +187,24 @@ export const AchievementsTab: React.FC<AchievementsTabProps> = ({
       return {
         label: t("achievementsTab.rarity.ultraRare"),
         className:
-          "bg-amber-400/15 text-amber-300 border-amber-400/40 shadow-[0_0_10px_rgba(251,191,36,0.15)]",
+          "bg-amber-400/15 text-amber-300 border-amber-400/40 shadow-[0_0_10px_rgba(251,191,36,0.15)]"
       };
     }
     if (pct < 20.0 && pct >= 10.0) {
       return {
         label: t("achievementsTab.rarity.rare"),
-        className: "bg-purple-500/15 text-purple-300 border-purple-500/40",
+        className: "bg-purple-500/15 text-purple-300 border-purple-500/40"
       };
     }
     if (pct < 50.0 && pct >= 20.0) {
       return {
         label: t("achievementsTab.rarity.uncommon"),
-        className: "bg-cyan-500/15 text-cyan-300 border-cyan-500/40",
+        className: "bg-cyan-500/15 text-cyan-300 border-cyan-500/40"
       };
     }
     return {
       label: t("achievementsTab.rarity.common"),
-      className: "bg-zinc-800 text-zinc-300 border-zinc-700",
+      className: "bg-zinc-800 text-zinc-300 border-zinc-700"
     };
   };
 
@@ -254,7 +248,7 @@ export const AchievementsTab: React.FC<AchievementsTabProps> = ({
         <p className="text-xs text-zinc-400 max-w-md mx-auto leading-relaxed">
           {t("achievementsTab.noStoreAchievementsDescription", {
             store: storeLabel,
-            note: srcLower === "epic" ? t("achievementsTab.epicAchievementsNote") : "",
+            note: srcLower === "epic" ? t("achievementsTab.epicAchievementsNote") : ""
           })}
         </p>
         <button
@@ -263,9 +257,11 @@ export const AchievementsTab: React.FC<AchievementsTabProps> = ({
           className="px-4 py-2 rounded-xl bg-white/10 hover:bg-white/20 text-white font-semibold text-xs transition-all cursor-pointer inline-flex items-center space-x-1.5"
         >
           <RefreshCw className={`w-3.5 h-3.5 ${isSyncing ? "animate-spin" : ""}`} />
-          <span>{isSyncing
-            ? t("achievementsTab.checkingStore", { store: storeLabel })
-            : t("achievementsTab.checkAgain")}</span>
+          <span>
+            {isSyncing
+              ? t("achievementsTab.checkingStore", { store: storeLabel })
+              : t("achievementsTab.checkAgain")}
+          </span>
         </button>
       </div>
     );
@@ -310,7 +306,7 @@ export const AchievementsTab: React.FC<AchievementsTabProps> = ({
             <div className="text-sm font-bold text-white">
               {t("achievementsTab.unlockedProgress", {
                 unlocked: unlockedCount,
-                total: totalCount,
+                total: totalCount
               })}{" "}
               <span className="text-zinc-400 font-normal text-xs">
                 ({Math.round(completionPercentage)}%)
@@ -325,9 +321,7 @@ export const AchievementsTab: React.FC<AchievementsTabProps> = ({
               title={t("achievementsTab.refreshTitle", { store: storeLabel })}
               className="px-3 py-1.5 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-xs font-semibold text-zinc-200 hover:text-white transition-all cursor-pointer flex items-center space-x-1.5 disabled:opacity-50"
             >
-              <RefreshCw
-                className={`w-3.5 h-3.5 ${isSyncing ? "animate-spin" : ""}`}
-              />
+              <RefreshCw className={`w-3.5 h-3.5 ${isSyncing ? "animate-spin" : ""}`} />
               <span>{isSyncing ? t("achievementsTab.syncing") : t("achievementsTab.refresh")}</span>
             </button>
           </div>
@@ -418,22 +412,22 @@ export const AchievementsTab: React.FC<AchievementsTabProps> = ({
           {/* Reveal Spoilers Toggle */}
           <button
             onClick={() => setRevealSpoilers(!revealSpoilers)}
-            title={revealSpoilers
-              ? t("achievementsTab.hideSecretAchievements")
-              : t("achievementsTab.revealSecretAchievements")}
+            title={
+              revealSpoilers
+                ? t("achievementsTab.hideSecretAchievements")
+                : t("achievementsTab.revealSecretAchievements")
+            }
             className={`p-1.5 rounded-lg border text-xs transition-colors cursor-pointer flex items-center space-x-1 ${
               revealSpoilers
                 ? "bg-white/15 text-white border-white/30"
                 : "bg-black/40 text-zinc-400 hover:text-white border-white/10"
             }`}
           >
-            {revealSpoilers ? (
-              <EyeOff className="w-3.5 h-3.5" />
-            ) : (
-              <Eye className="w-3.5 h-3.5" />
-            )}
+            {revealSpoilers ? <EyeOff className="w-3.5 h-3.5" /> : <Eye className="w-3.5 h-3.5" />}
             <span className="hidden md:inline text-[11px]">
-              {revealSpoilers ? t("achievementsTab.spoilersShown") : t("achievementsTab.revealSpoilers")}
+              {revealSpoilers
+                ? t("achievementsTab.spoilersShown")
+                : t("achievementsTab.revealSpoilers")}
             </span>
           </button>
         </div>
@@ -447,8 +441,7 @@ export const AchievementsTab: React.FC<AchievementsTabProps> = ({
       ) : (
         <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
           {filteredAndSorted.map((ach, idx) => {
-            const isSecretLocked =
-              !ach.is_unlocked && ach.is_secret && !revealSpoilers;
+            const isSecretLocked = !ach.is_unlocked && ach.is_secret && !revealSpoilers;
             const rarity = getRarityBadge(ach.rarity_percentage);
             const isDeferred = idx >= 16;
 
@@ -456,11 +449,7 @@ export const AchievementsTab: React.FC<AchievementsTabProps> = ({
               <div
                 key={ach.api_name}
                 onClick={() => setSelectedAchievement(ach)}
-                style={
-                  isDeferred
-                    ? { containIntrinsicSize: "auto 320px auto 86px" }
-                    : undefined
-                }
+                style={isDeferred ? { containIntrinsicSize: "auto 320px auto 86px" } : undefined}
                 className={`flex items-start space-x-3.5 p-3 rounded-xl border transition-colors cursor-pointer group select-none ${
                   isDeferred ? "game-card-deferred" : "isolated-widget"
                 } ${
@@ -473,17 +462,11 @@ export const AchievementsTab: React.FC<AchievementsTabProps> = ({
                 <div className="relative shrink-0">
                   <div
                     className={`w-14 h-14 rounded-xl overflow-hidden bg-black/60 border ${
-                      ach.is_unlocked
-                        ? "border-white/15 shadow-md"
-                        : "border-white/5 grayscale"
+                      ach.is_unlocked ? "border-white/15 shadow-md" : "border-white/5 grayscale"
                     }`}
                   >
                     <img
-                      src={
-                        ach.is_unlocked
-                          ? ach.icon_url
-                          : ach.icon_gray_url || ach.icon_url
-                      }
+                      src={ach.is_unlocked ? ach.icon_url : ach.icon_gray_url || ach.icon_url}
                       alt={ach.display_name}
                       width={56}
                       height={56}
@@ -515,9 +498,7 @@ export const AchievementsTab: React.FC<AchievementsTabProps> = ({
                     <div
                       className={`text-[9px] font-extrabold px-1.5 py-0.5 rounded border shrink-0 leading-none ${rarity.className}`}
                     >
-                      {ach.rarity_percentage > 0
-                        ? `${ach.rarity_percentage}%`
-                        : rarity.label}
+                      {ach.rarity_percentage > 0 ? `${ach.rarity_percentage}%` : rarity.label}
                     </div>
                   </div>
 
@@ -535,7 +516,9 @@ export const AchievementsTab: React.FC<AchievementsTabProps> = ({
                         <CheckCircle2 className="w-3 h-3 text-white" />
                         <span>
                           {ach.unlock_time
-                            ? t("achievementsTab.unlockedAt", { date: formatUnlockDate(ach.unlock_time) })
+                            ? t("achievementsTab.unlockedAt", {
+                                date: formatUnlockDate(ach.unlock_time)
+                              })
                             : t("achievementsTab.unlocked")}
                         </span>
                       </div>

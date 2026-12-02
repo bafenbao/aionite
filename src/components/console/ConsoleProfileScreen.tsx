@@ -14,18 +14,14 @@ import {
   Gamepad2,
   Sparkles,
   Loader2,
-  Film,
+  Film
 } from "lucide-react";
 import { ConsoleProfile } from "../../types/config";
 import { Game } from "../../types/game";
-import {
-  isVideoSrc,
-  resolveGridCoverSrc,
-  resolveImageSrc,
-} from "../../utils/image";
+import { isVideoSrc, resolveGridCoverSrc, resolveImageSrc } from "../../utils/image";
 import {
   BUILTIN_CONSOLE_LOGIN_VIDEOS,
-  DEFAULT_CONSOLE_LOGIN_VIDEO,
+  DEFAULT_CONSOLE_LOGIN_VIDEO
 } from "../../constants/consoleVideos";
 import { UltrawideMediaStage } from "./UltrawideMediaStage";
 import { playConfirm, playBack, playNavTick } from "../../utils/consoleSounds";
@@ -58,7 +54,7 @@ const ACCENT_PRESETS = [
   "#fb7185",
   "#fb923c",
   "#34d399",
-  "#22d3ee",
+  "#22d3ee"
 ];
 
 interface GameAvatarOption {
@@ -77,7 +73,7 @@ export const ConsoleProfileScreen: React.FC<ConsoleProfileScreenProps> = ({
   onChangeLoginBgVideo,
   onSelectProfile,
   onSaveProfiles,
-  onExitConsoleMode,
+  onExitConsoleMode
 }) => {
   const { t } = useTranslation();
   const [nowTime, setNowTime] = useState(() => formatClock());
@@ -143,14 +139,15 @@ export const ConsoleProfileScreen: React.FC<ConsoleProfileScreenProps> = ({
       }
     };
     window.addEventListener("openplay-console-profile-edit", onProfileEditEvent);
-    return () =>
-      window.removeEventListener("openplay-console-profile-edit", onProfileEditEvent);
+    return () => window.removeEventListener("openplay-console-profile-edit", onProfileEditEvent);
   }, [editingProfile, profiles, activeProfileId]);
 
   // Installed games sorted alphabetically (used for quick SGDB icon chips & high-res cover crops)
   const installedGames = useMemo(() => {
     return games
-      .filter((g) => (g.is_installed || g.sibling_games?.some((s) => s.is_installed)) && !g.is_hidden)
+      .filter(
+        (g) => (g.is_installed || g.sibling_games?.some((s) => s.is_installed)) && !g.is_hidden
+      )
       .sort((a, b) => a.title.localeCompare(b.title));
   }, [games]);
 
@@ -168,7 +165,7 @@ export const ConsoleProfileScreen: React.FC<ConsoleProfileScreenProps> = ({
             title: g.title,
             source: g.source,
             rawPath: g.cover_image,
-            previewSrc: preview,
+            previewSrc: preview
           });
         }
       }
@@ -180,10 +177,7 @@ export const ConsoleProfileScreen: React.FC<ConsoleProfileScreenProps> = ({
     const q = iconSearch.trim().toLowerCase();
     if (!q) return installedCoverAvatars.slice(0, 60);
     return installedCoverAvatars
-      .filter(
-        (opt) =>
-          opt.title.toLowerCase().includes(q) || opt.source.toLowerCase().includes(q)
-      )
+      .filter((opt) => opt.title.toLowerCase().includes(q) || opt.source.toLowerCase().includes(q))
       .slice(0, 60);
   }, [installedCoverAvatars, iconSearch]);
 
@@ -197,7 +191,7 @@ export const ConsoleProfileScreen: React.FC<ConsoleProfileScreenProps> = ({
         appid,
         source,
         title: clean,
-        assetType: "icons",
+        assetType: "icons"
       });
       setSgdbAssets(Array.isArray(res) ? res : []);
       if (!res || res.length === 0) {
@@ -218,7 +212,7 @@ export const ConsoleProfileScreen: React.FC<ConsoleProfileScreenProps> = ({
       id: `profile-${Date.now()}`,
       name: "",
       avatar_url: undefined,
-      accent_color: ACCENT_PRESETS[profiles.length % ACCENT_PRESETS.length],
+      accent_color: ACCENT_PRESETS[profiles.length % ACCENT_PRESETS.length]
     });
     setDraftName("");
     setDraftAvatar(undefined);
@@ -245,7 +239,7 @@ export const ConsoleProfileScreen: React.FC<ConsoleProfileScreenProps> = ({
   const handleBrowseCustomAvatar = async () => {
     try {
       const picked = await invoke<string | null>("select_file", {
-        filter: ".png,.jpg,.jpeg,.webp,.gif",
+        filter: ".png,.jpg,.jpeg,.webp,.gif"
       });
       if (picked) {
         playConfirm();
@@ -263,7 +257,7 @@ export const ConsoleProfileScreen: React.FC<ConsoleProfileScreenProps> = ({
       ...editingProfile,
       name: trimmed,
       avatar_url: draftAvatar,
-      accent_color: draftAccent,
+      accent_color: draftAccent
     };
 
     const nextList = isCreating
@@ -311,7 +305,7 @@ export const ConsoleProfileScreen: React.FC<ConsoleProfileScreenProps> = ({
           className="absolute inset-0"
           style={{
             background:
-              "radial-gradient(circle at 50% 35%, rgba(6,8,16,0.28) 0%, rgba(6,8,16,0.86) 75%)",
+              "radial-gradient(circle at 50% 35%, rgba(6,8,16,0.28) 0%, rgba(6,8,16,0.86) 75%)"
           }}
         />
       </div>
@@ -405,7 +399,7 @@ export const ConsoleProfileScreen: React.FC<ConsoleProfileScreenProps> = ({
                       background: `linear-gradient(145deg, ${accent}, rgba(255,255,255,0.12))`,
                       boxShadow: isLastActive
                         ? `0 18px 45px -12px ${accent}66`
-                        : "0 16px 36px rgba(0,0,0,0.5)",
+                        : "0 16px 36px rgba(0,0,0,0.5)"
                     }}
                   >
                     <div className="w-full h-full rounded-full bg-[#0e1320] overflow-hidden flex items-center justify-center border-2 border-black/50">
@@ -465,7 +459,9 @@ export const ConsoleProfileScreen: React.FC<ConsoleProfileScreenProps> = ({
                   {t("consoleProfileScreen.addProfile")}
                 </span>
               </button>
-              <div className="mt-4 text-base font-medium text-white/45">{t("consoleProfileScreen.newPlayer")}</div>
+              <div className="mt-4 text-base font-medium text-white/45">
+                {t("consoleProfileScreen.newPlayer")}
+              </div>
             </div>
           </div>
         </div>
@@ -499,7 +495,9 @@ export const ConsoleProfileScreen: React.FC<ConsoleProfileScreenProps> = ({
               <div className="flex items-center space-x-2.5">
                 <User className="w-5 h-5 text-white/75" />
                 <h2 className="text-base font-bold text-white">
-                  {isCreating ? t("consoleProfileScreen.createLocalProfile") : t("consoleProfileScreen.editProfile")}
+                  {isCreating
+                    ? t("consoleProfileScreen.createLocalProfile")
+                    : t("consoleProfileScreen.editProfile")}
                 </h2>
               </div>
               <button
@@ -523,7 +521,7 @@ export const ConsoleProfileScreen: React.FC<ConsoleProfileScreenProps> = ({
                 <div
                   className="w-24 h-24 rounded-full p-1 shrink-0"
                   style={{
-                    background: `linear-gradient(145deg, ${draftAccent}, rgba(255,255,255,0.15))`,
+                    background: `linear-gradient(145deg, ${draftAccent}, rgba(255,255,255,0.15))`
                   }}
                 >
                   <div className="w-full h-full rounded-full bg-[#0a0d16] overflow-hidden flex items-center justify-center">
@@ -591,7 +589,11 @@ export const ConsoleProfileScreen: React.FC<ConsoleProfileScreenProps> = ({
                       className="px-3 py-1.5 rounded-xl bg-white/10 hover:bg-white/15 border border-white/15 text-xs font-semibold text-white flex items-center space-x-1.5 cursor-pointer"
                     >
                       <Sparkles className="w-3.5 h-3.5" />
-                      <span>{showIconPicker ? t("consoleProfileScreen.hideGamePicker") : t("consoleProfileScreen.pickGameArtwork")}</span>
+                      <span>
+                        {showIconPicker
+                          ? t("consoleProfileScreen.hideGamePicker")
+                          : t("consoleProfileScreen.pickGameArtwork")}
+                      </span>
                     </button>
                     <button
                       type="button"
@@ -638,7 +640,9 @@ export const ConsoleProfileScreen: React.FC<ConsoleProfileScreenProps> = ({
                             : "text-zinc-400 hover:text-white"
                         }`}
                       >
-                        {t("consoleProfileScreen.artwork.installedCovers", { count: installedCoverAvatars.length })}
+                        {t("consoleProfileScreen.artwork.installedCovers", {
+                          count: installedCoverAvatars.length
+                        })}
                       </button>
                     </div>
 
@@ -649,9 +653,7 @@ export const ConsoleProfileScreen: React.FC<ConsoleProfileScreenProps> = ({
                             <div className="font-semibold text-zinc-200">
                               {t("consoleProfileScreen.artwork.apiKeyHeading")}
                             </div>
-                            <div>
-                              {t("consoleProfileScreen.artwork.apiKeyDescription")}
-                            </div>
+                            <div>{t("consoleProfileScreen.artwork.apiKeyDescription")}</div>
                           </div>
                         ) : (
                           <>
@@ -737,8 +739,7 @@ export const ConsoleProfileScreen: React.FC<ConsoleProfileScreenProps> = ({
                               </div>
                             ) : (
                               <div className="py-5 text-center text-xs text-zinc-500">
-                                {sgdbError ||
-                                  t("consoleProfileScreen.artwork.browseHint")}
+                                {sgdbError || t("consoleProfileScreen.artwork.browseHint")}
                               </div>
                             )}
                           </>
@@ -874,7 +875,7 @@ export const ConsoleProfileScreen: React.FC<ConsoleProfileScreenProps> = ({
                   data-gamepad-focusable="true"
                   onClick={async () => {
                     const picked = await invoke<string | null>("select_file", {
-                      filter: ".mp4,.webm,.mkv,.mov",
+                      filter: ".mp4,.webm,.mkv,.mov"
                     });
                     if (picked) {
                       playConfirm();
@@ -889,7 +890,7 @@ export const ConsoleProfileScreen: React.FC<ConsoleProfileScreenProps> = ({
                 <button
                   type="button"
                   data-gamepad-close="true"
-                aria-label={t("consoleProfileScreen.close")}
+                  aria-label={t("consoleProfileScreen.close")}
                   onClick={() => {
                     playBack();
                     setShowBgPickerModal(false);
@@ -901,7 +902,10 @@ export const ConsoleProfileScreen: React.FC<ConsoleProfileScreenProps> = ({
               </div>
             </div>
 
-            <div className="p-6 overflow-y-auto grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4" data-gamepad-scroll="true">
+            <div
+              className="p-6 overflow-y-auto grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4"
+              data-gamepad-scroll="true"
+            >
               {BUILTIN_CONSOLE_LOGIN_VIDEOS.map((preset) => {
                 const isSelected = effectiveBgPath === preset.path;
                 const previewSrc = resolveImageSrc(preset.path);

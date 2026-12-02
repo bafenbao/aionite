@@ -29,7 +29,7 @@ import {
   Bug,
   Lightbulb,
   Copy,
-  Send,
+  Send
 } from "lucide-react";
 import { invoke } from "@tauri-apps/api/core";
 import { listen } from "@tauri-apps/api/event";
@@ -42,7 +42,7 @@ import {
   ControllerGlyphStyle,
   getButtonDisplayName,
   getPhysicalButtonForAction,
-  resolveGlyphProfile,
+  resolveGlyphProfile
 } from "../types/gamepad";
 import { useGamepad } from "../contexts/GamepadContext";
 import { ControllerGlyph } from "./gamepad/ControllerGlyph";
@@ -58,7 +58,7 @@ import { localizeBuiltinTheme, localizeBuiltinThemeCategory } from "../utils/the
 import {
   BUILTIN_CONSOLE_LOGIN_VIDEOS,
   DEFAULT_CONSOLE_BOOT_VIDEO,
-  DEFAULT_CONSOLE_LOGIN_VIDEO,
+  DEFAULT_CONSOLE_LOGIN_VIDEO
 } from "../constants/consoleVideos";
 
 interface SettingsModalProps {
@@ -89,7 +89,7 @@ const APPEARANCE_COLOR_TRANSLATION_KEYS = {
   emerald: "settings.appearance.colors.emerald",
   amber: "settings.appearance.colors.amber",
   rose: "settings.appearance.colors.rose",
-  white: "settings.appearance.colors.white",
+  white: "settings.appearance.colors.white"
 } as const;
 
 type SettingsTab =
@@ -111,17 +111,15 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
   onSaveConfig,
   onReloadGames,
   initialTab,
-  initialUpdateResult,
+  initialUpdateResult
 }) => {
   const { t } = useTranslation();
-  const [activeTab, setActiveTab] = useState<SettingsTab>(
-    (initialTab as SettingsTab) || "general"
-  );
+  const [activeTab, setActiveTab] = useState<SettingsTab>((initialTab as SettingsTab) || "general");
   const [activeTheme, setActiveTheme] = useState<ThemeInfo | null>(null);
   const [appearanceCategory, setAppearanceCategory] = useState<string>("All");
   const [formConfig, setFormConfig] = useState<AppConfig>({
     ...DEFAULT_APP_CONFIG,
-    ...initialConfig,
+    ...initialConfig
   });
   const [showSgdbKey, setShowSgdbKey] = useState(false);
   const [showIgdbSecret, setShowIgdbSecret] = useState(false);
@@ -157,13 +155,13 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
   const [updateError, setUpdateError] = useState<string | null>(null);
 
   // In-app updater states: "idle" | "downloading" | "ready" | "restarting"
-  const [updateStatus, setUpdateStatus] = useState<
-    "idle" | "downloading" | "ready" | "restarting"
-  >("idle");
+  const [updateStatus, setUpdateStatus] = useState<"idle" | "downloading" | "ready" | "restarting">(
+    "idle"
+  );
   const [downloadProgress, setDownloadProgress] = useState<UpdateProgressPayload>({
     downloaded: 0,
     total: 0,
-    percentage: 0,
+    percentage: 0
   });
   const [installerPath, setInstallerPath] = useState<string | null>(null);
   const [backupSubTab, setBackupSubTab] = useState<"cloud" | "openplay" | "playnite">("cloud");
@@ -187,7 +185,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
     controllerName,
     listeningForAction,
     startListeningForKeybind,
-    cancelListeningForKeybind,
+    cancelListeningForKeybind
   } = useGamepad();
 
   useEffect(() => {
@@ -244,13 +242,10 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
 
   useEffect(() => {
     let isMounted = true;
-    const unlistenPromise = listen<UpdateProgressPayload>(
-      "app-update-progress",
-      (event) => {
-        if (!isMounted) return;
-        setDownloadProgress(event.payload);
-      }
-    );
+    const unlistenPromise = listen<UpdateProgressPayload>("app-update-progress", (event) => {
+      if (!isMounted) return;
+      setDownloadProgress(event.payload);
+    });
 
     return () => {
       isMounted = false;
@@ -281,7 +276,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
     try {
       const path = await invoke<string>("download_app_update", {
         downloadUrl: updateResult.download_url,
-        targetVersion: updateResult.latest_version,
+        targetVersion: updateResult.latest_version
       });
       setInstallerPath(path);
       setUpdateStatus("ready");
@@ -303,7 +298,11 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
   };
 
   const buildSystemInfoMarkdown = () => {
-    const version = systemInfo?.version || updateResult?.current_version || appVersion || t("settings.common.unknown");
+    const version =
+      systemInfo?.version ||
+      updateResult?.current_version ||
+      appVersion ||
+      t("settings.common.unknown");
     const osLabel =
       systemInfo?.os_name ||
       systemInfo?.os ||
@@ -313,14 +312,16 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
     return [
       t("settings.about.diagnostics.environment"),
       t("settings.about.diagnostics.version", { version }),
-      t("settings.about.diagnostics.os", { os: osLabel, arch, pkg }),
+      t("settings.about.diagnostics.os", { os: osLabel, arch, pkg })
     ].join("\n");
   };
 
   const handleOpenFeedbackOnGitHub = () => {
     const isBug = feedbackType === "bug";
     const label = isBug ? "bug" : "enhancement";
-    const prefix = isBug ? t("settings.about.feedback.bugPrefix") : t("settings.about.feedback.featurePrefix");
+    const prefix = isBug
+      ? t("settings.about.feedback.bugPrefix")
+      : t("settings.about.feedback.featurePrefix");
     const title = feedbackTitle.trim() ? `${prefix}${feedbackTitle.trim()}` : prefix;
 
     const sections: string[] = [];
@@ -339,7 +340,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
     const params = new URLSearchParams({
       labels: label,
       title,
-      body: sections.join("\n"),
+      body: sections.join("\n")
     });
     openUrl(`https://github.com/Screamycat/OpenPlay/issues/new?${params.toString()}`);
   };
@@ -378,8 +379,11 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
 
   const localizedActiveTheme = activeTheme ? localizeBuiltinTheme(activeTheme, t) : null;
   const localizedActiveSettings = useMemo(
-    () => new Map((localizedActiveTheme?.manifest.settings || []).map((setting) => [setting.id, setting])),
-    [localizedActiveTheme],
+    () =>
+      new Map(
+        (localizedActiveTheme?.manifest.settings || []).map((setting) => [setting.id, setting])
+      ),
+    [localizedActiveTheme]
   );
 
   const updateField = <K extends keyof AppConfig>(key: K, value: AppConfig[K]) => {
@@ -410,18 +414,18 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
     if (activeTheme) {
       const updatedConfigValues = {
         ...(activeTheme.config_values || {}),
-        [key]: value,
+        [key]: value
       };
       const updatedTheme: ThemeInfo = {
         ...activeTheme,
-        config_values: updatedConfigValues,
+        config_values: updatedConfigValues
       };
       setActiveTheme(updatedTheme);
       applyTheme(updatedTheme);
 
       invoke("save_theme_config", {
         themeId: activeTheme.manifest.id,
-        configJson: JSON.stringify(updatedConfigValues),
+        configJson: JSON.stringify(updatedConfigValues)
       }).catch((e) => console.warn("Failed to persist theme config:", e));
     }
   };
@@ -435,7 +439,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
     { id: "linux", label: t("settings.tabs.linux"), icon: Terminal },
     { id: "apis", label: t("settings.tabs.apis"), icon: KeyRound },
     { id: "backup", label: t("settings.tabs.backup"), icon: Archive },
-    { id: "about", label: t("settings.tabs.about"), icon: Info },
+    { id: "about", label: t("settings.tabs.about"), icon: Info }
   ] as const;
 
   if (!isOpen) return null;
@@ -523,9 +527,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                     <select
                       id="app-language"
                       value={formConfig.language ?? "zh-CN"}
-                      onChange={(e) =>
-                        updateField("language", e.target.value as "zh-CN" | "en")
-                      }
+                      onChange={(e) => updateField("language", e.target.value as "zh-CN" | "en")}
                       className="bg-zinc-800 border border-zinc-700 text-xs text-white rounded-lg px-2.5 py-1.5 focus:outline-none focus:border-zinc-500 shrink-0 cursor-pointer"
                     >
                       <option value="zh-CN">{t("language.zhCN")}</option>
@@ -584,7 +586,9 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                     </div>
                     <input
                       type="checkbox"
-                      checked={formConfig.sync_on_startup ?? formConfig.auto_scan_on_startup ?? true}
+                      checked={
+                        formConfig.sync_on_startup ?? formConfig.auto_scan_on_startup ?? true
+                      }
                       onChange={(e) => {
                         const val = e.target.checked;
                         updateField("sync_on_startup", val);
@@ -707,7 +711,10 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                     <select
                       value={formConfig.last_played_date_format ?? "date_and_time"}
                       onChange={(e) =>
-                        updateField("last_played_date_format", e.target.value as "date_and_time" | "date_only")
+                        updateField(
+                          "last_played_date_format",
+                          e.target.value as "date_and_time" | "date_only"
+                        )
                       }
                       className="bg-zinc-800 border border-zinc-700 text-xs text-white rounded-lg px-2.5 py-1.5 focus:outline-none focus:border-zinc-500 shrink-0 cursor-pointer"
                     >
@@ -761,7 +768,11 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                           )}
                         </div>
                         <p className="text-xs text-zinc-400 truncate mt-0.5">
-                          {t("settings.appearance.authorPrefix")} <span className="text-zinc-200">{localizedActiveTheme.manifest.author}</span> • {localizedActiveTheme.manifest.description}
+                          {t("settings.appearance.authorPrefix")}{" "}
+                          <span className="text-zinc-200">
+                            {localizedActiveTheme.manifest.author}
+                          </span>{" "}
+                          • {localizedActiveTheme.manifest.description}
                         </p>
                       </div>
                     </div>
@@ -796,7 +807,11 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                             : "bg-white/5 hover:bg-white/10 text-zinc-400 hover:text-white border border-white/5"
                         }`}
                       >
-                        {cat === "All" ? t("settings.appearance.all") : activeTheme ? localizeBuiltinThemeCategory(activeTheme, cat, t) : cat}
+                        {cat === "All"
+                          ? t("settings.appearance.all")
+                          : activeTheme
+                            ? localizeBuiltinThemeCategory(activeTheme, cat, t)
+                            : cat}
                       </button>
                     ))}
                   </div>
@@ -817,9 +832,12 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                             : setting.default;
 
                         const localizedSetting = localizedActiveSettings.get(setting.id) ?? setting;
-                        const selectReadout = setting.type === "select" && setting.options
-                          ? localizedSetting.options?.[setting.options.indexOf(String(currentVal))] ?? String(currentVal ?? "")
-                          : null;
+                        const selectReadout =
+                          setting.type === "select" && setting.options
+                            ? (localizedSetting.options?.[
+                                setting.options.indexOf(String(currentVal))
+                              ] ?? String(currentVal ?? ""))
+                            : null;
 
                         return (
                           <React.Fragment key={setting.id}>
@@ -842,16 +860,21 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                                   {setting.type === "color"
                                     ? String(currentVal || setting.default || "")
                                     : setting.type === "boolean"
-                                    ? currentVal ? t("settings.common.enabled") : t("settings.common.disabled")
-                                    : setting.type === "number"
-                                    ? (setting.min !== undefined && setting.min >= 0 && setting.max !== undefined && setting.max <= 1)
-                                      ? `${Math.round(Number(currentVal || 0) * 100)}%`
-                                      : (setting.label || "").includes("Blur")
-                                      ? `${currentVal}px`
-                                      : (setting.label || "").includes("%")
-                                      ? `${currentVal}%`
-                                      : String(currentVal ?? "")
-                                    : selectReadout ?? String(currentVal ?? "")}
+                                      ? currentVal
+                                        ? t("settings.common.enabled")
+                                        : t("settings.common.disabled")
+                                      : setting.type === "number"
+                                        ? setting.min !== undefined &&
+                                          setting.min >= 0 &&
+                                          setting.max !== undefined &&
+                                          setting.max <= 1
+                                          ? `${Math.round(Number(currentVal || 0) * 100)}%`
+                                          : (setting.label || "").includes("Blur")
+                                            ? `${currentVal}px`
+                                            : (setting.label || "").includes("%")
+                                              ? `${currentVal}%`
+                                              : String(currentVal ?? "")
+                                        : (selectReadout ?? String(currentVal ?? ""))}
                                 </span>
                               </div>
 
@@ -864,7 +887,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                                         { name: "onyx", hex: "#070709" },
                                         { name: "midnightNavy", hex: "#0a0d17" },
                                         { name: "charcoal", hex: "#14151b" },
-                                        { name: "slate", hex: "#0f172a" },
+                                        { name: "slate", hex: "#0f172a" }
                                       ] as const)
                                     : ([
                                         { name: "purple", hex: "#783efe" },
@@ -873,7 +896,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                                         { name: "emerald", hex: "#10b981" },
                                         { name: "amber", hex: "#f59e0b" },
                                         { name: "rose", hex: "#f43f5e" },
-                                        { name: "white", hex: "#ffffff" },
+                                        { name: "white", hex: "#ffffff" }
                                       ] as const)
                                   ).map((preset) => {
                                     const isSelected =
@@ -883,7 +906,9 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                                       <button
                                         key={preset.hex}
                                         type="button"
-                                        onClick={() => updateAppearanceSetting(setting.id, preset.hex)}
+                                        onClick={() =>
+                                          updateAppearanceSetting(setting.id, preset.hex)
+                                        }
                                         title={t(APPEARANCE_COLOR_TRANSLATION_KEYS[preset.name])}
                                         className={`w-7 h-7 rounded-full transition-all cursor-pointer flex items-center justify-center border ${
                                           isSelected
@@ -908,7 +933,9 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                                     <input
                                       type="color"
                                       value={currentVal || setting.default || "#783efe"}
-                                      onChange={(e) => updateAppearanceSetting(setting.id, e.target.value)}
+                                      onChange={(e) =>
+                                        updateAppearanceSetting(setting.id, e.target.value)
+                                      }
                                       className="opacity-0 absolute inset-0 w-full h-full cursor-pointer"
                                       aria-label={t("settings.appearance.customColor")}
                                     />
@@ -924,8 +951,8 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                                     setting.options.length <= 3
                                       ? "grid-cols-3"
                                       : setting.options.length === 4
-                                      ? "grid-cols-2 sm:grid-cols-4"
-                                      : "grid-cols-1 sm:grid-cols-3"
+                                        ? "grid-cols-2 sm:grid-cols-4"
+                                        : "grid-cols-1 sm:grid-cols-3"
                                   }`}
                                 >
                                   {setting.options.map((opt, optionIndex) => {
@@ -952,15 +979,23 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                               {setting.type === "boolean" && (
                                 <button
                                   type="button"
-                                  onClick={() => updateAppearanceSetting(setting.id, !Boolean(currentVal))}
+                                  onClick={() =>
+                                    updateAppearanceSetting(setting.id, !Boolean(currentVal))
+                                  }
                                   className={`w-full py-2.5 px-3 rounded-xl border text-xs font-semibold flex items-center justify-between transition-colors cursor-pointer ${
                                     currentVal
                                       ? "theme-accent-subtle-bg theme-accent-subtle-border text-white"
                                       : "bg-white/5 border-white/10 text-zinc-400 hover:text-white"
                                   }`}
                                 >
-                                  <span>{currentVal ? t("settings.common.enabled") : t("settings.common.disabled")}</span>
-                                  {currentVal && <Check className="w-3.5 h-3.5 theme-accent-text" />}
+                                  <span>
+                                    {currentVal
+                                      ? t("settings.common.enabled")
+                                      : t("settings.common.disabled")}
+                                  </span>
+                                  {currentVal && (
+                                    <Check className="w-3.5 h-3.5 theme-accent-text" />
+                                  )}
                                 </button>
                               )}
 
@@ -990,7 +1025,9 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                                 <input
                                   type="text"
                                   value={currentVal || ""}
-                                  onChange={(e) => updateAppearanceSetting(setting.id, e.target.value)}
+                                  onChange={(e) =>
+                                    updateAppearanceSetting(setting.id, e.target.value)
+                                  }
                                   className="w-full bg-[#161a29] border border-white/10 rounded-xl px-3 py-2 text-xs text-white placeholder-zinc-500 focus:outline-none focus:border-[var(--app-accent-color)]"
                                 />
                               )}
@@ -1014,9 +1051,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                   <h3 className="text-xs font-bold text-white uppercase tracking-wider mb-1">
                     {t("settings.playback.title")}
                   </h3>
-                  <p className="text-[11px] text-zinc-400">
-                    {t("settings.playback.description")}
-                  </p>
+                  <p className="text-[11px] text-zinc-400">{t("settings.playback.description")}</p>
                 </div>
 
                 <div className="space-y-3 bg-white/[0.02] border border-white/5 rounded-xl p-4">
@@ -1084,9 +1119,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                       {t("settings.linux.rescan")}
                     </button>
                   </div>
-                  <p className="text-[11px] text-zinc-400">
-                    {t("settings.linux.description")}
-                  </p>
+                  <p className="text-[11px] text-zinc-400">{t("settings.linux.description")}</p>
                 </div>
 
                 <div className="space-y-4 bg-white/[0.02] border border-white/5 rounded-xl p-4">
@@ -1097,19 +1130,22 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                     </label>
                     <select
                       value={formConfig.linux_preferred_runner_id || ""}
-                      onChange={(e) => updateField("linux_preferred_runner_id", e.target.value || undefined)}
+                      onChange={(e) =>
+                        updateField("linux_preferred_runner_id", e.target.value || undefined)
+                      }
                       className="w-full px-3 py-2 bg-zinc-900 border border-white/10 rounded-lg text-xs text-white focus:outline-none focus:border-purple-500/50"
                     >
                       <option value="">
                         {t("settings.linux.autoDetect")}
                         {availableRunners.some((r) => r.is_default) &&
                           t("settings.linux.runnerDefault", {
-                            runner: availableRunners.find((r) => r.is_default)?.name || "",
+                            runner: availableRunners.find((r) => r.is_default)?.name || ""
                           })}
                       </option>
                       {availableRunners.map((runner) => (
                         <option key={runner.id} value={runner.id}>
-                          {runner.name} [{runner.runner_type.toUpperCase()}] {runner.is_default ? t("settings.linux.recommended") : ""}
+                          {runner.name} [{runner.runner_type.toUpperCase()}]{" "}
+                          {runner.is_default ? t("settings.linux.recommended") : ""}
                         </option>
                       ))}
                     </select>
@@ -1127,7 +1163,9 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                       <input
                         type="text"
                         value={formConfig.linux_custom_runner_path || ""}
-                        onChange={(e) => updateField("linux_custom_runner_path", e.target.value || undefined)}
+                        onChange={(e) =>
+                          updateField("linux_custom_runner_path", e.target.value || undefined)
+                        }
                         placeholder={t("settings.linux.customRunnerPlaceholder")}
                         className="flex-1 px-3 py-2 bg-zinc-900 border border-white/10 rounded-lg text-xs text-white placeholder-zinc-600 focus:outline-none focus:border-purple-500/50 font-mono"
                       />
@@ -1158,7 +1196,8 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                   <label className="flex items-center justify-between cursor-pointer group">
                     <div className="space-y-0.5">
                       <div className="font-semibold text-zinc-200 group-hover:text-white transition-colors text-xs">
-                        {t("settings.linux.gamemode")} (<span className="font-mono text-purple-300">gamemoderun</span>)
+                        {t("settings.linux.gamemode")} (
+                        <span className="font-mono text-purple-300">gamemoderun</span>)
                       </div>
                       <div className="text-[11px] text-zinc-500">
                         {t("settings.linux.gamemodeDescription")}
@@ -1178,7 +1217,8 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                   <label className="flex items-center justify-between cursor-pointer group">
                     <div className="space-y-0.5">
                       <div className="font-semibold text-zinc-200 group-hover:text-white transition-colors text-xs">
-                        {t("settings.linux.mangohud")} (<span className="font-mono text-purple-300">mangohud</span>)
+                        {t("settings.linux.mangohud")} (
+                        <span className="font-mono text-purple-300">mangohud</span>)
                       </div>
                       <div className="text-[11px] text-zinc-500">
                         {t("settings.linux.mangohudDescription")}
@@ -1202,15 +1242,15 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                   <h3 className="text-xs font-bold text-white uppercase tracking-wider mb-1">
                     {t("settings.apis.title")}
                   </h3>
-                  <p className="text-[11px] text-zinc-400">
-                    {t("settings.apis.description")}
-                  </p>
+                  <p className="text-[11px] text-zinc-400">{t("settings.apis.description")}</p>
                 </div>
 
                 {/* SteamGridDB Configuration */}
                 <div className="bg-white/[0.02] border border-white/5 rounded-xl p-4 space-y-3.5">
                   <div className="flex items-center justify-between">
-                    <div className="font-semibold text-white">{t("settings.apis.steamgriddbTitle")}</div>
+                    <div className="font-semibold text-white">
+                      {t("settings.apis.steamgriddbTitle")}
+                    </div>
                     <span
                       className={`text-[10px] px-2 py-0.5 rounded-full font-bold border ${
                         formConfig.steamgriddb_api_key
@@ -1218,7 +1258,9 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                           : "bg-white/5 text-zinc-400 border-white/10"
                       }`}
                     >
-                      {formConfig.steamgriddb_api_key ? t("settings.common.configured") : t("settings.common.optional")}
+                      {formConfig.steamgriddb_api_key
+                        ? t("settings.common.configured")
+                        : t("settings.common.optional")}
                     </span>
                   </div>
 
@@ -1227,7 +1269,9 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                   </p>
 
                   <div className="space-y-1.5">
-                    <label className="text-[11px] text-zinc-400 font-medium">{t("settings.apis.apiKey")}</label>
+                    <label className="text-[11px] text-zinc-400 font-medium">
+                      {t("settings.apis.apiKey")}
+                    </label>
                     <div className="flex items-center space-x-2">
                       <div className="relative flex-1">
                         <input
@@ -1240,10 +1284,18 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                         <button
                           type="button"
                           onClick={() => setShowSgdbKey((prev) => !prev)}
-                          aria-label={showSgdbKey ? t("settings.apis.hideApiKey") : t("settings.apis.showApiKey")}
+                          aria-label={
+                            showSgdbKey
+                              ? t("settings.apis.hideApiKey")
+                              : t("settings.apis.showApiKey")
+                          }
                           className="absolute right-2 top-1/2 -translate-y-1/2 text-zinc-500 hover:text-white"
                         >
-                          {showSgdbKey ? <EyeOff className="w-3.5 h-3.5" /> : <Eye className="w-3.5 h-3.5" />}
+                          {showSgdbKey ? (
+                            <EyeOff className="w-3.5 h-3.5" />
+                          ) : (
+                            <Eye className="w-3.5 h-3.5" />
+                          )}
                         </button>
                       </div>
                     </div>
@@ -1252,7 +1304,9 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                   {/* SFW / NSFW Artwork Toggle */}
                   <label className="flex items-center justify-between cursor-pointer pt-1">
                     <div className="space-y-0.5">
-                      <div className="font-semibold text-zinc-200">{t("settings.apis.includeNsfw")}</div>
+                      <div className="font-semibold text-zinc-200">
+                        {t("settings.apis.includeNsfw")}
+                      </div>
                       <div className="text-[11px] text-zinc-500">
                         {t("settings.apis.includeNsfwDescription")}
                       </div>
@@ -1286,7 +1340,9 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                           : "bg-white/5 text-zinc-400 border-white/10"
                       }`}
                     >
-                      {formConfig.igdb_client_id && formConfig.igdb_client_secret ? t("settings.common.configured") : t("settings.common.optional")}
+                      {formConfig.igdb_client_id && formConfig.igdb_client_secret
+                        ? t("settings.common.configured")
+                        : t("settings.common.optional")}
                     </span>
                   </div>
 
@@ -1296,7 +1352,9 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
 
                   <div className="grid grid-cols-2 gap-3">
                     <div className="space-y-1.5">
-                      <label className="text-[11px] text-zinc-400 font-medium">{t("settings.apis.clientId")}</label>
+                      <label className="text-[11px] text-zinc-400 font-medium">
+                        {t("settings.apis.clientId")}
+                      </label>
                       <input
                         type="text"
                         value={formConfig.igdb_client_id || ""}
@@ -1307,7 +1365,9 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                     </div>
 
                     <div className="space-y-1.5">
-                      <label className="text-[11px] text-zinc-400 font-medium">{t("settings.apis.clientSecret")}</label>
+                      <label className="text-[11px] text-zinc-400 font-medium">
+                        {t("settings.apis.clientSecret")}
+                      </label>
                       <div className="relative">
                         <input
                           type={showIgdbSecret ? "text" : "password"}
@@ -1319,10 +1379,18 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                         <button
                           type="button"
                           onClick={() => setShowIgdbSecret((prev) => !prev)}
-                          aria-label={showIgdbSecret ? t("settings.apis.hideApiKey") : t("settings.apis.showApiKey")}
+                          aria-label={
+                            showIgdbSecret
+                              ? t("settings.apis.hideApiKey")
+                              : t("settings.apis.showApiKey")
+                          }
                           className="absolute right-2 top-1/2 -translate-y-1/2 text-zinc-500 hover:text-white"
                         >
-                          {showIgdbSecret ? <EyeOff className="w-3.5 h-3.5" /> : <Eye className="w-3.5 h-3.5" />}
+                          {showIgdbSecret ? (
+                            <EyeOff className="w-3.5 h-3.5" />
+                          ) : (
+                            <Eye className="w-3.5 h-3.5" />
+                          )}
                         </button>
                       </div>
                     </div>
@@ -1341,336 +1409,299 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
             )}
 
             {/* 5. Backups & Data Tab */}
-            {activeTab === "controller" && (() => {
-              const activeProfile = resolveGlyphProfile(
-                formConfig.controller_glyph_style,
-                controllerName
-              );
-              const customBindings = formConfig.controller_bindings || {};
-              const nintendoSwap = formConfig.controller_nintendo_swap ?? false;
-              const deadzonePct = Math.round(
-                (formConfig.controller_deadzone ?? 0.18) * 100
-              );
+            {activeTab === "controller" &&
+              (() => {
+                const activeProfile = resolveGlyphProfile(
+                  formConfig.controller_glyph_style,
+                  controllerName
+                );
+                const customBindings = formConfig.controller_bindings || {};
+                const nintendoSwap = formConfig.controller_nintendo_swap ?? false;
+                const deadzonePct = Math.round((formConfig.controller_deadzone ?? 0.18) * 100);
 
-              return (
-                <div className="space-y-6">
-                  <div>
-                    <h3 className="text-xs font-bold text-white uppercase tracking-wider mb-1">
-                      {t("settings.controller.title")}
-                    </h3>
-                    <p className="text-[11px] text-zinc-400">
-                      {t("settings.controller.description")}
-                    </p>
-                  </div>
+                return (
+                  <div className="space-y-6">
+                    <div>
+                      <h3 className="text-xs font-bold text-white uppercase tracking-wider mb-1">
+                        {t("settings.controller.title")}
+                      </h3>
+                      <p className="text-[11px] text-zinc-400">
+                        {t("settings.controller.description")}
+                      </p>
+                    </div>
 
-                  {/* Connected Controller Status Card */}
-                  <div className="bg-white/[0.02] border border-white/10 rounded-xl p-4 flex items-center justify-between gap-4">
-                    <div className="flex items-center space-x-3.5 min-w-0">
-                      <div
-                        className={`w-10 h-10 rounded-xl flex items-center justify-center border shrink-0 ${
-                          isControllerConnected
-                            ? "theme-accent-subtle-bg theme-accent-text border-[var(--app-accent-color)]/40"
-                            : "bg-white/5 text-zinc-500 border-white/10"
-                        }`}
-                      >
-                        <Gamepad2 className="w-5 h-5" />
-                      </div>
-                      <div className="min-w-0">
-                        <div className="flex items-center space-x-2">
-                          <span className="font-bold text-xs text-white truncate">
+                    {/* Connected Controller Status Card */}
+                    <div className="bg-white/[0.02] border border-white/10 rounded-xl p-4 flex items-center justify-between gap-4">
+                      <div className="flex items-center space-x-3.5 min-w-0">
+                        <div
+                          className={`w-10 h-10 rounded-xl flex items-center justify-center border shrink-0 ${
+                            isControllerConnected
+                              ? "theme-accent-subtle-bg theme-accent-text border-[var(--app-accent-color)]/40"
+                              : "bg-white/5 text-zinc-500 border-white/10"
+                          }`}
+                        >
+                          <Gamepad2 className="w-5 h-5" />
+                        </div>
+                        <div className="min-w-0">
+                          <div className="flex items-center space-x-2">
+                            <span className="font-bold text-xs text-white truncate">
+                              {isControllerConnected
+                                ? controllerName || t("settings.controller.gamepadConnected")
+                                : t("settings.controller.noController")}
+                            </span>
+                            <span
+                              className={`px-2 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider border ${
+                                isControllerConnected
+                                  ? "bg-emerald-500/20 text-emerald-300 border-emerald-500/30"
+                                  : "bg-white/5 text-zinc-400 border-white/10"
+                              }`}
+                            >
+                              {isControllerConnected
+                                ? t("settings.controller.active")
+                                : t("settings.controller.standby")}
+                            </span>
+                          </div>
+                          <p className="text-[11px] text-zinc-400 mt-0.5">
                             {isControllerConnected
-                              ? controllerName || t("settings.controller.gamepadConnected")
-                              : t("settings.controller.noController")}
-                          </span>
-                          <span
-                            className={`px-2 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider border ${
-                              isControllerConnected
-                                ? "bg-emerald-500/20 text-emerald-300 border-emerald-500/30"
-                                : "bg-white/5 text-zinc-400 border-white/10"
-                            }`}
-                          >
-                            {isControllerConnected ? t("settings.controller.active") : t("settings.controller.standby")}
-                          </span>
+                              ? t("settings.controller.activeProfile", {
+                                  profile: t(`settings.controller.profiles.${activeProfile}`)
+                                })
+                              : t("settings.controller.wakeHint")}
+                          </p>
                         </div>
-                        <p className="text-[11px] text-zinc-400 mt-0.5">
-                          {isControllerConnected
-                            ? t("settings.controller.activeProfile", {
-                                profile: t(`settings.controller.profiles.${activeProfile}`),
-                              })
-                            : t("settings.controller.wakeHint")}
-                        </p>
+                      </div>
+
+                      {/* Live Face Button Glyph Preview */}
+                      <div className="flex items-center space-x-1.5 shrink-0 bg-black/40 px-3 py-2 rounded-xl border border-white/10">
+                        <ControllerGlyph button="South" profile={activeProfile} size="sm" />
+                        <ControllerGlyph button="East" profile={activeProfile} size="sm" />
+                        <ControllerGlyph button="West" profile={activeProfile} size="sm" />
+                        <ControllerGlyph button="North" profile={activeProfile} size="sm" />
                       </div>
                     </div>
 
-                    {/* Live Face Button Glyph Preview */}
-                    <div className="flex items-center space-x-1.5 shrink-0 bg-black/40 px-3 py-2 rounded-xl border border-white/10">
-                      <ControllerGlyph
-                        button="South"
-                        profile={activeProfile}
-                        size="sm"
-                      />
-                      <ControllerGlyph
-                        button="East"
-                        profile={activeProfile}
-                        size="sm"
-                      />
-                      <ControllerGlyph
-                        button="West"
-                        profile={activeProfile}
-                        size="sm"
-                      />
-                      <ControllerGlyph
-                        button="North"
-                        profile={activeProfile}
-                        size="sm"
-                      />
-                    </div>
-                  </div>
-
-                  {/* General Controller Behavior */}
-                  <div className="space-y-3 bg-white/[0.02] border border-white/5 rounded-xl p-4">
-                    {/* Enable Controller Support */}
-                    <label className="flex items-center justify-between cursor-pointer group">
-                      <div className="space-y-0.5 pr-4">
-                        <div className="font-semibold text-zinc-200 group-hover:text-white transition-colors">
-                          {t("settings.controller.enableNavigation")}
-                        </div>
-                        <div className="text-[11px] text-zinc-500">
-                          {t("settings.controller.enableNavigationDescription")}
-                        </div>
-                      </div>
-                      <input
-                        type="checkbox"
-                        checked={formConfig.controller_enabled ?? true}
-                        onChange={(e) =>
-                          updateField("controller_enabled", e.target.checked)
-                        }
-                        className="w-4 h-4 rounded bg-zinc-800 border-zinc-700 text-white accent-white cursor-pointer"
-                      />
-                    </label>
-
-                    <div className="border-t border-white/5" />
-
-                    {/* Suspend Input While In-Game */}
-                    <label className="flex items-center justify-between cursor-pointer group">
-                      <div className="space-y-0.5 pr-4">
-                        <div className="font-semibold text-zinc-200 group-hover:text-white transition-colors">
-                          {t("settings.controller.suspendInput")}
-                        </div>
-                        <div className="text-[11px] text-zinc-500">
-                          {t("settings.controller.suspendInputDescription")}
-                        </div>
-                      </div>
-                      <input
-                        type="checkbox"
-                        checked={formConfig.controller_suspend_in_game ?? true}
-                        onChange={(e) =>
-                          updateField(
-                            "controller_suspend_in_game",
-                            e.target.checked
-                          )
-                        }
-                        className="w-4 h-4 rounded bg-zinc-800 border-zinc-700 text-white accent-white cursor-pointer"
-                      />
-                    </label>
-
-                    <div className="border-t border-white/5" />
-
-                    {/* Nintendo Layout Swap */}
-                    <label className="flex items-center justify-between cursor-pointer group">
-                      <div className="space-y-0.5 pr-4">
-                        <div className="font-semibold text-zinc-200 group-hover:text-white transition-colors">
-                          {t("settings.controller.nintendoSwap")}
-                        </div>
-                        <div className="text-[11px] text-zinc-500">
-                          {t("settings.controller.nintendoSwapDescription")}
-                        </div>
-                      </div>
-                      <input
-                        type="checkbox"
-                        checked={formConfig.controller_nintendo_swap ?? false}
-                        onChange={(e) =>
-                          updateField(
-                            "controller_nintendo_swap",
-                            e.target.checked
-                          )
-                        }
-                        className="w-4 h-4 rounded bg-zinc-800 border-zinc-700 text-white accent-white cursor-pointer"
-                      />
-                    </label>
-
-                    <div className="border-t border-white/5" />
-
-                    {/* Button Prompt Style */}
-                    <div className="flex items-center justify-between">
-                      <div className="space-y-0.5 pr-4">
-                        <div className="font-semibold text-zinc-200">
-                          {t("settings.controller.buttonPrompts")}
-                        </div>
-                        <div className="text-[11px] text-zinc-500">
-                          {t("settings.controller.buttonPromptsDescription")}
-                        </div>
-                      </div>
-                      <select
-                        aria-label={t("settings.controller.buttonPrompts")}
-                        value={formConfig.controller_glyph_style ?? "auto"}
-                        onChange={(e) =>
-                          updateField(
-                            "controller_glyph_style",
-                            e.target.value as ControllerGlyphStyle
-                          )
-                        }
-                        className="bg-zinc-800 border border-zinc-700 text-xs text-white rounded-lg px-2.5 py-1.5 focus:outline-none focus:border-zinc-500 shrink-0 cursor-pointer"
-                      >
-                        <option value="auto">{t("settings.controller.autoDetect")}</option>
-                        <option value="xbox">{t("settings.controller.glyphOptions.xbox")}</option>
-                        <option value="playstation">
-                          {t("settings.controller.glyphOptions.playstation")}
-                        </option>
-                        <option value="nintendo">
-                          {t("settings.controller.glyphOptions.nintendo")}
-                        </option>
-                      </select>
-                    </div>
-
-                    <div className="border-t border-white/5" />
-
-                    {/* Analog Stick Deadzone Slider */}
-                    <div className="space-y-2 pt-1">
-                      <div className="flex items-center justify-between">
-                        <div>
-                          <div className="font-semibold text-zinc-200">
-                            {t("settings.controller.deadzone")}
+                    {/* General Controller Behavior */}
+                    <div className="space-y-3 bg-white/[0.02] border border-white/5 rounded-xl p-4">
+                      {/* Enable Controller Support */}
+                      <label className="flex items-center justify-between cursor-pointer group">
+                        <div className="space-y-0.5 pr-4">
+                          <div className="font-semibold text-zinc-200 group-hover:text-white transition-colors">
+                            {t("settings.controller.enableNavigation")}
                           </div>
                           <div className="text-[11px] text-zinc-500">
-                            {t("settings.controller.deadzoneDescription")}
+                            {t("settings.controller.enableNavigationDescription")}
                           </div>
                         </div>
-                        <span className="text-xs font-mono font-bold text-white bg-white/10 px-2 py-0.5 rounded border border-white/10">
-                          {deadzonePct}%
-                        </span>
+                        <input
+                          type="checkbox"
+                          checked={formConfig.controller_enabled ?? true}
+                          onChange={(e) => updateField("controller_enabled", e.target.checked)}
+                          className="w-4 h-4 rounded bg-zinc-800 border-zinc-700 text-white accent-white cursor-pointer"
+                        />
+                      </label>
+
+                      <div className="border-t border-white/5" />
+
+                      {/* Suspend Input While In-Game */}
+                      <label className="flex items-center justify-between cursor-pointer group">
+                        <div className="space-y-0.5 pr-4">
+                          <div className="font-semibold text-zinc-200 group-hover:text-white transition-colors">
+                            {t("settings.controller.suspendInput")}
+                          </div>
+                          <div className="text-[11px] text-zinc-500">
+                            {t("settings.controller.suspendInputDescription")}
+                          </div>
+                        </div>
+                        <input
+                          type="checkbox"
+                          checked={formConfig.controller_suspend_in_game ?? true}
+                          onChange={(e) =>
+                            updateField("controller_suspend_in_game", e.target.checked)
+                          }
+                          className="w-4 h-4 rounded bg-zinc-800 border-zinc-700 text-white accent-white cursor-pointer"
+                        />
+                      </label>
+
+                      <div className="border-t border-white/5" />
+
+                      {/* Nintendo Layout Swap */}
+                      <label className="flex items-center justify-between cursor-pointer group">
+                        <div className="space-y-0.5 pr-4">
+                          <div className="font-semibold text-zinc-200 group-hover:text-white transition-colors">
+                            {t("settings.controller.nintendoSwap")}
+                          </div>
+                          <div className="text-[11px] text-zinc-500">
+                            {t("settings.controller.nintendoSwapDescription")}
+                          </div>
+                        </div>
+                        <input
+                          type="checkbox"
+                          checked={formConfig.controller_nintendo_swap ?? false}
+                          onChange={(e) =>
+                            updateField("controller_nintendo_swap", e.target.checked)
+                          }
+                          className="w-4 h-4 rounded bg-zinc-800 border-zinc-700 text-white accent-white cursor-pointer"
+                        />
+                      </label>
+
+                      <div className="border-t border-white/5" />
+
+                      {/* Button Prompt Style */}
+                      <div className="flex items-center justify-between">
+                        <div className="space-y-0.5 pr-4">
+                          <div className="font-semibold text-zinc-200">
+                            {t("settings.controller.buttonPrompts")}
+                          </div>
+                          <div className="text-[11px] text-zinc-500">
+                            {t("settings.controller.buttonPromptsDescription")}
+                          </div>
+                        </div>
+                        <select
+                          aria-label={t("settings.controller.buttonPrompts")}
+                          value={formConfig.controller_glyph_style ?? "auto"}
+                          onChange={(e) =>
+                            updateField(
+                              "controller_glyph_style",
+                              e.target.value as ControllerGlyphStyle
+                            )
+                          }
+                          className="bg-zinc-800 border border-zinc-700 text-xs text-white rounded-lg px-2.5 py-1.5 focus:outline-none focus:border-zinc-500 shrink-0 cursor-pointer"
+                        >
+                          <option value="auto">{t("settings.controller.autoDetect")}</option>
+                          <option value="xbox">{t("settings.controller.glyphOptions.xbox")}</option>
+                          <option value="playstation">
+                            {t("settings.controller.glyphOptions.playstation")}
+                          </option>
+                          <option value="nintendo">
+                            {t("settings.controller.glyphOptions.nintendo")}
+                          </option>
+                        </select>
                       </div>
-                      <input
-                        type="range"
-                        aria-label={t("settings.controller.deadzone")}
-                        min={0.05}
-                        max={0.4}
-                        step={0.01}
-                        value={formConfig.controller_deadzone ?? 0.18}
-                        onChange={(e) =>
-                          updateField(
-                            "controller_deadzone",
-                            parseFloat(e.target.value)
-                          )
-                        }
-                        className="w-full accent-[var(--app-accent-color)] cursor-pointer"
-                      />
-                    </div>
-                  </div>
 
-                  {/* Interactive Keybind Remapping Suite */}
-                  <div className="space-y-3">
-                    <div className="flex items-center justify-between">
-                      <div>
-                        <h4 className="text-xs font-bold text-white uppercase tracking-wider">
-                          {t("settings.controller.keybinds")}
-                        </h4>
-                        <p className="text-[11px] text-zinc-400">
-                          {t("settings.controller.keybindsDescription")}
-                        </p>
-                      </div>
+                      <div className="border-t border-white/5" />
 
-                      <button
-                        type="button"
-                        onClick={() => {
-                          cancelListeningForKeybind();
-                          updateField("controller_bindings", {});
-                        }}
-                        className="px-3 py-1.5 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-zinc-300 hover:text-white text-xs font-semibold flex items-center space-x-1.5 transition-colors cursor-pointer"
-                      >
-                        <RotateCcw className="w-3.5 h-3.5" />
-                        <span>{t("settings.controller.resetDefaults")}</span>
-                      </button>
-                    </div>
-
-                    <div className="bg-white/[0.02] border border-white/5 rounded-xl divide-y divide-white/5 overflow-hidden">
-                      {CONTROLLER_ACTIONS_META.map((meta) => {
-                        const isListening = listeningForAction === meta.action;
-                        const boundPhys = getPhysicalButtonForAction(
-                          meta.action,
-                          customBindings,
-                          nintendoSwap
-                        );
-
-                        return (
-                          <div
-                            key={meta.action}
-                            className="p-3.5 flex items-center justify-between gap-4 hover:bg-white/[0.02] transition-colors"
-                          >
-                            <div className="space-y-0.5 min-w-0">
-                              <div className="font-semibold text-zinc-100 text-xs">
-                                {t(`settings.controller.actions.${meta.action}.label`)}
-                              </div>
-                              <div className="text-[11px] text-zinc-500">
-                                {t(`settings.controller.actions.${meta.action}.description`)}
-                              </div>
+                      {/* Analog Stick Deadzone Slider */}
+                      <div className="space-y-2 pt-1">
+                        <div className="flex items-center justify-between">
+                          <div>
+                            <div className="font-semibold text-zinc-200">
+                              {t("settings.controller.deadzone")}
                             </div>
-
-                            <div className="flex items-center space-x-2.5 shrink-0">
-                              <button
-                                type="button"
-                                onClick={() => {
-                                  if (isListening) {
-                                    cancelListeningForKeybind();
-                                  } else {
-                                    startListeningForKeybind(
-                                      meta.action,
-                                      (capturedBtn) => {
-                                        const nextBindings = {
-                                          ...(formConfig.controller_bindings || {}),
-                                          [meta.action]: capturedBtn,
-                                        };
-                                        updateField(
-                                          "controller_bindings",
-                                          nextBindings
-                                        );
-                                      }
-                                    );
-                                  }
-                                }}
-                                className={`px-3 py-1.5 rounded-xl border text-xs font-bold flex items-center space-x-2 transition-all cursor-pointer ${
-                                  isListening
-                                    ? "theme-accent-bg text-white border-white animate-pulse shadow-lg"
-                                    : "bg-black/40 hover:bg-white/10 text-zinc-200 border-white/15"
-                                }`}
-                              >
-                                {isListening ? (
-                                  <span>{t("settings.controller.pressButton")}</span>
-                                ) : (
-                                  <>
-                                    <ControllerGlyph
-                                      button={boundPhys}
-                                      profile={activeProfile}
-                                      size="sm"
-                                    />
-                                    <span>
-                                      {getButtonDisplayName(
-                                        boundPhys,
-                                        activeProfile
-                                      )}
-                                    </span>
-                                  </>
-                                )}
-                              </button>
+                            <div className="text-[11px] text-zinc-500">
+                              {t("settings.controller.deadzoneDescription")}
                             </div>
                           </div>
-                        );
-                      })}
+                          <span className="text-xs font-mono font-bold text-white bg-white/10 px-2 py-0.5 rounded border border-white/10">
+                            {deadzonePct}%
+                          </span>
+                        </div>
+                        <input
+                          type="range"
+                          aria-label={t("settings.controller.deadzone")}
+                          min={0.05}
+                          max={0.4}
+                          step={0.01}
+                          value={formConfig.controller_deadzone ?? 0.18}
+                          onChange={(e) =>
+                            updateField("controller_deadzone", parseFloat(e.target.value))
+                          }
+                          className="w-full accent-[var(--app-accent-color)] cursor-pointer"
+                        />
+                      </div>
+                    </div>
+
+                    {/* Interactive Keybind Remapping Suite */}
+                    <div className="space-y-3">
+                      <div className="flex items-center justify-between">
+                        <div>
+                          <h4 className="text-xs font-bold text-white uppercase tracking-wider">
+                            {t("settings.controller.keybinds")}
+                          </h4>
+                          <p className="text-[11px] text-zinc-400">
+                            {t("settings.controller.keybindsDescription")}
+                          </p>
+                        </div>
+
+                        <button
+                          type="button"
+                          onClick={() => {
+                            cancelListeningForKeybind();
+                            updateField("controller_bindings", {});
+                          }}
+                          className="px-3 py-1.5 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-zinc-300 hover:text-white text-xs font-semibold flex items-center space-x-1.5 transition-colors cursor-pointer"
+                        >
+                          <RotateCcw className="w-3.5 h-3.5" />
+                          <span>{t("settings.controller.resetDefaults")}</span>
+                        </button>
+                      </div>
+
+                      <div className="bg-white/[0.02] border border-white/5 rounded-xl divide-y divide-white/5 overflow-hidden">
+                        {CONTROLLER_ACTIONS_META.map((meta) => {
+                          const isListening = listeningForAction === meta.action;
+                          const boundPhys = getPhysicalButtonForAction(
+                            meta.action,
+                            customBindings,
+                            nintendoSwap
+                          );
+
+                          return (
+                            <div
+                              key={meta.action}
+                              className="p-3.5 flex items-center justify-between gap-4 hover:bg-white/[0.02] transition-colors"
+                            >
+                              <div className="space-y-0.5 min-w-0">
+                                <div className="font-semibold text-zinc-100 text-xs">
+                                  {t(`settings.controller.actions.${meta.action}.label`)}
+                                </div>
+                                <div className="text-[11px] text-zinc-500">
+                                  {t(`settings.controller.actions.${meta.action}.description`)}
+                                </div>
+                              </div>
+
+                              <div className="flex items-center space-x-2.5 shrink-0">
+                                <button
+                                  type="button"
+                                  onClick={() => {
+                                    if (isListening) {
+                                      cancelListeningForKeybind();
+                                    } else {
+                                      startListeningForKeybind(meta.action, (capturedBtn) => {
+                                        const nextBindings = {
+                                          ...(formConfig.controller_bindings || {}),
+                                          [meta.action]: capturedBtn
+                                        };
+                                        updateField("controller_bindings", nextBindings);
+                                      });
+                                    }
+                                  }}
+                                  className={`px-3 py-1.5 rounded-xl border text-xs font-bold flex items-center space-x-2 transition-all cursor-pointer ${
+                                    isListening
+                                      ? "theme-accent-bg text-white border-white animate-pulse shadow-lg"
+                                      : "bg-black/40 hover:bg-white/10 text-zinc-200 border-white/15"
+                                  }`}
+                                >
+                                  {isListening ? (
+                                    <span>{t("settings.controller.pressButton")}</span>
+                                  ) : (
+                                    <>
+                                      <ControllerGlyph
+                                        button={boundPhys}
+                                        profile={activeProfile}
+                                        size="sm"
+                                      />
+                                      <span>{getButtonDisplayName(boundPhys, activeProfile)}</span>
+                                    </>
+                                  )}
+                                </button>
+                              </div>
+                            </div>
+                          );
+                        })}
+                      </div>
                     </div>
                   </div>
-                </div>
-              );
-            })()}
+                );
+              })()}
 
             {/* Console Mode Tab */}
             {activeTab === "console" && (
@@ -1679,9 +1710,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                   <h3 className="text-xs font-bold text-white uppercase tracking-wider mb-1">
                     {t("settings.console.title")}
                   </h3>
-                  <p className="text-[11px] text-zinc-400">
-                    {t("settings.console.description")}
-                  </p>
+                  <p className="text-[11px] text-zinc-400">{t("settings.console.description")}</p>
                 </div>
 
                 {/* Startup & Display Target */}
@@ -1698,9 +1727,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                     <input
                       type="checkbox"
                       checked={formConfig.start_in_console_mode ?? false}
-                      onChange={(e) =>
-                        updateField("start_in_console_mode", e.target.checked)
-                      }
+                      onChange={(e) => updateField("start_in_console_mode", e.target.checked)}
                       className="w-4 h-4 rounded bg-zinc-800 border-zinc-700 text-white accent-white cursor-pointer"
                     />
                   </label>
@@ -1733,7 +1760,10 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                       <option value="auto">{t("settings.console.currentDisplay")}</option>
                       {displays.map((d, idx) => {
                         const optionValue = d.outputName || d.id;
-                        const baseLabel = d.label || d.outputName || t("settings.console.displayFallback", { index: idx + 1 });
+                        const baseLabel =
+                          d.label ||
+                          d.outputName ||
+                          t("settings.console.displayFallback", { index: idx + 1 });
                         const showConnector =
                           d.outputName &&
                           !baseLabel.toLowerCase().includes(d.outputName.toLowerCase());
@@ -1742,8 +1772,8 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                         const statePart = d.isDisabled
                           ? t("settings.console.displayDisabled")
                           : d.isPrimary
-                          ? t("settings.console.displayPrimary")
-                          : "";
+                            ? t("settings.console.displayPrimary")
+                            : "";
                         return (
                           <option key={optionValue} value={optionValue}>
                             {baseLabel}
@@ -1761,7 +1791,8 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                             d.id === formConfig.console_display_id
                         ) && (
                           <option value={formConfig.console_display_id}>
-                            {formConfig.console_display_id} {t("settings.console.displayDisconnected")}
+                            {formConfig.console_display_id}{" "}
+                            {t("settings.console.displayDisconnected")}
                           </option>
                         )}
                     </select>
@@ -1816,9 +1847,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                     <input
                       type="checkbox"
                       checked={formConfig.console_boot_splash_enabled ?? true}
-                      onChange={(e) =>
-                        updateField("console_boot_splash_enabled", e.target.checked)
-                      }
+                      onChange={(e) => updateField("console_boot_splash_enabled", e.target.checked)}
                       className="w-4 h-4 rounded bg-zinc-800 border-zinc-700 text-white accent-white cursor-pointer"
                     />
                   </label>
@@ -1837,9 +1866,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                     <input
                       type="checkbox"
                       checked={formConfig.console_auto_sign_in ?? false}
-                      onChange={(e) =>
-                        updateField("console_auto_sign_in", e.target.checked)
-                      }
+                      onChange={(e) => updateField("console_auto_sign_in", e.target.checked)}
                       className="w-4 h-4 rounded bg-zinc-800 border-zinc-700 text-white accent-white cursor-pointer"
                     />
                   </label>
@@ -1849,7 +1876,9 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                 <div className="space-y-4 bg-white/[0.02] border border-white/5 rounded-xl p-4">
                   <div className="flex items-center space-x-2">
                     <Film className="w-4 h-4 text-zinc-400" />
-                    <span className="font-bold text-zinc-100">{t("settings.console.customVideos")}</span>
+                    <span className="font-bold text-zinc-100">
+                      {t("settings.console.customVideos")}
+                    </span>
                   </div>
 
                   {/* Custom Boot Video */}
@@ -1861,10 +1890,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                       <input
                         type="text"
                         readOnly
-                        value={
-                          formConfig.console_boot_video_path ||
-                          DEFAULT_CONSOLE_BOOT_VIDEO
-                        }
+                        value={formConfig.console_boot_video_path || DEFAULT_CONSOLE_BOOT_VIDEO}
                         placeholder={t("settings.console.bootVideoPlaceholder")}
                         className="flex-1 px-3 py-2 rounded-xl bg-black/30 border border-white/10 text-xs text-zinc-300 placeholder-zinc-500"
                       />
@@ -1872,7 +1898,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                         type="button"
                         onClick={async () => {
                           const picked = await invoke<string | null>("select_file", {
-                            filter: ".mp4,.webm,.mkv,.mov",
+                            filter: ".mp4,.webm,.mkv,.mov"
                           });
                           if (picked) updateField("console_boot_video_path", picked);
                         }}
@@ -1886,10 +1912,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                           <button
                             type="button"
                             onClick={() =>
-                              updateField(
-                                "console_boot_video_path",
-                                DEFAULT_CONSOLE_BOOT_VIDEO
-                              )
+                              updateField("console_boot_video_path", DEFAULT_CONSOLE_BOOT_VIDEO)
                             }
                             className="p-2 rounded-xl bg-white/10 hover:bg-white/15 border border-white/10 text-zinc-300 cursor-pointer"
                             title={t("settings.console.restoreBootVideo")}
@@ -1915,7 +1938,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                         type="button"
                         onClick={async () => {
                           const picked = await invoke<string | null>("select_file", {
-                            filter: ".mp4,.webm,.mkv,.mov",
+                            filter: ".mp4,.webm,.mkv,.mov"
                           });
                           if (picked) updateField("console_login_bg_video_path", picked);
                         }}
@@ -1929,17 +1952,14 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                     <div className="grid grid-cols-3 gap-2.5">
                       {BUILTIN_CONSOLE_LOGIN_VIDEOS.map((preset) => {
                         const currentPath =
-                          formConfig.console_login_bg_video_path ||
-                          DEFAULT_CONSOLE_LOGIN_VIDEO;
+                          formConfig.console_login_bg_video_path || DEFAULT_CONSOLE_LOGIN_VIDEO;
                         const isSelected = currentPath === preset.path;
                         const previewSrc = resolveImageSrc(preset.path);
                         return (
                           <button
                             key={preset.id}
                             type="button"
-                            onClick={() =>
-                              updateField("console_login_bg_video_path", preset.path)
-                            }
+                            onClick={() => updateField("console_login_bg_video_path", preset.path)}
                             className={`group relative rounded-xl overflow-hidden border text-left transition-all cursor-pointer bg-black/40 ${
                               isSelected
                                 ? "border-white ring-1 ring-white shadow-lg"
@@ -1989,9 +2009,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                     <input
                       type="checkbox"
                       checked={formConfig.console_ui_sounds ?? true}
-                      onChange={(e) =>
-                        updateField("console_ui_sounds", e.target.checked)
-                      }
+                      onChange={(e) => updateField("console_ui_sounds", e.target.checked)}
                       className="w-4 h-4 rounded bg-zinc-800 border-zinc-700 text-white accent-white cursor-pointer"
                     />
                   </label>
@@ -1999,7 +2017,9 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                   {formConfig.console_ui_sounds !== false && (
                     <div className="pt-2 border-t border-white/5 space-y-1.5">
                       <div className="flex items-center justify-between text-[11px]">
-                        <span className="text-zinc-400 font-medium">{t("settings.console.uiSoundVolume")}</span>
+                        <span className="text-zinc-400 font-medium">
+                          {t("settings.console.uiSoundVolume")}
+                        </span>
                         <span className="font-mono text-zinc-200">
                           {Math.round((formConfig.console_ui_volume ?? 0.45) * 100)}%
                         </span>
@@ -2034,9 +2054,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                     <input
                       type="checkbox"
                       checked={formConfig.console_bg_music_enabled ?? true}
-                      onChange={(e) =>
-                        updateField("console_bg_music_enabled", e.target.checked)
-                      }
+                      onChange={(e) => updateField("console_bg_music_enabled", e.target.checked)}
                       className="w-4 h-4 rounded bg-zinc-800 border-zinc-700 text-white accent-white cursor-pointer"
                     />
                   </label>
@@ -2045,7 +2063,9 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                     <div className="pt-2 border-t border-white/5 space-y-3">
                       <div className="space-y-1.5">
                         <div className="flex items-center justify-between text-[11px]">
-                          <span className="text-zinc-400 font-medium">{t("settings.console.musicVolume")}</span>
+                          <span className="text-zinc-400 font-medium">
+                            {t("settings.console.musicVolume")}
+                          </span>
                           <span className="font-mono text-zinc-200">
                             {Math.round((formConfig.console_bg_music_volume ?? 0.25) * 100)}%
                           </span>
@@ -2079,7 +2099,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                             type="button"
                             onClick={async () => {
                               const picked = await invoke<string | null>("select_file", {
-                                filter: ".mp3,.ogg,.wav,.flac,.m4a,.opus",
+                                filter: ".mp3,.ogg,.wav,.flac,.m4a,.opus"
                               });
                               if (picked) updateField("console_bg_music_path", picked);
                             }}
@@ -2175,9 +2195,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                   <h3 className="text-xs font-bold text-white uppercase tracking-wider mb-1">
                     {t("settings.about.title")}
                   </h3>
-                  <p className="text-[11px] text-zinc-400">
-                    {t("settings.about.description")}
-                  </p>
+                  <p className="text-[11px] text-zinc-400">{t("settings.about.description")}</p>
                 </div>
 
                 {/* App Info Card */}
@@ -2198,8 +2216,10 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                             <span
                               className="text-[10px] px-2 py-0.5 rounded-full font-mono font-bold text-white border"
                               style={{
-                                backgroundColor: "color-mix(in srgb, var(--app-accent-color, #783efe) 25%, transparent)",
-                                borderColor: "color-mix(in srgb, var(--app-accent-color, #783efe) 50%, transparent)",
+                                backgroundColor:
+                                  "color-mix(in srgb, var(--app-accent-color, #783efe) 25%, transparent)",
+                                borderColor:
+                                  "color-mix(in srgb, var(--app-accent-color, #783efe) 50%, transparent)"
                               }}
                             >
                               v{updateResult?.current_version || appVersion}
@@ -2239,9 +2259,11 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                         <span
                           className="text-[10px] px-2 py-0.5 rounded-full font-semibold border"
                           style={{
-                            backgroundColor: "color-mix(in srgb, var(--app-accent-color, #783efe) 18%, transparent)",
-                            borderColor: "color-mix(in srgb, var(--app-accent-color, #783efe) 35%, transparent)",
-                            color: "var(--app-accent-color, #783efe)",
+                            backgroundColor:
+                              "color-mix(in srgb, var(--app-accent-color, #783efe) 18%, transparent)",
+                            borderColor:
+                              "color-mix(in srgb, var(--app-accent-color, #783efe) 35%, transparent)",
+                            color: "var(--app-accent-color, #783efe)"
                           }}
                         >
                           {t("settings.about.creatorRole")}
@@ -2267,7 +2289,9 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                 <div className="bg-white/[0.02] border border-white/5 rounded-xl p-4 space-y-4">
                   <div className="flex items-center justify-between">
                     <div>
-                      <h4 className="text-xs font-bold text-white">{t("settings.about.updates")}</h4>
+                      <h4 className="text-xs font-bold text-white">
+                        {t("settings.about.updates")}
+                      </h4>
                       <p className="text-[11px] text-zinc-400">
                         {t("settings.about.updatesDescription")}
                       </p>
@@ -2279,13 +2303,17 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                       disabled={isCheckingUpdate}
                       className="px-3 py-1.5 rounded-xl text-xs font-bold text-white flex items-center space-x-2 transition-all cursor-pointer shadow-sm active:scale-95 disabled:opacity-50"
                       style={{
-                        backgroundColor: "var(--app-accent-color, #783efe)",
+                        backgroundColor: "var(--app-accent-color, #783efe)"
                       }}
                     >
                       <RefreshCw
                         className={`w-3.5 h-3.5 ${isCheckingUpdate ? "animate-spin" : ""}`}
                       />
-                      <span>{isCheckingUpdate ? t("settings.about.checking") : t("settings.about.checkUpdates")}</span>
+                      <span>
+                        {isCheckingUpdate
+                          ? t("settings.about.checking")
+                          : t("settings.about.checkUpdates")}
+                      </span>
                     </button>
                   </div>
 
@@ -2304,7 +2332,9 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                         <div>
                           <div className="font-bold">{t("settings.about.upToDate")}</div>
                           <div className="text-[11px] text-emerald-300/80">
-                            {t("settings.about.latestVersion", { version: updateResult.current_version })}
+                            {t("settings.about.latestVersion", {
+                              version: updateResult.current_version
+                            })}
                           </div>
                         </div>
                       </div>
@@ -2319,18 +2349,24 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                           backgroundColor:
                             "color-mix(in srgb, var(--app-accent-color, #783efe) 18%, transparent)",
                           borderColor:
-                            "color-mix(in srgb, var(--app-accent-color, #783efe) 45%, transparent)",
+                            "color-mix(in srgb, var(--app-accent-color, #783efe) 45%, transparent)"
                         }}
                       >
                         <div className="space-y-1">
                           <div className="flex items-center space-x-2">
                             <span className="w-2 h-2 rounded-full bg-emerald-400 animate-ping" />
                             <h5 className="font-extrabold text-sm text-white">
-                              {updateResult.release_name || t("settings.about.updateAvailable", { version: updateResult.latest_version })}
+                              {updateResult.release_name ||
+                                t("settings.about.updateAvailable", {
+                                  version: updateResult.latest_version
+                                })}
                             </h5>
                           </div>
                           <p className="text-xs text-zinc-300">
-                            {t("settings.about.updateReadyDescription", { current: updateResult.current_version, latest: updateResult.latest_version })}
+                            {t("settings.about.updateReadyDescription", {
+                              current: updateResult.current_version,
+                              latest: updateResult.latest_version
+                            })}
                           </p>
                         </div>
 
@@ -2342,7 +2378,11 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                               className="px-3.5 py-1.5 rounded-xl bg-white text-black font-extrabold text-xs flex items-center space-x-1.5 hover:bg-zinc-200 transition-all cursor-pointer shadow-md active:scale-95"
                             >
                               <Download className="w-3.5 h-3.5 stroke-[2.5]" />
-                              <span>{t("settings.about.updateTo", { version: updateResult.latest_version })}</span>
+                              <span>
+                                {t("settings.about.updateTo", {
+                                  version: updateResult.latest_version
+                                })}
+                              </span>
                             </button>
                           )}
 
@@ -2353,20 +2393,23 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                                   <RefreshCw className="w-3 h-3 animate-spin theme-accent-text" />
                                   <span>{t("settings.about.downloading")}</span>
                                 </span>
-                                <span className="font-mono theme-accent-text font-bold">{downloadProgress.percentage}%</span>
+                                <span className="font-mono theme-accent-text font-bold">
+                                  {downloadProgress.percentage}%
+                                </span>
                               </div>
                               <div className="w-full bg-zinc-800 h-2 rounded-full overflow-hidden">
                                 <div
                                   className="h-full rounded-full transition-all duration-150 ease-out"
                                   style={{
                                     width: `${downloadProgress.percentage}%`,
-                                    backgroundColor: "var(--app-accent-color, #783efe)",
+                                    backgroundColor: "var(--app-accent-color, #783efe)"
                                   }}
                                 />
                               </div>
                               {downloadProgress.total > 0 && (
                                 <div className="text-[10px] text-zinc-400 text-right font-mono">
-                                  {formatFileSize(downloadProgress.downloaded)} / {formatFileSize(downloadProgress.total)}
+                                  {formatFileSize(downloadProgress.downloaded)} /{" "}
+                                  {formatFileSize(downloadProgress.total)}
                                 </div>
                               )}
                             </div>
@@ -2378,7 +2421,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                               onClick={handleApplyUpdateAndRestart}
                               className="px-4 py-2 rounded-xl text-white font-extrabold text-xs flex items-center space-x-2 transition-all cursor-pointer shadow-lg active:scale-95 animate-pulse"
                               style={{
-                                backgroundColor: "var(--app-accent-color, #783efe)",
+                                backgroundColor: "var(--app-accent-color, #783efe)"
                               }}
                             >
                               <CheckCircle2 className="w-4 h-4 text-white" />
@@ -2415,7 +2458,9 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                             </span>
                             {updateResult.published_at && (
                               <span className="text-[10px] text-zinc-500 font-mono">
-                                {t("settings.about.releasedOn", { date: new Date(updateResult.published_at).toLocaleDateString() })}
+                                {t("settings.about.releasedOn", {
+                                  date: new Date(updateResult.published_at).toLocaleDateString()
+                                })}
                               </span>
                             )}
                           </div>
@@ -2424,21 +2469,30 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                               const trimmed = line.trim();
                               if (trimmed.startsWith("### ")) {
                                 return (
-                                  <h4 key={idx} className="text-xs font-bold text-white mt-2.5 mb-1">
+                                  <h4
+                                    key={idx}
+                                    className="text-xs font-bold text-white mt-2.5 mb-1"
+                                  >
                                     {trimmed.replace(/^###\s+/, "")}
                                   </h4>
                                 );
                               }
                               if (trimmed.startsWith("## ")) {
                                 return (
-                                  <h3 key={idx} className="text-xs font-extrabold text-white mt-3 mb-1 border-b border-white/10 pb-0.5">
+                                  <h3
+                                    key={idx}
+                                    className="text-xs font-extrabold text-white mt-3 mb-1 border-b border-white/10 pb-0.5"
+                                  >
                                     {trimmed.replace(/^##\s+/, "")}
                                   </h3>
                                 );
                               }
                               if (trimmed.startsWith("- ") || trimmed.startsWith("* ")) {
                                 return (
-                                  <div key={idx} className="flex items-start space-x-2 text-[11px] text-zinc-300 ml-1 py-0.5">
+                                  <div
+                                    key={idx}
+                                    className="flex items-start space-x-2 text-[11px] text-zinc-300 ml-1 py-0.5"
+                                  >
                                     <span className="w-1.5 h-1.5 rounded-full bg-white/40 mt-1 shrink-0" />
                                     <span>{trimmed.replace(/^[-*]\s+/, "")}</span>
                                   </div>
@@ -2464,7 +2518,9 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                 <div className="bg-white/[0.02] border border-white/5 rounded-xl p-4 space-y-3.5">
                   <div className="flex items-center justify-between gap-2">
                     <div>
-                      <h4 className="text-xs font-bold text-white">{t("settings.about.feedback.title")}</h4>
+                      <h4 className="text-xs font-bold text-white">
+                        {t("settings.about.feedback.title")}
+                      </h4>
                       <p className="text-[11px] text-zinc-400">
                         {t("settings.about.feedback.description")}
                       </p>
@@ -2544,7 +2600,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                         {t("settings.about.feedback.includeInfoPrefix", {
                           info: systemInfo
                             ? `${systemInfo.os_name || systemInfo.os} / v${systemInfo.version}`
-                            : `v${appVersion || "1.0.0"}`,
+                            : `v${appVersion || "1.0.0"}`
                         })}
                       </span>
                     </label>
@@ -2560,7 +2616,11 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                         ) : (
                           <Copy className="w-3 h-3 text-zinc-400" />
                         )}
-                        <span>{copiedDiagnostics ? t("settings.about.feedback.copied") : t("settings.about.feedback.copyInfo")}</span>
+                        <span>
+                          {copiedDiagnostics
+                            ? t("settings.about.feedback.copied")
+                            : t("settings.about.feedback.copyInfo")}
+                        </span>
                       </button>
 
                       <button
@@ -2568,7 +2628,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                         onClick={handleOpenFeedbackOnGitHub}
                         className="px-3 py-1.5 rounded-lg text-xs font-bold text-white flex items-center space-x-1.5 transition-all cursor-pointer shadow-sm active:scale-95"
                         style={{
-                          backgroundColor: "var(--app-accent-color, #783efe)",
+                          backgroundColor: "var(--app-accent-color, #783efe)"
                         }}
                       >
                         <Send className="w-3 h-3" />
@@ -2583,7 +2643,8 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                   <div className="flex items-start space-x-2.5">
                     <Terminal className="w-4 h-4 text-zinc-400 shrink-0 mt-0.5" />
                     <div>
-                      <strong className="text-zinc-200">{t("settings.about.offlineTitle")}</strong> {t("settings.about.offlineDescription")}
+                      <strong className="text-zinc-200">{t("settings.about.offlineTitle")}</strong>{" "}
+                      {t("settings.about.offlineDescription")}
                     </div>
                   </div>
                 </div>

@@ -4,7 +4,7 @@ import {
   ResolvedGlyphProfile,
   SpecialGlyphToken,
   getButtonDisplayName,
-  getPhysicalButtonForAction,
+  getPhysicalButtonForAction
 } from "../../types/gamepad";
 
 interface ControllerGlyphProps {
@@ -24,20 +24,17 @@ export const ControllerGlyph: React.FC<ControllerGlyphProps> = ({
   customBindings,
   nintendoSwap = false,
   size = "sm",
-  className = "",
+  className = ""
 }) => {
   const resolvedButton: SpecialGlyphToken =
-    button ||
-    (action
-      ? getPhysicalButtonForAction(action, customBindings, nintendoSwap)
-      : "South");
+    button || (action ? getPhysicalButtonForAction(action, customBindings, nintendoSwap) : "South");
 
   const dims =
     size === "xs"
       ? "h-4 min-w-4 text-[9px]"
       : size === "md"
-      ? "h-6 min-w-6 text-xs"
-      : "h-5 min-w-5 text-[10px]";
+        ? "h-6 min-w-6 text-xs"
+        : "h-5 min-w-5 text-[10px]";
 
   // PlayStation Face Buttons (Cross, Circle, Square, Triangle)
   if (
@@ -67,13 +64,7 @@ export const ControllerGlyph: React.FC<ControllerGlyphProps> = ({
         {resolvedButton === "East" && (
           /* PlayStation Circle */
           <svg width={svgSize} height={svgSize} viewBox="0 0 16 16" fill="none">
-            <circle
-              cx="8"
-              cy="8"
-              r="4.75"
-              stroke="#ff6e6e"
-              strokeWidth="2.1"
-            />
+            <circle cx="8" cy="8" r="4.75" stroke="#ff6e6e" strokeWidth="2.1" />
           </svg>
         )}
         {resolvedButton === "West" && (
@@ -159,10 +150,18 @@ export const ControllerGlyph: React.FC<ControllerGlyphProps> = ({
             strokeLinejoin="round"
             fill={resolvedButton === "DPad" ? "rgba(255,255,255,0.12)" : "none"}
           />
-          {resolvedButton === "DPadUp" && <rect x="6.5" y="2.5" width="3" height="3.5" fill="currentColor" />}
-          {resolvedButton === "DPadDown" && <rect x="6.5" y="10" width="3" height="3.5" fill="currentColor" />}
-          {resolvedButton === "DPadLeft" && <rect x="2.5" y="6.5" width="3.5" height="3" fill="currentColor" />}
-          {resolvedButton === "DPadRight" && <rect x="10" y="6.5" width="3.5" height="3" fill="currentColor" />}
+          {resolvedButton === "DPadUp" && (
+            <rect x="6.5" y="2.5" width="3" height="3.5" fill="currentColor" />
+          )}
+          {resolvedButton === "DPadDown" && (
+            <rect x="6.5" y="10" width="3" height="3.5" fill="currentColor" />
+          )}
+          {resolvedButton === "DPadLeft" && (
+            <rect x="2.5" y="6.5" width="3.5" height="3" fill="currentColor" />
+          )}
+          {resolvedButton === "DPadRight" && (
+            <rect x="10" y="6.5" width="3.5" height="3" fill="currentColor" />
+          )}
         </svg>
       </span>
     );
@@ -176,11 +175,7 @@ export const ControllerGlyph: React.FC<ControllerGlyphProps> = ({
     resolvedButton === "R3"
   ) {
     const shortLabel =
-      resolvedButton === "LS"
-        ? "LS"
-        : resolvedButton === "RS"
-        ? "RS"
-        : resolvedButton;
+      resolvedButton === "LS" ? "LS" : resolvedButton === "RS" ? "RS" : resolvedButton;
     return (
       <span
         title={getButtonDisplayName(resolvedButton, profile)}

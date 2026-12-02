@@ -5,11 +5,7 @@ let soundsEnabled = true;
 let soundsVolume = 0.5;
 let soundsSuspended = false;
 
-export function configureConsoleSounds(
-  enabled: boolean,
-  volume: number,
-  suspended = false
-): void {
+export function configureConsoleSounds(enabled: boolean, volume: number, suspended = false): void {
   soundsEnabled = enabled;
   soundsVolume = Math.max(0, Math.min(1, Number.isFinite(volume) ? volume : 0.5));
   soundsSuspended = suspended;
@@ -83,7 +79,7 @@ export function playNavTick(): void {
     duration: 0.045,
     type: "triangle",
     gainPeak: 0.14,
-    filterFreq: 1800,
+    filterFreq: 1800
   });
 }
 
@@ -95,7 +91,7 @@ export function playTabSwitch(): void {
     duration: 0.085,
     type: "sine",
     gainPeak: 0.15,
-    filterFreq: 2000,
+    filterFreq: 2000
   });
 }
 
@@ -107,7 +103,7 @@ export function playConfirm(): void {
     duration: 0.09,
     type: "sine",
     gainPeak: 0.17,
-    filterFreq: 2400,
+    filterFreq: 2400
   });
   playTone({
     freqStart: 783.99, // G5
@@ -115,7 +111,7 @@ export function playConfirm(): void {
     type: "sine",
     gainPeak: 0.13,
     delay: 0.04,
-    filterFreq: 2600,
+    filterFreq: 2600
   });
 }
 
@@ -127,7 +123,7 @@ export function playBack(): void {
     duration: 0.09,
     type: "sine",
     gainPeak: 0.15,
-    filterFreq: 1500,
+    filterFreq: 1500
   });
 }
 
@@ -141,7 +137,7 @@ export function playBootChime(): void {
       type: "sine",
       gainPeak: 0.12 - idx * 0.015,
       delay: idx * 0.09,
-      filterFreq: 1900,
+      filterFreq: 1900
     });
   });
 }
@@ -154,7 +150,7 @@ export function playLaunch(): void {
     duration: 0.14,
     type: "triangle",
     gainPeak: 0.18,
-    filterFreq: 2200,
+    filterFreq: 2200
   });
   playTone({
     freqStart: 523.25,
@@ -163,7 +159,7 @@ export function playLaunch(): void {
     type: "sine",
     gainPeak: 0.18,
     delay: 0.07,
-    filterFreq: 2600,
+    filterFreq: 2600
   });
 }
 
@@ -181,9 +177,9 @@ let musicChordIndex = 0;
 // Warm atmospheric major-9 / sus2 ambient voicings (Hz)
 const AMBIENT_CHORDS: number[][] = [
   [130.81, 196.0, 246.94, 293.66], // Cmaj9
-  [110.0, 164.81, 220.0, 261.63],  // Am7
-  [87.31, 130.81, 196.0, 220.0],   // Fmaj9
-  [98.0, 146.83, 196.0, 246.94],   // G6
+  [110.0, 164.81, 220.0, 261.63], // Am7
+  [87.31, 130.81, 196.0, 220.0], // Fmaj9
+  [98.0, 146.83, 196.0, 246.94] // G6
 ];
 
 function stopSynthMusic() {
@@ -256,11 +252,7 @@ export function configureConsoleMusic(opts: {
   customSrc?: string;
   suspended?: boolean;
 }): void {
-  const shouldPlay =
-    opts.active &&
-    opts.enabled &&
-    !opts.suspended &&
-    opts.volume > 0.005;
+  const shouldPlay = opts.active && opts.enabled && !opts.suspended && opts.volume > 0.005;
 
   const clampedVol = Math.max(0, Math.min(1, Number.isFinite(opts.volume) ? opts.volume : 0.25));
 
@@ -323,4 +315,3 @@ export function stopConsoleMusic(): void {
   stopSynthMusic();
   stopCustomAudioMusic();
 }
-

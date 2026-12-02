@@ -17,24 +17,24 @@ export const CONSOLE_PRESETS: ConsolePreset[] = [
         emulator_type: "retroarch",
         default_args: '-L "cores/{core}" "{rom_path}"',
         recommended_core: "mesen_libretro.dll",
-        core_options: ["mesen_libretro.dll", "fceumm_libretro.dll", "nestopia_libretro.dll"],
+        core_options: ["mesen_libretro.dll", "fceumm_libretro.dll", "nestopia_libretro.dll"]
       },
       {
         name: "Mesen (Standalone)",
         emulator_type: "standalone",
-        default_args: '"{rom_path}"',
+        default_args: '"{rom_path}"'
       },
       {
         name: "FCEUX (Standalone)",
         emulator_type: "standalone",
-        default_args: '"{rom_path}"',
+        default_args: '"{rom_path}"'
       },
       {
         name: "Custom Standalone",
         emulator_type: "standalone",
-        default_args: '"{rom_path}"',
-      },
-    ],
+        default_args: '"{rom_path}"'
+      }
+    ]
   },
   {
     id: "snes",
@@ -50,29 +50,29 @@ export const CONSOLE_PRESETS: ConsolePreset[] = [
         emulator_type: "retroarch",
         default_args: '-L "cores/{core}" "{rom_path}"',
         recommended_core: "snes9x_libretro.dll",
-        core_options: ["snes9x_libretro.dll", "bsnes_libretro.dll", "bsnes_hd_beta_libretro.dll"],
+        core_options: ["snes9x_libretro.dll", "bsnes_libretro.dll", "bsnes_hd_beta_libretro.dll"]
       },
       {
         name: "Snes9x (Standalone)",
         emulator_type: "standalone",
-        default_args: '"{rom_path}"',
+        default_args: '"{rom_path}"'
       },
       {
         name: "bsnes (Standalone)",
         emulator_type: "standalone",
-        default_args: '"{rom_path}"',
+        default_args: '"{rom_path}"'
       },
       {
         name: "Ares (Standalone)",
         emulator_type: "standalone",
-        default_args: '"{rom_path}"',
+        default_args: '"{rom_path}"'
       },
       {
         name: "Custom Standalone",
         emulator_type: "standalone",
-        default_args: '"{rom_path}"',
-      },
-    ],
+        default_args: '"{rom_path}"'
+      }
+    ]
   },
   {
     id: "n64",
@@ -88,34 +88,34 @@ export const CONSOLE_PRESETS: ConsolePreset[] = [
         emulator_type: "retroarch",
         default_args: '-L "cores/{core}" "{rom_path}"',
         recommended_core: "mupen64plus_next_libretro.dll",
-        core_options: ["mupen64plus_next_libretro.dll", "parallel_n64_libretro.dll"],
+        core_options: ["mupen64plus_next_libretro.dll", "parallel_n64_libretro.dll"]
       },
       {
         name: "Project64 (Standalone)",
         emulator_type: "standalone",
-        default_args: '"{rom_path}"',
+        default_args: '"{rom_path}"'
       },
       {
         name: "RMG - Rosalie's Mupen GUI (Standalone)",
         emulator_type: "standalone",
-        default_args: '"{rom_path}"',
+        default_args: '"{rom_path}"'
       },
       {
         name: "simple64 (Standalone)",
         emulator_type: "standalone",
-        default_args: '"{rom_path}"',
+        default_args: '"{rom_path}"'
       },
       {
         name: "Ares (Standalone)",
         emulator_type: "standalone",
-        default_args: '"{rom_path}"',
+        default_args: '"{rom_path}"'
       },
       {
         name: "Custom Standalone",
         emulator_type: "standalone",
-        default_args: '"{rom_path}"',
-      },
-    ],
+        default_args: '"{rom_path}"'
+      }
+    ]
   },
   {
     id: "gamecube",
@@ -129,21 +129,21 @@ export const CONSOLE_PRESETS: ConsolePreset[] = [
       {
         name: "Dolphin (Standalone)",
         emulator_type: "standalone",
-        default_args: '-b -e "{rom_path}"',
+        default_args: '-b -e "{rom_path}"'
       },
       {
         name: "RetroArch (Dolphin)",
         emulator_type: "retroarch",
         default_args: '-L "cores/{core}" "{rom_path}"',
         recommended_core: "dolphin_libretro.dll",
-        core_options: ["dolphin_libretro.dll"],
+        core_options: ["dolphin_libretro.dll"]
       },
       {
         name: "Custom Standalone",
         emulator_type: "standalone",
-        default_args: '"{rom_path}"',
-      },
-    ],
+        default_args: '"{rom_path}"'
+      }
+    ]
   },
   {
     id: "wii",
@@ -157,21 +157,21 @@ export const CONSOLE_PRESETS: ConsolePreset[] = [
       {
         name: "Dolphin (Standalone)",
         emulator_type: "standalone",
-        default_args: '-b -e "{rom_path}"',
+        default_args: '-b -e "{rom_path}"'
       },
       {
         name: "RetroArch (Dolphin)",
         emulator_type: "retroarch",
         default_args: '-L "cores/{core}" "{rom_path}"',
         recommended_core: "dolphin_libretro.dll",
-        core_options: ["dolphin_libretro.dll"],
+        core_options: ["dolphin_libretro.dll"]
       },
       {
         name: "Custom Standalone",
         emulator_type: "standalone",
-        default_args: '"{rom_path}"',
-      },
-    ],
+        default_args: '"{rom_path}"'
+      }
+    ]
   },
   {
     id: "wiiu",
@@ -185,14 +185,14 @@ export const CONSOLE_PRESETS: ConsolePreset[] = [
       {
         name: "Cemu (Standalone)",
         emulator_type: "standalone",
-        default_args: '-g "{rom_path}"',
+        default_args: '-g "{rom_path}"'
       },
       {
         name: "Custom Standalone",
         emulator_type: "standalone",
-        default_args: '"{rom_path}"',
-      },
-    ],
+        default_args: '"{rom_path}"'
+      }
+    ]
   },
   {
     id: "switch",
@@ -206,39 +206,39 @@ export const CONSOLE_PRESETS: ConsolePreset[] = [
       {
         name: "Ryujinx (Standalone)",
         emulator_type: "standalone",
-        default_args: '"{rom_path}"',
+        default_args: '"{rom_path}"'
       },
       {
         name: "Yuzu (Standalone)",
         emulator_type: "standalone",
-        default_args: '-f -g "{rom_path}"',
+        default_args: '-f -g "{rom_path}"'
       },
       {
         name: "Suyu (Standalone)",
         emulator_type: "standalone",
-        default_args: '-f -g "{rom_path}"',
+        default_args: '-f -g "{rom_path}"'
       },
       {
         name: "Sudachi (Standalone)",
         emulator_type: "standalone",
-        default_args: '-f -g "{rom_path}"',
+        default_args: '-f -g "{rom_path}"'
       },
       {
         name: "Eden (Standalone)",
         emulator_type: "standalone",
-        default_args: '"{rom_path}"',
+        default_args: '"{rom_path}"'
       },
       {
         name: "Citron (Standalone)",
         emulator_type: "standalone",
-        default_args: '-f -g "{rom_path}"',
+        default_args: '-f -g "{rom_path}"'
       },
       {
         name: "Custom Standalone",
         emulator_type: "standalone",
-        default_args: '"{rom_path}"',
-      },
-    ],
+        default_args: '"{rom_path}"'
+      }
+    ]
   },
   {
     id: "gb",
@@ -254,24 +254,24 @@ export const CONSOLE_PRESETS: ConsolePreset[] = [
         emulator_type: "retroarch",
         default_args: '-L "cores/{core}" "{rom_path}"',
         recommended_core: "gambatte_libretro.dll",
-        core_options: ["gambatte_libretro.dll", "mgba_libretro.dll", "sameboy_libretro.dll"],
+        core_options: ["gambatte_libretro.dll", "mgba_libretro.dll", "sameboy_libretro.dll"]
       },
       {
         name: "mGBA (Standalone)",
         emulator_type: "standalone",
-        default_args: '"{rom_path}"',
+        default_args: '"{rom_path}"'
       },
       {
         name: "SameBoy (Standalone)",
         emulator_type: "standalone",
-        default_args: '"{rom_path}"',
+        default_args: '"{rom_path}"'
       },
       {
         name: "Custom Standalone",
         emulator_type: "standalone",
-        default_args: '"{rom_path}"',
-      },
-    ],
+        default_args: '"{rom_path}"'
+      }
+    ]
   },
   {
     id: "gba",
@@ -287,24 +287,24 @@ export const CONSOLE_PRESETS: ConsolePreset[] = [
         emulator_type: "retroarch",
         default_args: '-L "cores/{core}" "{rom_path}"',
         recommended_core: "mgba_libretro.dll",
-        core_options: ["mgba_libretro.dll", "vba_next_libretro.dll"],
+        core_options: ["mgba_libretro.dll", "vba_next_libretro.dll"]
       },
       {
         name: "mGBA (Standalone)",
         emulator_type: "standalone",
-        default_args: '"{rom_path}"',
+        default_args: '"{rom_path}"'
       },
       {
         name: "VisualBoyAdvance-M (Standalone)",
         emulator_type: "standalone",
-        default_args: '"{rom_path}"',
+        default_args: '"{rom_path}"'
       },
       {
         name: "Custom Standalone",
         emulator_type: "standalone",
-        default_args: '"{rom_path}"',
-      },
-    ],
+        default_args: '"{rom_path}"'
+      }
+    ]
   },
   {
     id: "nds",
@@ -318,26 +318,26 @@ export const CONSOLE_PRESETS: ConsolePreset[] = [
       {
         name: "melonDS (Standalone)",
         emulator_type: "standalone",
-        default_args: '"{rom_path}"',
+        default_args: '"{rom_path}"'
       },
       {
         name: "DeSmuME (Standalone)",
         emulator_type: "standalone",
-        default_args: '"{rom_path}"',
+        default_args: '"{rom_path}"'
       },
       {
         name: "RetroArch (melonDS)",
         emulator_type: "retroarch",
         default_args: '-L "cores/{core}" "{rom_path}"',
         recommended_core: "melonds_libretro.dll",
-        core_options: ["melonds_libretro.dll", "desmume_libretro.dll"],
+        core_options: ["melonds_libretro.dll", "desmume_libretro.dll"]
       },
       {
         name: "Custom Standalone",
         emulator_type: "standalone",
-        default_args: '"{rom_path}"',
-      },
-    ],
+        default_args: '"{rom_path}"'
+      }
+    ]
   },
   {
     id: "3ds",
@@ -351,31 +351,31 @@ export const CONSOLE_PRESETS: ConsolePreset[] = [
       {
         name: "Citra (Standalone)",
         emulator_type: "standalone",
-        default_args: '"{rom_path}"',
+        default_args: '"{rom_path}"'
       },
       {
         name: "Lime3DS (Standalone)",
         emulator_type: "standalone",
-        default_args: '"{rom_path}"',
+        default_args: '"{rom_path}"'
       },
       {
         name: "Panda3DS (Standalone)",
         emulator_type: "standalone",
-        default_args: '"{rom_path}"',
+        default_args: '"{rom_path}"'
       },
       {
         name: "RetroArch (Citra)",
         emulator_type: "retroarch",
         default_args: '-L "cores/{core}" "{rom_path}"',
         recommended_core: "citra_libretro.dll",
-        core_options: ["citra_libretro.dll"],
+        core_options: ["citra_libretro.dll"]
       },
       {
         name: "Custom Standalone",
         emulator_type: "standalone",
-        default_args: '"{rom_path}"',
-      },
-    ],
+        default_args: '"{rom_path}"'
+      }
+    ]
   },
 
   // SONY
@@ -391,26 +391,30 @@ export const CONSOLE_PRESETS: ConsolePreset[] = [
       {
         name: "DuckStation (Standalone)",
         emulator_type: "standalone",
-        default_args: '-batch "{rom_path}"',
+        default_args: '-batch "{rom_path}"'
       },
       {
         name: "RetroArch (SwanStation)",
         emulator_type: "retroarch",
         default_args: '-L "cores/{core}" "{rom_path}"',
         recommended_core: "swanstation_libretro.dll",
-        core_options: ["swanstation_libretro.dll", "beetle_psx_hw_libretro.dll", "pcsx_rearmed_libretro.dll"],
+        core_options: [
+          "swanstation_libretro.dll",
+          "beetle_psx_hw_libretro.dll",
+          "pcsx_rearmed_libretro.dll"
+        ]
       },
       {
         name: "ePSXe (Standalone)",
         emulator_type: "standalone",
-        default_args: '"{rom_path}"',
+        default_args: '"{rom_path}"'
       },
       {
         name: "Custom Standalone",
         emulator_type: "standalone",
-        default_args: '"{rom_path}"',
-      },
-    ],
+        default_args: '"{rom_path}"'
+      }
+    ]
   },
   {
     id: "ps2",
@@ -424,21 +428,21 @@ export const CONSOLE_PRESETS: ConsolePreset[] = [
       {
         name: "PCSX2 (Standalone)",
         emulator_type: "standalone",
-        default_args: '-batch -fullscreen "{rom_path}"',
+        default_args: '-batch -fullscreen "{rom_path}"'
       },
       {
         name: "RetroArch (LRPS2)",
         emulator_type: "retroarch",
         default_args: '-L "cores/{core}" "{rom_path}"',
         recommended_core: "pcsx2_libretro.dll",
-        core_options: ["pcsx2_libretro.dll", "play_libretro.dll"],
+        core_options: ["pcsx2_libretro.dll", "play_libretro.dll"]
       },
       {
         name: "Custom Standalone",
         emulator_type: "standalone",
-        default_args: '"{rom_path}"',
-      },
-    ],
+        default_args: '"{rom_path}"'
+      }
+    ]
   },
   {
     id: "ps3",
@@ -452,14 +456,14 @@ export const CONSOLE_PRESETS: ConsolePreset[] = [
       {
         name: "RPCS3 (Standalone)",
         emulator_type: "standalone",
-        default_args: '"{rom_path}"',
+        default_args: '"{rom_path}"'
       },
       {
         name: "Custom Standalone",
         emulator_type: "standalone",
-        default_args: '"{rom_path}"',
-      },
-    ],
+        default_args: '"{rom_path}"'
+      }
+    ]
   },
   {
     id: "psp",
@@ -473,21 +477,21 @@ export const CONSOLE_PRESETS: ConsolePreset[] = [
       {
         name: "PPSSPP (Standalone)",
         emulator_type: "standalone",
-        default_args: '"{rom_path}"',
+        default_args: '"{rom_path}"'
       },
       {
         name: "RetroArch (PPSSPP)",
         emulator_type: "retroarch",
         default_args: '-L "cores/{core}" "{rom_path}"',
         recommended_core: "ppsspp_libretro.dll",
-        core_options: ["ppsspp_libretro.dll"],
+        core_options: ["ppsspp_libretro.dll"]
       },
       {
         name: "Custom Standalone",
         emulator_type: "standalone",
-        default_args: '"{rom_path}"',
-      },
-    ],
+        default_args: '"{rom_path}"'
+      }
+    ]
   },
   {
     id: "psvita",
@@ -501,14 +505,14 @@ export const CONSOLE_PRESETS: ConsolePreset[] = [
       {
         name: "Vita3K (Standalone)",
         emulator_type: "standalone",
-        default_args: '-r "{rom_path}"',
+        default_args: '-r "{rom_path}"'
       },
       {
         name: "Custom Standalone",
         emulator_type: "standalone",
-        default_args: '"{rom_path}"',
-      },
-    ],
+        default_args: '"{rom_path}"'
+      }
+    ]
   },
 
   // SEGA
@@ -526,24 +530,24 @@ export const CONSOLE_PRESETS: ConsolePreset[] = [
         emulator_type: "retroarch",
         default_args: '-L "cores/{core}" "{rom_path}"',
         recommended_core: "genesis_plus_gx_libretro.dll",
-        core_options: ["genesis_plus_gx_libretro.dll", "picodrive_libretro.dll"],
+        core_options: ["genesis_plus_gx_libretro.dll", "picodrive_libretro.dll"]
       },
       {
         name: "BlastEm (Standalone)",
         emulator_type: "standalone",
-        default_args: '"{rom_path}"',
+        default_args: '"{rom_path}"'
       },
       {
         name: "Kega Fusion (Standalone)",
         emulator_type: "standalone",
-        default_args: '"{rom_path}"',
+        default_args: '"{rom_path}"'
       },
       {
         name: "Custom Standalone",
         emulator_type: "standalone",
-        default_args: '"{rom_path}"',
-      },
-    ],
+        default_args: '"{rom_path}"'
+      }
+    ]
   },
   {
     id: "saturn",
@@ -559,24 +563,28 @@ export const CONSOLE_PRESETS: ConsolePreset[] = [
         emulator_type: "retroarch",
         default_args: '-L "cores/{core}" "{rom_path}"',
         recommended_core: "mednafen_saturn_libretro.dll",
-        core_options: ["mednafen_saturn_libretro.dll", "yabasanshiro_libretro.dll", "kronos_libretro.dll"],
+        core_options: [
+          "mednafen_saturn_libretro.dll",
+          "yabasanshiro_libretro.dll",
+          "kronos_libretro.dll"
+        ]
       },
       {
         name: "Mednafen (Standalone)",
         emulator_type: "standalone",
-        default_args: '"{rom_path}"',
+        default_args: '"{rom_path}"'
       },
       {
         name: "YabaSanshiro (Standalone)",
         emulator_type: "standalone",
-        default_args: '"{rom_path}"',
+        default_args: '"{rom_path}"'
       },
       {
         name: "Custom Standalone",
         emulator_type: "standalone",
-        default_args: '"{rom_path}"',
-      },
-    ],
+        default_args: '"{rom_path}"'
+      }
+    ]
   },
   {
     id: "dreamcast",
@@ -590,26 +598,26 @@ export const CONSOLE_PRESETS: ConsolePreset[] = [
       {
         name: "Flycast (Standalone)",
         emulator_type: "standalone",
-        default_args: '"{rom_path}"',
+        default_args: '"{rom_path}"'
       },
       {
         name: "RetroArch (Flycast)",
         emulator_type: "retroarch",
         default_args: '-L "cores/{core}" "{rom_path}"',
         recommended_core: "flycast_libretro.dll",
-        core_options: ["flycast_libretro.dll"],
+        core_options: ["flycast_libretro.dll"]
       },
       {
         name: "Redream (Standalone)",
         emulator_type: "standalone",
-        default_args: '"{rom_path}"',
+        default_args: '"{rom_path}"'
       },
       {
         name: "Custom Standalone",
         emulator_type: "standalone",
-        default_args: '"{rom_path}"',
-      },
-    ],
+        default_args: '"{rom_path}"'
+      }
+    ]
   },
 
   // MICROSOFT
@@ -625,14 +633,14 @@ export const CONSOLE_PRESETS: ConsolePreset[] = [
       {
         name: "xemu (Standalone)",
         emulator_type: "standalone",
-        default_args: '-dvd_path "{rom_path}"',
+        default_args: '-dvd_path "{rom_path}"'
       },
       {
         name: "Custom Standalone",
         emulator_type: "standalone",
-        default_args: '"{rom_path}"',
-      },
-    ],
+        default_args: '"{rom_path}"'
+      }
+    ]
   },
   {
     id: "xbox360",
@@ -646,19 +654,19 @@ export const CONSOLE_PRESETS: ConsolePreset[] = [
       {
         name: "Xenia (Standalone)",
         emulator_type: "standalone",
-        default_args: '"{rom_path}"',
+        default_args: '"{rom_path}"'
       },
       {
         name: "Xenia Canary (Standalone)",
         emulator_type: "standalone",
-        default_args: '"{rom_path}"',
+        default_args: '"{rom_path}"'
       },
       {
         name: "Custom Standalone",
         emulator_type: "standalone",
-        default_args: '"{rom_path}"',
-      },
-    ],
+        default_args: '"{rom_path}"'
+      }
+    ]
   },
 
   // ARCADE & RETRO OTHERS
@@ -676,24 +684,24 @@ export const CONSOLE_PRESETS: ConsolePreset[] = [
         emulator_type: "retroarch",
         default_args: '-L "cores/{core}" "{rom_path}"',
         recommended_core: "fbneo_libretro.dll",
-        core_options: ["fbneo_libretro.dll", "mame_libretro.dll", "mame2003_plus_libretro.dll"],
+        core_options: ["fbneo_libretro.dll", "mame_libretro.dll", "mame2003_plus_libretro.dll"]
       },
       {
         name: "MAME (Standalone)",
         emulator_type: "standalone",
-        default_args: '"{rom_path}"',
+        default_args: '"{rom_path}"'
       },
       {
         name: "FinalBurn Neo (Standalone)",
         emulator_type: "standalone",
-        default_args: '"{rom_path}"',
+        default_args: '"{rom_path}"'
       },
       {
         name: "Custom Standalone",
         emulator_type: "standalone",
-        default_args: '"{rom_path}"',
-      },
-    ],
+        default_args: '"{rom_path}"'
+      }
+    ]
   },
   {
     id: "atari2600",
@@ -709,19 +717,19 @@ export const CONSOLE_PRESETS: ConsolePreset[] = [
         emulator_type: "retroarch",
         default_args: '-L "cores/{core}" "{rom_path}"',
         recommended_core: "stella_libretro.dll",
-        core_options: ["stella_libretro.dll"],
+        core_options: ["stella_libretro.dll"]
       },
       {
         name: "Stella (Standalone)",
         emulator_type: "standalone",
-        default_args: '"{rom_path}"',
+        default_args: '"{rom_path}"'
       },
       {
         name: "Custom Standalone",
         emulator_type: "standalone",
-        default_args: '"{rom_path}"',
-      },
-    ],
+        default_args: '"{rom_path}"'
+      }
+    ]
   },
   {
     id: "custom",
@@ -735,15 +743,15 @@ export const CONSOLE_PRESETS: ConsolePreset[] = [
       {
         name: "RetroArch",
         emulator_type: "retroarch",
-        default_args: '-L "cores/{core}" "{rom_path}"',
+        default_args: '-L "cores/{core}" "{rom_path}"'
       },
       {
         name: "Custom Standalone Emulator",
         emulator_type: "standalone",
-        default_args: '"{rom_path}"',
-      },
-    ],
-  },
+        default_args: '"{rom_path}"'
+      }
+    ]
+  }
 ];
 
 export const getMergedConsolePresets = async (): Promise<ConsolePreset[]> => {

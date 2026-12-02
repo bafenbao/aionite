@@ -18,9 +18,9 @@ function flattenValues(value, prefix = "", entries = new Map()) {
 function getPlaceholders(value) {
   if (typeof value !== "string") return [];
 
-  return [...new Set(
-    Array.from(value.matchAll(/\{\{\s*([^{}]+?)\s*\}\}/g), (match) => match[1].trim())
-  )].sort();
+  return [
+    ...new Set(Array.from(value.matchAll(/\{\{\s*([^{}]+?)\s*\}\}/g), (match) => match[1].trim()))
+  ].sort();
 }
 
 function categorySlug(category) {
@@ -41,7 +41,10 @@ function validateBuiltinTheme(manifest, enTranslation, zhCNTranslation, errors) 
     }
   }
 
-  for (const [key, original] of [["name", manifest.name], ["description", manifest.description]]) {
+  for (const [key, original] of [
+    ["name", manifest.name],
+    ["description", manifest.description]
+  ]) {
     requireNonEmpty(en.get(`${prefix}.${key}`), `en:${prefix}.${key}`);
     requireNonEmpty(zhCN.get(`${prefix}.${key}`), `zh-CN:${prefix}.${key}`);
     if (en.get(`${prefix}.${key}`) !== original) {
@@ -80,7 +83,9 @@ function validateBuiltinTheme(manifest, enTranslation, zhCNTranslation, errors) 
         setting.options.forEach((option, index) => {
           requireNonEmpty(enOptions[index], `en:${settingPrefix}.options.${index}`);
           if (enOptions[index] !== option) {
-            errors.push(`en:${settingPrefix}.options.${index} must match the manifest option "${option}"`);
+            errors.push(
+              `en:${settingPrefix}.options.${index} must match the manifest option "${option}"`
+            );
           }
         });
       }
@@ -102,7 +107,7 @@ try {
     readFile(new URL("index.html", root), "utf8"),
     ...["default", "console-default"].map((id) =>
       readFile(new URL(`resources/themes/${id}/theme.json`, root), "utf8")
-    ),
+    )
   ]);
 
   const zhCNLocale = JSON.parse(zhCN);
@@ -115,13 +120,10 @@ try {
   assert.deepEqual(
     zhCNKeys,
     enKeys,
-    "zh-CN.json and en.json must contain exactly the same flattened keys",
+    "zh-CN.json and en.json must contain exactly the same flattened keys"
   );
   assert.ok(zhCNKeys.includes("app.title"), "app.title translation is required");
-  assert.ok(
-    zhCNKeys.includes("language.name"),
-    "language.name translation is required",
-  );
+  assert.ok(zhCNKeys.includes("language.name"), "language.name translation is required");
 
   const errors = [];
   for (const key of zhCNKeys) {
@@ -129,7 +131,7 @@ try {
     const enPlaceholders = getPlaceholders(enEntries.get(key));
     if (JSON.stringify(zhCNPlaceholders) !== JSON.stringify(enPlaceholders)) {
       errors.push(
-        `Placeholder mismatch for "${key}": zh-CN [${zhCNPlaceholders.join(", ")}], en [${enPlaceholders.join(", ")}]`,
+        `Placeholder mismatch for "${key}": zh-CN [${zhCNPlaceholders.join(", ")}], en [${enPlaceholders.join(", ")}]`
       );
     }
   }
@@ -138,21 +140,20 @@ try {
     const pluralSuffix = key.match(/_(one|other)$/)?.[1];
     if (!pluralSuffix) continue;
 
-    const pairedKey = key.replace(
-      /_(one|other)$/,
-      pluralSuffix === "one" ? "_other" : "_one",
-    );
+    const pairedKey = key.replace(/_(one|other)$/, pluralSuffix === "one" ? "_other" : "_one");
     if (!zhCNKeys.includes(pairedKey)) {
       errors.push(`Plural key "${key}" is missing paired key "${pairedKey}"`);
     }
   }
 
-  for (const [locale, entries] of [["zh-CN", zhCNEntries], ["en", enEntries]]) {
+  for (const [locale, entries] of [
+    ["zh-CN", zhCNEntries],
+    ["en", enEntries]
+  ]) {
     for (const [key, value] of entries) {
       // The legacy backup extension is a compatibility filename, not a brand label.
-      const brandText = typeof value === "string"
-        ? value.replace(/\.openplaybackup\b/gi, "")
-        : value;
+      const brandText =
+        typeof value === "string" ? value.replace(/\.openplaybackup\b/gi, "") : value;
       if (typeof brandText === "string" && /OpenPlay/i.test(brandText)) {
         errors.push(`${locale}: "${key}" contains the legacy brand OpenPlay`);
       }
@@ -169,13 +170,9 @@ try {
   assert.match(
     htmlTag,
     /(?:\s)lang\s*=\s*(["'])zh-CN\1(?=\s|\/?>)/,
-    'index.html must declare <html lang="zh-CN">',
+    'index.html must declare <html lang="zh-CN">'
   );
-  assert.match(
-    html,
-    /<title>\s*aioNite\s*<\/title>/,
-    "index.html title must be aioNite",
-  );
+  assert.match(html, /<title>\s*aioNite\s*<\/title>/, "index.html title must be aioNite");
 
   console.log(`i18n check passed: ${zhCNKeys.length} matching keys in both locales.`);
 } catch (error) {

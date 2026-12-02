@@ -54,3 +54,19 @@ lto = true
 opt-level = 3
 panic = "abort"
 strip = true
+
+[lints.clippy]
+# Baseline measured 2026-12-02 with `cargo clippy --all-targets --message-format short`:
+# 106 distinct warnings (209 raw across targets). Top categories:
+#   collapsible_str_replace 14, needless_borrow 13, collapsible_if 9, dead_code 6,
+#   manual_flatten 6, needless_return 6, unnecessary_sort_by 6, unused_imports 5.
+# After the two allows below the crate reports 79 warnings (76 for the lib target).
+# The two noisiest are style-only churn in code that is currently being refactored; allowed so the
+# remaining signal stays readable. Remove these allows when the refactor lands.
+all = { level = "warn", priority = -1 }
+collapsible_str_replace = "allow" # 14 hits, micro-optimisation only
+needless_borrow = "allow" # 13 hits, idiomatic churn
+# Guardrails outside `clippy::all`; verified absent from the tree today (no dbg!/todo!/mem::forget).
+dbg_macro = "warn"
+todo = "warn"
+mem_forget = "warn"

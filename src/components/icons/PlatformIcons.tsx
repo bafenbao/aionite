@@ -87,7 +87,9 @@ export const NintendoIcon: React.FC<{ className?: string }> = ({ className = "w-
 );
 
 // 12. RetroAchievements Official SVG (from public/platforms/retroachievements.svg)
-export const RetroAchievementsIcon: React.FC<{ className?: string }> = ({ className = "w-4 h-4" }) => (
+export const RetroAchievementsIcon: React.FC<{ className?: string }> = ({
+  className = "w-4 h-4"
+}) => (
   <svg viewBox="0 0 24 24" fill="currentColor" className={className} aria-hidden="true">
     <path d="M0 5.389V7.22h4.617l.74-.014a1.6 1.6 0 0 1 .262.008c.061.008.146.024.201.035s.082.015.135.031a2.4 2.4 0 0 1 .44.182 3 3 0 0 1 .312.191 2 2 0 0 1 .25.213c.047.046.1.1.143.147s.076.086.113.138.08.118.111.176q.048.087.08.154c.022.046.043.088.069.153a3 3 0 0 1 .181.672 3 3 0 0 1 .03.453 4 4 0 0 1-.026.357 3 3 0 0 1-.037.225c-.015.066-.03.114-.045.168l-.049.18a2 2 0 0 1-.168.392 2 2 0 0 1-.117.188 6 6 0 0 1-.185.24 2 2 0 0 1-.184.21 3.6 3.6 0 0 1-.43.32 2 2 0 0 1-.234.12 1 1 0 0 1-.182.07 1 1 0 0 1-.199.022l-.174.01.41.726 3.24 5.623 1.823-.007-3.06-5.5q.045-.031.099-.073a2 2 0 0 0 .125-.113c.049-.048.106-.107.158-.162a2 2 0 0 0 .143-.164c.044-.058.086-.123.127-.18.04-.058.08-.109.117-.166q.056-.084.111-.19a8 8 0 0 0 .244-.497 2.5 2.5 0 0 0 .16-.508c.02-.082.033-.157.05-.235q.023-.118.044-.255a4 4 0 0 0 .03-.3c.006-.105.007-.216.01-.316.002-.1.004-.189.003-.297a7 7 0 0 0-.013-.36 4 4 0 0 0-.041-.376 3 3 0 0 0-.075-.34 6 6 0 0 0-.095-.31 4 4 0 0 0-.112-.297 4 4 0 0 0-.164-.348 4 4 0 0 0-.181-.303 4 4 0 0 0-.19-.273A3 3 0 0 0 8.4 6.8a7 7 0 0 0-.25-.246 5 5 0 0 0-.304-.266 4 4 0 0 0-.272-.195 4 4 0 0 0-.271-.168 4 4 0 0 0-.729-.32 6 6 0 0 0-.424-.124 3 3 0 0 0-.345-.062 4 4 0 0 0-.272-.022H.217L.035 5.39zm17.54.01a3 3 0 0 0-.25.013 1 1 0 0 0-.19.035 2 2 0 0 0-.211.073q-.109.043-.221.095a1.5 1.5 0 0 0-.219.114 1.6 1.6 0 0 0-.207.167 3 3 0 0 0-.377.428q-.082.12-.14.233a3 3 0 0 0-.106.248 14 14 0 0 0-.121.334c-.036.107-.068.194-.746 2.101l-2.662 7.494c-.662 1.863-.661 1.864-.656 1.864h.002l.03.002h1.766l3.725-10.633.09-.252q.039-.12.082-.211a.4.4 0 0 1 .11-.14.6.6 0 0 1 .16-.098.8.8 0 0 1 .19-.053 1 1 0 0 1 .206-.006.7.7 0 0 1 .182.047 1 1 0 0 1 .193.092.5.5 0 0 1 .142.138 1 1 0 0 1 .094.198c.028.076.054.163.614 1.72a7065.411 7066 0 0 0 2.742 7.606l-5.578.002-.014 1.584 7.83-.01-4.1-11.613c-.042-.1-.08-.2-.12-.285a2.6 2.6 0 0 0-.264-.45 3 3 0 0 0-.2-.232 2 2 0 0 0-.171-.156 2 2 0 0 0-.207-.16 1 1 0 0 0-.215-.11 3 3 0 0 0-.51-.146 2 2 0 0 0-.283-.034 6 6 0 0 0-.39 0m.17 2.253a.3.3 0 0 0-.073.012.4.4 0 0 0-.102.043.4.4 0 0 0-.144.166 2 2 0 0 0-.055.147l-.066.205-3.407 9.88-.134.366-.047.127h1.681l.795-2.47v.41h4.979l-2.518-7.13c-.513-1.452-.535-1.518-.558-1.562a.24.24 0 0 0-.08-.092 1 1 0 0 0-.112-.065.4.4 0 0 0-.119-.037zM.013 7.678C0 7.676 0 7.674 0 9.494v9.104h1.813V9.506c1.12 0 2.241 0 2.816.002s.605.007.629.015a.1.1 0 0 1 .05.034.2.2 0 0 1 .03.056.4.4 0 0 1 .023.147.4.4 0 0 1-.01.084.2.2 0 0 1-.029.062.2.2 0 0 1-.06.055.3.3 0 0 1-.108.027 2 2 0 0 1-.183.006l-.264.002H2.26v8.6h1.826v-4.573l2.633 4.575h1.927l-3.814-6.711h.365a1 1 0 0 0 .164-.01 3 3 0 0 0 .29-.05 2 2 0 0 0 .265-.089q.125-.05.234-.103.105-.052.196-.115a1.8 1.8 0 0 0 .336-.31c.05-.06.1-.129.144-.189.043-.058.08-.107.113-.166a2 2 0 0 0 .098-.2 3 3 0 0 0 .078-.208 1.5 1.5 0 0 0 .078-.418 4 4 0 0 0-.002-.521 6 6 0 0 0-.02-.24 3 3 0 0 0-.025-.184 1 1 0 0 0-.044-.18 2 2 0 0 0-.086-.21 2 2 0 0 0-.106-.186 3 3 0 0 0-.137-.19 2 2 0 0 0-.136-.148 1 1 0 0 0-.143-.11 4 4 0 0 0-.205-.124 2 2 0 0 0-.207-.106 2 2 0 0 0-.24-.078 2 2 0 0 0-.207-.047l-.127-.018H.076zM17.72 11.59l1.148 3.336H16.7z" />
   </svg>
@@ -109,7 +111,14 @@ export const RobloxIcon: React.FC<{ className?: string }> = ({ className = "w-4 
 
 // 15. Arcade / Generic Emulation SVG (from public/platforms/iconoir--arcade.svg)
 export const ArcadeIcon: React.FC<{ className?: string }> = ({ className = "w-4 h-4" }) => (
-  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" className={className} aria-hidden="true">
+  <svg
+    viewBox="0 0 24 24"
+    fill="none"
+    stroke="currentColor"
+    strokeWidth="1.8"
+    className={className}
+    aria-hidden="true"
+  >
     <path d="M11 8.5L9.8 9l-7.448 3.386a.6.6 0 0 0-.352.546v.136a.6.6 0 0 0 .352.546l8.82 4.01a2 2 0 0 0 1.656 0l8.82-4.01a.6.6 0 0 0 .352-.546v-.136a.6.6 0 0 0-.352-.546L14.2 9L13 8.5" />
     <path d="M22 13v4.112a.6.6 0 0 1-.354.547l-8.825 3.972a2 2 0 0 1-1.642 0l-8.825-3.972A.6.6 0 0 1 2 17.112V13" />
     <path strokeLinecap="round" strokeLinejoin="round" d="M12 8a3 3 0 1 1 0-6a3 3 0 0 1 0 6" />
@@ -127,28 +136,44 @@ export const GameCubeIcon: React.FC<{ className?: string }> = ({ className = "w-
 // 17. Super Nintendo Entertainment System (SNES) SVG (from public/platforms/teenyicons--snes-solid.svg)
 export const SnesIcon: React.FC<{ className?: string }> = ({ className = "w-4 h-4" }) => (
   <svg viewBox="0 0 15 15" fill="currentColor" className={className} aria-hidden="true">
-    <path fillRule="evenodd" d="M0 4.5A1.5 1.5 0 0 1 1.5 3h12A1.5 1.5 0 0 1 15 4.5v6a1.5 1.5 0 0 1-1.5 1.5h-12A1.5 1.5 0 0 1 0 10.5zM12 7h-1V6h1zm-9 3V9H2V8h1V7h1v1h1v1H4v1zm8-1h1V8h-1zM9 9h1V8H9zm1-2H9V6h1z" clipRule="evenodd" />
+    <path
+      fillRule="evenodd"
+      d="M0 4.5A1.5 1.5 0 0 1 1.5 3h12A1.5 1.5 0 0 1 15 4.5v6a1.5 1.5 0 0 1-1.5 1.5h-12A1.5 1.5 0 0 1 0 10.5zM12 7h-1V6h1zm-9 3V9H2V8h1V7h1v1h1v1H4v1zm8-1h1V8h-1zM9 9h1V8H9zm1-2H9V6h1z"
+      clipRule="evenodd"
+    />
   </svg>
 );
 
 // 18. Nintendo Entertainment System (NES) SVG (from public/platforms/teenyicons--nes-solid.svg)
 export const NesIcon: React.FC<{ className?: string }> = ({ className = "w-4 h-4" }) => (
   <svg viewBox="0 0 15 15" fill="currentColor" className={className} aria-hidden="true">
-    <path fillRule="evenodd" d="M0 4.5A1.5 1.5 0 0 1 1.5 3h12A1.5 1.5 0 0 1 15 4.5v6a1.5 1.5 0 0 1-1.5 1.5h-12A1.5 1.5 0 0 1 0 10.5zM3 10V9H2V8h1V7h1v1h1v1H4v1zm8 0h1V9h-1zm-1 0H9V9h1z" clipRule="evenodd" />
+    <path
+      fillRule="evenodd"
+      d="M0 4.5A1.5 1.5 0 0 1 1.5 3h12A1.5 1.5 0 0 1 15 4.5v6a1.5 1.5 0 0 1-1.5 1.5h-12A1.5 1.5 0 0 1 0 10.5zM3 10V9H2V8h1V7h1v1h1v1H4v1zm8 0h1V9h-1zm-1 0H9V9h1z"
+      clipRule="evenodd"
+    />
   </svg>
 );
 
 // 19. Nintendo 64 (N64) SVG (from public/platforms/teenyicons--n64-solid.svg)
 export const N64Icon: React.FC<{ className?: string }> = ({ className = "w-4 h-4" }) => (
   <svg viewBox="0 0 15 15" fill="currentColor" className={className} aria-hidden="true">
-    <path fillRule="evenodd" d="M5.293 1h4.414l1 1h.793A3.5 3.5 0 0 1 15 5.5v4.838a1.662 1.662 0 0 1-3.24.525L11.14 9h-.735a.5.5 0 0 0-.498.45l-.26 2.607a2.157 2.157 0 0 1-4.294 0l-.26-2.607A.5.5 0 0 0 4.595 9H3.86l-.62 1.863A1.662 1.662 0 0 1 0 10.338V5.5A3.5 3.5 0 0 1 3.5 2h.793zM4 7V6H3V5h1V4h1v1h1v1H5v1zm5-1h1V5H9zm3 0v1h-1V6z" clipRule="evenodd" />
+    <path
+      fillRule="evenodd"
+      d="M5.293 1h4.414l1 1h.793A3.5 3.5 0 0 1 15 5.5v4.838a1.662 1.662 0 0 1-3.24.525L11.14 9h-.735a.5.5 0 0 0-.498.45l-.26 2.607a2.157 2.157 0 0 1-4.294 0l-.26-2.607A.5.5 0 0 0 4.595 9H3.86l-.62 1.863A1.662 1.662 0 0 1 0 10.338V5.5A3.5 3.5 0 0 1 3.5 2h.793zM4 7V6H3V5h1V4h1v1h1v1H5v1zm5-1h1V5H9zm3 0v1h-1V6z"
+      clipRule="evenodd"
+    />
   </svg>
 );
 
 // 20. Game Boy Advance (GBA) SVG (from public/platforms/teenyicons--gba-solid.svg)
 export const GbaIcon: React.FC<{ className?: string }> = ({ className = "w-4 h-4" }) => (
   <svg viewBox="0 0 15 15" fill="currentColor" className={className} aria-hidden="true">
-    <path fillRule="evenodd" d="M3.719 2.42A2.5 2.5 0 0 1 5.106 2h4.789a2.5 2.5 0 0 1 1.386.42l.87.58a2.5 2.5 0 0 1 2.48 2.322l.32 4.476a1.5 1.5 0 0 1-.825 1.448l-2.09 1.045a3.7 3.7 0 0 1-.753.279a15.6 15.6 0 0 1-7.566 0a3.7 3.7 0 0 1-.753-.279l-2.09-1.045A1.5 1.5 0 0 1 .05 9.798l.32-4.476A2.5 2.5 0 0 1 2.849 3zM3 8V7H2V6h1V5h1v1h1v1H4v1zm10-1h-1V6h1zm-2 2h1V8h-1z" clipRule="evenodd" />
+    <path
+      fillRule="evenodd"
+      d="M3.719 2.42A2.5 2.5 0 0 1 5.106 2h4.789a2.5 2.5 0 0 1 1.386.42l.87.58a2.5 2.5 0 0 1 2.48 2.322l.32 4.476a1.5 1.5 0 0 1-.825 1.448l-2.09 1.045a3.7 3.7 0 0 1-.753.279a15.6 15.6 0 0 1-7.566 0a3.7 3.7 0 0 1-.753-.279l-2.09-1.045A1.5 1.5 0 0 1 .05 9.798l.32-4.476A2.5 2.5 0 0 1 2.849 3zM3 8V7H2V6h1V5h1v1h1v1H4v1zm10-1h-1V6h1zm-2 2h1V8h-1z"
+      clipRule="evenodd"
+    />
   </svg>
 );
 
@@ -272,7 +297,7 @@ export const LocalPcIcon: React.FC<{ className?: string }> = ({ className = "w-4
 export const PlatformIcon: React.FC<PlatformIconProps> = ({
   platform = "",
   className = "w-4 h-4",
-  active = false,
+  active = false
 }) => {
   const p = (platform || "").toLowerCase().trim();
 
@@ -283,29 +308,48 @@ export const PlatformIcon: React.FC<PlatformIconProps> = ({
   const mergedClass = `${className} ${colorClass}`;
 
   // 1. Specific Consoles & Handhelds (evaluated first to avoid generic "nintendo" or "playstation" collisions)
-  if (p === "switch" || p.includes("nintendo switch") || p === "console_switch") return <NintendoIcon className={mergedClass} />;
-  if (p === "snes" || p.includes("super nintendo") || p.includes("super famicom")) return <SnesIcon className={mergedClass} />;
-  if (p === "nes" || p.includes("nintendo entertainment system") || p.includes("famicom")) return <NesIcon className={mergedClass} />;
+  if (p === "switch" || p.includes("nintendo switch") || p === "console_switch")
+    return <NintendoIcon className={mergedClass} />;
+  if (p === "snes" || p.includes("super nintendo") || p.includes("super famicom"))
+    return <SnesIcon className={mergedClass} />;
+  if (p === "nes" || p.includes("nintendo entertainment system") || p.includes("famicom"))
+    return <NesIcon className={mergedClass} />;
   if (p === "n64" || p.includes("nintendo 64")) return <N64Icon className={mergedClass} />;
-  if (p === "gamecube" || p === "gc" || p.includes("gamecube")) return <GameCubeIcon className={mergedClass} />;
-  if (p === "wiiu" || p === "wii u" || p.includes("wii u") || p.includes("wiiu")) return <WiiUIcon className={mergedClass} />;
+  if (p === "gamecube" || p === "gc" || p.includes("gamecube"))
+    return <GameCubeIcon className={mergedClass} />;
+  if (p === "wiiu" || p === "wii u" || p.includes("wii u") || p.includes("wiiu"))
+    return <WiiUIcon className={mergedClass} />;
   if (p === "wii" || p.includes("wii")) return <WiiIcon className={mergedClass} />;
-  if (p === "gba" || p.includes("game boy advance") || p.includes("gameboy advance")) return <GbaIcon className={mergedClass} />;
-  if (p === "gb" || p === "gbc" || p.includes("game boy") || p.includes("gameboy")) return <GameBoyIcon className={mergedClass} />;
+  if (p === "gba" || p.includes("game boy advance") || p.includes("gameboy advance"))
+    return <GbaIcon className={mergedClass} />;
+  if (p === "gb" || p === "gbc" || p.includes("game boy") || p.includes("gameboy"))
+    return <GameBoyIcon className={mergedClass} />;
   if (p === "3ds" || p.includes("3ds")) return <ThreeDsIcon className={mergedClass} />;
-  if (p === "nds" || p === "ds" || p.includes("nintendo ds") || p.includes("nintendods")) return <DsIcon className={mergedClass} />;
+  if (p === "nds" || p === "ds" || p.includes("nintendo ds") || p.includes("nintendods"))
+    return <DsIcon className={mergedClass} />;
 
   // PlayStation generation specific
-  if (p === "ps2" || p.includes("playstation 2") || p.includes("playstation2")) return <Ps2Icon className={mergedClass} />;
-  if (p === "ps3" || p.includes("playstation 3") || p.includes("playstation3")) return <Ps3Icon className={mergedClass} />;
+  if (p === "ps2" || p.includes("playstation 2") || p.includes("playstation2"))
+    return <Ps2Icon className={mergedClass} />;
+  if (p === "ps3" || p.includes("playstation 3") || p.includes("playstation3"))
+    return <Ps3Icon className={mergedClass} />;
   if (p === "psp" || p.includes("playstation portable")) return <PspIcon className={mergedClass} />;
-  if (p === "psvita" || p === "vita" || p.includes("playstation vita") || p.includes("ps vita")) return <PsVitaIcon className={mergedClass} />;
-  if (p === "ps1" || p === "psx" || p.includes("playstation 1")) return <PlayStationIcon className={mergedClass} />;
+  if (p === "psvita" || p === "vita" || p.includes("playstation vita") || p.includes("ps vita"))
+    return <PsVitaIcon className={mergedClass} />;
+  if (p === "ps1" || p === "psx" || p.includes("playstation 1"))
+    return <PlayStationIcon className={mergedClass} />;
 
   // Sega
-  if (p === "genesis" || p.includes("mega drive") || p.includes("megadrive") || p.includes("sega genesis")) return <GenesisIcon className={mergedClass} />;
+  if (
+    p === "genesis" ||
+    p.includes("mega drive") ||
+    p.includes("megadrive") ||
+    p.includes("sega genesis")
+  )
+    return <GenesisIcon className={mergedClass} />;
   if (p === "saturn" || p.includes("sega saturn")) return <SaturnIcon className={mergedClass} />;
-  if (p === "dreamcast" || p.includes("sega dreamcast")) return <DreamcastIcon className={mergedClass} />;
+  if (p === "dreamcast" || p.includes("sega dreamcast"))
+    return <DreamcastIcon className={mergedClass} />;
 
   // Atari & Other Retro
   if (p.includes("atari")) return <AtariIcon className={mergedClass} />;
@@ -316,14 +360,17 @@ export const PlatformIcon: React.FC<PlatformIconProps> = ({
   if (p === "epic" || p.includes("epic")) return <EpicIcon className={mergedClass} />;
   if (p === "gog") return <GogIcon className={mergedClass} />;
   if (p === "xbox" || p.includes("gamepass")) return <XboxIcon className={mergedClass} />;
-  if (p === "battlenet" || p === "battle.net" || p.includes("blizzard")) return <BattleNetIcon className={mergedClass} />;
+  if (p === "battlenet" || p === "battle.net" || p.includes("blizzard"))
+    return <BattleNetIcon className={mergedClass} />;
   if (p === "ea" || p.includes("origin")) return <EaIcon className={mergedClass} />;
   if (p === "ubisoft" || p.includes("uplay")) return <UbisoftIcon className={mergedClass} />;
-  if (p === "riot" || p.includes("valorant") || p.includes("league")) return <RiotIcon className={mergedClass} />;
+  if (p === "riot" || p.includes("valorant") || p.includes("league"))
+    return <RiotIcon className={mergedClass} />;
   if (p === "amazon" || p.includes("prime")) return <AmazonIcon className={mergedClass} />;
   if (p === "psn" || p.includes("playstation")) return <PlayStationIcon className={mergedClass} />;
   if (p.includes("nintendo")) return <NintendoIcon className={mergedClass} />;
-  if (p === "retroachievements" || p === "ra") return <RetroAchievementsIcon className={mergedClass} />;
+  if (p === "retroachievements" || p === "ra")
+    return <RetroAchievementsIcon className={mergedClass} />;
   if (p === "googleplay" || p.includes("google")) return <GooglePlayIcon className={mergedClass} />;
   if (p === "roblox") return <RobloxIcon className={mergedClass} />;
 

@@ -5,7 +5,7 @@ import React, {
   useState,
   useRef,
   useCallback,
-  useMemo,
+  useMemo
 } from "react";
 import { invoke, setControllerFilePickerInterceptor } from "../utils/ipc";
 import { listen } from "@tauri-apps/api/event";
@@ -18,27 +18,27 @@ import {
   PhysicalGamepadButton,
   ResolvedGlyphProfile,
   getPhysicalButtonForAction,
-  resolveGlyphProfile,
+  resolveGlyphProfile
 } from "../types/gamepad";
 import {
   findNextSpatialElement,
   getFocusableElementsInContainer,
   scrollElementIntoContainerView,
   setReactInputValue,
-  stepRangeInput,
+  stepRangeInput
 } from "../utils/spatialNavigation";
 import { ControllerHud } from "../components/gamepad/ControllerHud";
 import {
   VirtualKeyboardModal,
-  VirtualKeyboardSession,
+  VirtualKeyboardSession
 } from "../components/gamepad/VirtualKeyboardModal";
 import {
   ControllerFilePickerModal,
-  ControllerFilePickerRequest,
+  ControllerFilePickerRequest
 } from "../components/gamepad/ControllerFilePickerModal";
 import {
   ControllerSelectModal,
-  ControllerSelectSession,
+  ControllerSelectSession
 } from "../components/gamepad/ControllerSelectModal";
 
 interface NativeGamepadSnapshot {
@@ -79,7 +79,7 @@ const GamepadContext = createContext<GamepadContextValue>({
   startListeningForKeybind: () => {},
   cancelListeningForKeybind: () => {},
   openVirtualKeyboard: () => {},
-  openFilePicker: () => {},
+  openFilePicker: () => {}
 });
 
 export const useGamepad = () => useContext(GamepadContext);
@@ -133,35 +133,33 @@ export const GamepadProvider: React.FC<GamepadProviderProps> = ({
   searchQuery,
   onSearchChange,
   isRunningOrLaunching,
-  children,
+  children
 }) => {
   const [isControllerActive, setIsControllerActive] = useState(false);
   const [isControllerConnected, setIsControllerConnected] = useState(false);
   const [controllerName, setControllerName] = useState<string | null>(null);
-  const [workspaceZone, setWorkspaceZone] = useState<
-    "game-grid" | "game-details" | "top-nav"
-  >("game-grid");
-  const [previousWorkspaceZone, setPreviousWorkspaceZone] = useState<
-    "game-grid" | "game-details"
-  >("game-grid");
+  const [workspaceZone, setWorkspaceZone] = useState<"game-grid" | "game-details" | "top-nav">(
+    "game-grid"
+  );
+  const [previousWorkspaceZone, setPreviousWorkspaceZone] = useState<"game-grid" | "game-details">(
+    "game-grid"
+  );
   const [activeDomLayer, setActiveDomLayer] = useState<string>("workspace");
   const [activeModalHasTabs, setActiveModalHasTabs] = useState<boolean>(false);
   const [toastMessage, setToastMessage] = useState<string | null>(null);
 
   // Overlays: Virtual Keyboard, File Picker, <select> Option Picker
-  const [keyboardSession, setKeyboardSession] =
-    useState<VirtualKeyboardSession | null>(null);
-  const [filePickerRequest, setFilePickerRequest] =
-    useState<ControllerFilePickerRequest | null>(null);
-  const [selectSession, setSelectSession] =
-    useState<ControllerSelectSession | null>(null);
+  const [keyboardSession, setKeyboardSession] = useState<VirtualKeyboardSession | null>(null);
+  const [filePickerRequest, setFilePickerRequest] = useState<ControllerFilePickerRequest | null>(
+    null
+  );
+  const [selectSession, setSelectSession] = useState<ControllerSelectSession | null>(null);
 
   // Keybind remapping listener state
-  const [listeningForAction, setListeningForAction] =
-    useState<LogicalControllerAction | null>(null);
-  const keybindCallbackRef = useRef<
-    ((button: PhysicalGamepadButton) => void) | null
-  >(null);
+  const [listeningForAction, setListeningForAction] = useState<LogicalControllerAction | null>(
+    null
+  );
+  const keybindCallbackRef = useRef<((button: PhysicalGamepadButton) => void) | null>(null);
 
   // Overlay custom action handlers
   const keyboardHandlerRef = useRef<
@@ -237,7 +235,7 @@ export const GamepadProvider: React.FC<GamepadProviderProps> = ({
     keyboardSession,
     filePickerRequest,
     selectSession,
-    listeningForAction,
+    listeningForAction
   });
   stateRef.current = {
     config,
@@ -272,7 +270,7 @@ export const GamepadProvider: React.FC<GamepadProviderProps> = ({
     keyboardSession,
     filePickerRequest,
     selectSession,
-    listeningForAction,
+    listeningForAction
   };
 
   // Clear DOM focus attribute helper + dispatch custom gamepadfocus / gamepadblur events
@@ -325,12 +323,7 @@ export const GamepadProvider: React.FC<GamepadProviderProps> = ({
       cardEl.dataset.gamepadCardFocused = "true";
       scrollElementIntoContainerView(cardEl);
     }
-  }, [
-    isControllerActive,
-    controllerEnabled,
-    workspaceZone,
-    selectedGame,
-  ]);
+  }, [isControllerActive, controllerEnabled, workspaceZone, selectedGame]);
 
   // Switch back to Mouse/Pointer mode immediately on mouse movement or keyboard navigation
   useEffect(() => {
@@ -381,13 +374,13 @@ export const GamepadProvider: React.FC<GamepadProviderProps> = ({
             cmd === "select_directory"
               ? "directory"
               : cmd === "select_multiple_files"
-              ? "multiple_files"
-              : "file",
+                ? "multiple_files"
+                : "file",
           filter: args?.filter,
           onResolve: (result) => {
             setFilePickerRequest(null);
             resolve(result);
-          },
+          }
         });
       });
     });
@@ -409,16 +402,13 @@ export const GamepadProvider: React.FC<GamepadProviderProps> = ({
       })
       .catch(() => {});
 
-    const unlistenPromise = listen<NativeGamepadSnapshot>(
-      "native-gamepad-state",
-      (event) => {
-        nativeGamepadRef.current = event.payload;
-        if (event.payload.connected) {
-          setIsControllerConnected(true);
-          setControllerName(event.payload.id || "Gamepad");
-        }
+    const unlistenPromise = listen<NativeGamepadSnapshot>("native-gamepad-state", (event) => {
+      nativeGamepadRef.current = event.payload;
+      if (event.payload.connected) {
+        setIsControllerConnected(true);
+        setControllerName(event.payload.id || "Gamepad");
       }
-    );
+    });
 
     const handleWebConnect = (e: GamepadEvent) => {
       setIsControllerConnected(true);
@@ -480,7 +470,7 @@ export const GamepadProvider: React.FC<GamepadProviderProps> = ({
     if (popovers.length > 0) {
       return {
         layer: "popover",
-        container: popovers[popovers.length - 1],
+        container: popovers[popovers.length - 1]
       };
     }
 
@@ -491,24 +481,20 @@ export const GamepadProvider: React.FC<GamepadProviderProps> = ({
     if (modals.length > 0) {
       return {
         layer: "modal",
-        container: modals[modals.length - 1],
+        container: modals[modals.length - 1]
       };
     }
 
     // Check Left Drawer
     if (s.isDrawerOpen) {
-      const drawer = document.querySelector<HTMLElement>(
-        '[data-gamepad-zone="left-drawer"]'
-      );
+      const drawer = document.querySelector<HTMLElement>('[data-gamepad-zone="left-drawer"]');
       if (drawer) {
         return { layer: "left-drawer", container: drawer };
       }
     }
 
     // Check Achievement Hunter Hub
-    const hub = document.querySelector<HTMLElement>(
-      '[data-gamepad-zone="achievement-hub"]'
-    );
+    const hub = document.querySelector<HTMLElement>('[data-gamepad-zone="achievement-hub"]');
     if (hub) {
       return { layer: "achievement-hub", container: hub };
     }
@@ -532,17 +518,13 @@ export const GamepadProvider: React.FC<GamepadProviderProps> = ({
     if (consoleDetails) {
       return { layer: "console-details", container: consoleDetails };
     }
-    const consoleHome = document.querySelector<HTMLElement>(
-      '[data-gamepad-zone="console-home"]'
-    );
+    const consoleHome = document.querySelector<HTMLElement>('[data-gamepad-zone="console-home"]');
     if (consoleHome) {
       return { layer: "console-home", container: consoleHome };
     }
 
     // Default: Base Workspace Zone (top-nav, game-grid, game-details)
-    const zoneEl = document.querySelector<HTMLElement>(
-      `[data-gamepad-zone="${s.workspaceZone}"]`
-    );
+    const zoneEl = document.querySelector<HTMLElement>(`[data-gamepad-zone="${s.workspaceZone}"]`);
     return { layer: "workspace", container: zoneEl };
   }, []);
 
@@ -550,10 +532,7 @@ export const GamepadProvider: React.FC<GamepadProviderProps> = ({
   const openKeyboardForInput = useCallback(
     (inputEl: HTMLInputElement | HTMLTextAreaElement, customTitle?: string) => {
       const label =
-        customTitle ||
-        inputEl.getAttribute("aria-label") ||
-        inputEl.placeholder ||
-        "Enter Text";
+        customTitle || inputEl.getAttribute("aria-label") || inputEl.placeholder || "Enter Text";
       const isSearch =
         inputEl.type === "search" ||
         label.toLowerCase().includes("search") ||
@@ -572,14 +551,12 @@ export const GamepadProvider: React.FC<GamepadProviderProps> = ({
         onConfirm: (val) => {
           setReactInputValue(inputEl, val);
           // Dispatch Enter keydown in case the input submits on Enter
-          inputEl.dispatchEvent(
-            new KeyboardEvent("keydown", { key: "Enter", bubbles: true })
-          );
+          inputEl.dispatchEvent(new KeyboardEvent("keydown", { key: "Enter", bubbles: true }));
           setKeyboardSession(null);
         },
         onCancel: () => {
           setKeyboardSession(null);
-        },
+        }
       });
     },
     []
@@ -590,12 +567,9 @@ export const GamepadProvider: React.FC<GamepadProviderProps> = ({
     const options = Array.from(selectEl.options).map((o) => ({
       value: o.value,
       label: o.text || o.label || o.value,
-      disabled: o.disabled,
+      disabled: o.disabled
     }));
-    const title =
-      selectEl.getAttribute("aria-label") ||
-      selectEl.title ||
-      "Select Option";
+    const title = selectEl.getAttribute("aria-label") || selectEl.title || "Select Option";
 
     setSelectSession({
       title,
@@ -607,7 +581,7 @@ export const GamepadProvider: React.FC<GamepadProviderProps> = ({
       },
       onCancel: () => {
         setSelectSession(null);
-      },
+      }
     });
   }, []);
 
@@ -672,16 +646,12 @@ export const GamepadProvider: React.FC<GamepadProviderProps> = ({
       if (buttons.length < 2) return false;
 
       const activeIdx = buttons.findIndex(
-        (b) =>
-          b.dataset.gamepadTabActive === "true" ||
-          b.getAttribute("aria-selected") === "true"
+        (b) => b.dataset.gamepadTabActive === "true" || b.getAttribute("aria-selected") === "true"
       );
 
       const curr = activeIdx >= 0 ? activeIdx : 0;
       const nextIdx =
-        dir === "next"
-          ? (curr + 1) % buttons.length
-          : (curr - 1 + buttons.length) % buttons.length;
+        dir === "next" ? (curr + 1) % buttons.length : (curr - 1 + buttons.length) % buttons.length;
 
       buttons[nextIdx]?.click();
       return true;
@@ -693,9 +663,7 @@ export const GamepadProvider: React.FC<GamepadProviderProps> = ({
   const navigateGameGrid = useCallback(
     (direction: NavigationDirection) => {
       const s = stateRef.current;
-      const gridContainer = document.querySelector<HTMLElement>(
-        '[data-gamepad-zone="game-grid"]'
-      );
+      const gridContainer = document.querySelector<HTMLElement>('[data-gamepad-zone="game-grid"]');
       if (!gridContainer) return;
 
       const cardEls = Array.from(
@@ -748,17 +716,13 @@ export const GamepadProvider: React.FC<GamepadProviderProps> = ({
       // Edge-crossing rules from Game Grid:
       if (direction === "up") {
         // Scroll grid container to top if needed, then enter TopNav
-        const scrollEl = document.querySelector<HTMLElement>(
-          '[data-gamepad-scroll="game-grid"]'
-        );
+        const scrollEl = document.querySelector<HTMLElement>('[data-gamepad-scroll="game-grid"]');
         if (scrollEl && scrollEl.scrollTop > 24) {
           scrollEl.scrollTo({ top: 0, behavior: "smooth" });
         }
         setPreviousWorkspaceZone("game-grid");
         setWorkspaceZone("top-nav");
-        const topNavEl = document.querySelector<HTMLElement>(
-          '[data-gamepad-zone="top-nav"]'
-        );
+        const topNavEl = document.querySelector<HTMLElement>('[data-gamepad-zone="top-nav"]');
         const focusables = getFocusableElementsInContainer(topNavEl);
         if (focusables.length > 0) {
           setFocusedElement(focusables[0]);
@@ -771,9 +735,7 @@ export const GamepadProvider: React.FC<GamepadProviderProps> = ({
   // Fast page jump in Game Grid (LT / RT)
   const pageJumpGameGrid = useCallback((dir: "up" | "down") => {
     const s = stateRef.current;
-    const gridContainer = document.querySelector<HTMLElement>(
-      '[data-gamepad-zone="game-grid"]'
-    );
+    const gridContainer = document.querySelector<HTMLElement>('[data-gamepad-zone="game-grid"]');
     if (!gridContainer) return;
 
     const cardEls = Array.from(
@@ -803,9 +765,7 @@ export const GamepadProvider: React.FC<GamepadProviderProps> = ({
 
     const jump = cols * 4;
     const nextIdx =
-      dir === "down"
-        ? Math.min(cardEls.length - 1, validIdx + jump)
-        : Math.max(0, validIdx - jump);
+      dir === "down" ? Math.min(cardEls.length - 1, validIdx + jump) : Math.max(0, validIdx - jump);
 
     const targetCard = cardEls[nextIdx];
     if (targetCard?.dataset.gamepadCardId) {
@@ -816,11 +776,7 @@ export const GamepadProvider: React.FC<GamepadProviderProps> = ({
 
   // Navigate generic container (Details, TopNav, Modal, Drawer, Popover)
   const navigateContainer = useCallback(
-    (
-      container: HTMLElement | null,
-      direction: NavigationDirection,
-      layer: string
-    ) => {
+    (container: HTMLElement | null, direction: NavigationDirection, layer: string) => {
       if (!container) return;
       const s = stateRef.current;
 
@@ -840,9 +796,8 @@ export const GamepadProvider: React.FC<GamepadProviderProps> = ({
 
       if (!current || !container.contains(current)) {
         const primary =
-          container.querySelector<HTMLElement>(
-            '[data-gamepad-primary-action="true"]'
-          ) || allCandidates[0];
+          container.querySelector<HTMLElement>('[data-gamepad-primary-action="true"]') ||
+          allCandidates[0];
         setFocusedElement(primary);
         return;
       }
@@ -851,46 +806,31 @@ export const GamepadProvider: React.FC<GamepadProviderProps> = ({
       // - When on a submenu trigger button, pressing Right enters the first item of its submenu.
       // - When on a main menu item outside a submenu, Up/Down stays in the main menu list.
       // - When inside a submenu, Up/Down stays inside the submenu, and Left returns to the trigger button.
-      const currentSubmenu = current.closest<HTMLElement>(
-        '[data-gamepad-submenu="true"]'
-      );
+      const currentSubmenu = current.closest<HTMLElement>('[data-gamepad-submenu="true"]');
       if (currentSubmenu) {
         if (direction === "left") {
-          const trigger =
-            currentSubmenu.parentElement?.querySelector<HTMLElement>(
-              '[data-gamepad-submenu-trigger="true"]'
-            );
+          const trigger = currentSubmenu.parentElement?.querySelector<HTMLElement>(
+            '[data-gamepad-submenu-trigger="true"]'
+          );
           if (trigger) {
             setFocusedElement(trigger);
             return;
           }
         }
-        const subCandidates = allCandidates.filter((el) =>
-          currentSubmenu.contains(el)
-        );
-        const nextInSub = findNextSpatialElement(
-          current,
-          subCandidates,
-          direction
-        );
+        const subCandidates = allCandidates.filter((el) => currentSubmenu.contains(el));
+        const nextInSub = findNextSpatialElement(current, subCandidates, direction);
         if (nextInSub) {
           setFocusedElement(nextInSub);
         }
         return;
       }
 
-      if (
-        direction === "right" &&
-        current.dataset.gamepadSubmenuTrigger === "true"
-      ) {
-        const siblingSubmenu =
-          current.parentElement?.querySelector<HTMLElement>(
-            '[data-gamepad-submenu="true"]'
-          );
+      if (direction === "right" && current.dataset.gamepadSubmenuTrigger === "true") {
+        const siblingSubmenu = current.parentElement?.querySelector<HTMLElement>(
+          '[data-gamepad-submenu="true"]'
+        );
         if (siblingSubmenu) {
-          const subItems = allCandidates.filter((el) =>
-            siblingSubmenu.contains(el)
-          );
+          const subItems = allCandidates.filter((el) => siblingSubmenu.contains(el));
           if (subItems.length > 0) {
             setFocusedElement(subItems[0]);
             return;
@@ -900,9 +840,7 @@ export const GamepadProvider: React.FC<GamepadProviderProps> = ({
 
       const candidates =
         direction === "up" || direction === "down"
-          ? allCandidates.filter(
-              (el) => !el.closest('[data-gamepad-submenu="true"]')
-            )
+          ? allCandidates.filter((el) => !el.closest('[data-gamepad-submenu="true"]'))
           : allCandidates;
 
       const next = findNextSpatialElement(current, candidates, direction);
@@ -937,9 +875,7 @@ export const GamepadProvider: React.FC<GamepadProviderProps> = ({
             }
             setPreviousWorkspaceZone("game-details");
             setWorkspaceZone("top-nav");
-            const topNavEl = document.querySelector<HTMLElement>(
-              '[data-gamepad-zone="top-nav"]'
-            );
+            const topNavEl = document.querySelector<HTMLElement>('[data-gamepad-zone="top-nav"]');
             const focusables = getFocusableElementsInContainer(topNavEl);
             if (focusables.length > 0) {
               setFocusedElement(focusables[focusables.length - 1]);
@@ -963,10 +899,7 @@ export const GamepadProvider: React.FC<GamepadProviderProps> = ({
       const s = stateRef.current;
 
       // Select + Left/Right adjusts Split-Pane Width %
-      if (
-        isSelectModifierHeld &&
-        (direction === "left" || direction === "right")
-      ) {
+      if (isSelectModifierHeld && (direction === "left" || direction === "right")) {
         const delta = direction === "right" ? 3 : -3;
         const nextWidth = Math.max(
           30,
@@ -1020,15 +953,9 @@ export const GamepadProvider: React.FC<GamepadProviderProps> = ({
       const s = stateRef.current;
 
       // Modifier combos: Select + LT / RT adjusts Poster Zoom (cardWidth)
-      if (
-        isSelectModifierHeld &&
-        (action === "page_up" || action === "page_down")
-      ) {
+      if (isSelectModifierHeld && (action === "page_up" || action === "page_down")) {
         const delta = action === "page_down" ? 14 : -14;
-        const nextCardWidth = Math.max(
-          80,
-          Math.min(360, Math.round((s.cardWidth || 108) + delta))
-        );
+        const nextCardWidth = Math.max(80, Math.min(360, Math.round((s.cardWidth || 108) + delta)));
         s.onCardWidthChange(nextCardWidth);
         showToast(`Poster Size: ${nextCardWidth}px`);
         return;
@@ -1059,23 +986,19 @@ export const GamepadProvider: React.FC<GamepadProviderProps> = ({
         if (action === "confirm") {
           const candidates = getFocusableElementsInContainer(container);
           const target =
-            focusedElementRef.current &&
-            container.contains(focusedElementRef.current)
+            focusedElementRef.current && container.contains(focusedElementRef.current)
               ? focusedElementRef.current
-              : container.querySelector<HTMLElement>(
-                  '[data-console-default-focus="true"]'
-                ) || candidates[0];
+              : container.querySelector<HTMLElement>('[data-console-default-focus="true"]') ||
+                candidates[0];
           activateFocusedDomElement(target);
         } else if (action === "context_menu") {
           const focused = focusedElementRef.current;
           const profileId =
             focused?.dataset?.consoleProfileId ||
-            focused
-              ?.closest<HTMLElement>("[data-console-profile-id]")
-              ?.dataset?.consoleProfileId;
+            focused?.closest<HTMLElement>("[data-console-profile-id]")?.dataset?.consoleProfileId;
           window.dispatchEvent(
             new CustomEvent("openplay-console-profile-edit", {
-              detail: { profileId },
+              detail: { profileId }
             })
           );
         }
@@ -1087,24 +1010,24 @@ export const GamepadProvider: React.FC<GamepadProviderProps> = ({
           action === "confirm"
             ? "confirm"
             : action === "back"
-            ? "back"
-            : action === "launch"
-            ? "play"
-            : action === "context_menu"
-            ? "options"
-            : action === "prev_tab"
-            ? "prev_tab"
-            : action === "next_tab"
-            ? "next_tab"
-            : action === "quick_search"
-            ? "search"
-            : action === "main_menu"
-            ? "start"
-            : null;
+              ? "back"
+              : action === "launch"
+                ? "play"
+                : action === "context_menu"
+                  ? "options"
+                  : action === "prev_tab"
+                    ? "prev_tab"
+                    : action === "next_tab"
+                      ? "next_tab"
+                      : action === "quick_search"
+                        ? "search"
+                        : action === "main_menu"
+                          ? "start"
+                          : null;
         if (mapped) {
           window.dispatchEvent(
             new CustomEvent("openplay-console-action", {
-              detail: { action: mapped },
+              detail: { action: mapped }
             })
           );
         }
@@ -1115,12 +1038,10 @@ export const GamepadProvider: React.FC<GamepadProviderProps> = ({
         if (action === "confirm") {
           const candidates = getFocusableElementsInContainer(container);
           const target =
-            focusedElementRef.current &&
-            container.contains(focusedElementRef.current)
+            focusedElementRef.current && container.contains(focusedElementRef.current)
               ? focusedElementRef.current
-              : container.querySelector<HTMLElement>(
-                  '[data-console-default-focus="true"]'
-                ) || candidates[0];
+              : container.querySelector<HTMLElement>('[data-console-default-focus="true"]') ||
+                candidates[0];
           activateFocusedDomElement(target);
           return;
         }
@@ -1128,20 +1049,20 @@ export const GamepadProvider: React.FC<GamepadProviderProps> = ({
           action === "back"
             ? "back"
             : action === "launch"
-            ? "play"
-            : action === "context_menu"
-            ? "options"
-            : action === "prev_tab"
-            ? "prev_tab"
-            : action === "next_tab"
-            ? "next_tab"
-            : action === "main_menu"
-            ? "start"
-            : null;
+              ? "play"
+              : action === "context_menu"
+                ? "options"
+                : action === "prev_tab"
+                  ? "prev_tab"
+                  : action === "next_tab"
+                    ? "next_tab"
+                    : action === "main_menu"
+                      ? "start"
+                      : null;
         if (mapped) {
           window.dispatchEvent(
             new CustomEvent("openplay-console-action", {
-              detail: { action: mapped },
+              detail: { action: mapped }
             })
           );
         }
@@ -1153,8 +1074,7 @@ export const GamepadProvider: React.FC<GamepadProviderProps> = ({
         if (action === "confirm") {
           const candidates = getFocusableElementsInContainer(container);
           const target =
-            focusedElementRef.current &&
-            container.contains(focusedElementRef.current)
+            focusedElementRef.current && container.contains(focusedElementRef.current)
               ? focusedElementRef.current
               : candidates[0];
           activateFocusedDomElement(target);
@@ -1166,10 +1086,9 @@ export const GamepadProvider: React.FC<GamepadProviderProps> = ({
             '[data-gamepad-submenu="true"]'
           );
           if (activeSubmenu) {
-            const subTrigger =
-              activeSubmenu.parentElement?.querySelector<HTMLElement>(
-                '[data-gamepad-submenu-trigger="true"]'
-              );
+            const subTrigger = activeSubmenu.parentElement?.querySelector<HTMLElement>(
+              '[data-gamepad-submenu-trigger="true"]'
+            );
             if (subTrigger) {
               setFocusedElement(subTrigger);
               return;
@@ -1186,24 +1105,14 @@ export const GamepadProvider: React.FC<GamepadProviderProps> = ({
               '[data-gamepad-popover-trigger="true"]'
             ) || null;
 
-          const closeBtn = container.querySelector<HTMLElement>(
-            '[data-gamepad-close="true"]'
-          );
+          const closeBtn = container.querySelector<HTMLElement>('[data-gamepad-close="true"]');
           if (closeBtn) {
             closeBtn.click();
           } else {
-            document.dispatchEvent(
-              new KeyboardEvent("keydown", { key: "Escape", bubbles: true })
-            );
-            window.dispatchEvent(
-              new KeyboardEvent("keydown", { key: "Escape", bubbles: true })
-            );
-            document.body.dispatchEvent(
-              new PointerEvent("pointerdown", { bubbles: true })
-            );
-            document.body.dispatchEvent(
-              new MouseEvent("mousedown", { bubbles: true })
-            );
+            document.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true }));
+            window.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true }));
+            document.body.dispatchEvent(new PointerEvent("pointerdown", { bubbles: true }));
+            document.body.dispatchEvent(new MouseEvent("mousedown", { bubbles: true }));
           }
 
           if (triggerBtn) {
@@ -1229,8 +1138,7 @@ export const GamepadProvider: React.FC<GamepadProviderProps> = ({
         if (action === "confirm") {
           const candidates = getFocusableElementsInContainer(container);
           const target =
-            focusedElementRef.current &&
-            container.contains(focusedElementRef.current)
+            focusedElementRef.current && container.contains(focusedElementRef.current)
               ? focusedElementRef.current
               : candidates[0];
           activateFocusedDomElement(target);
@@ -1242,10 +1150,9 @@ export const GamepadProvider: React.FC<GamepadProviderProps> = ({
             '[data-gamepad-submenu="true"]'
           );
           if (activeSubmenu) {
-            const subTrigger =
-              activeSubmenu.parentElement?.querySelector<HTMLElement>(
-                '[data-gamepad-submenu-trigger="true"]'
-              );
+            const subTrigger = activeSubmenu.parentElement?.querySelector<HTMLElement>(
+              '[data-gamepad-submenu-trigger="true"]'
+            );
             if (subTrigger) {
               setFocusedElement(subTrigger);
               return;
@@ -1262,30 +1169,22 @@ export const GamepadProvider: React.FC<GamepadProviderProps> = ({
       }
 
       // Layer 1: Modals & Achievement Hunter Hub
-      if (
-        (layer === "modal" || layer === "achievement-hub") &&
-        container
-      ) {
+      if ((layer === "modal" || layer === "achievement-hub") && container) {
         if (action === "confirm") {
           const candidates = getFocusableElementsInContainer(container);
           const target =
-            focusedElementRef.current &&
-            container.contains(focusedElementRef.current)
+            focusedElementRef.current && container.contains(focusedElementRef.current)
               ? focusedElementRef.current
               : candidates[0];
           activateFocusedDomElement(target);
           return;
         }
         if (action === "back") {
-          const closeBtn = container.querySelector<HTMLElement>(
-            '[data-gamepad-close="true"]'
-          );
+          const closeBtn = container.querySelector<HTMLElement>('[data-gamepad-close="true"]');
           if (closeBtn) {
             closeBtn.click();
           } else {
-            window.dispatchEvent(
-              new KeyboardEvent("keydown", { key: "Escape", bubbles: true })
-            );
+            window.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true }));
           }
           return;
         }
@@ -1300,11 +1199,7 @@ export const GamepadProvider: React.FC<GamepadProviderProps> = ({
         if (action === "page_up" || action === "page_down") {
           const cur = focusedElementRef.current;
           if (cur instanceof HTMLInputElement && cur.type === "range") {
-            stepRangeInput(
-              cur,
-              action === "page_down" ? "right" : "left",
-              true
-            );
+            stepRangeInput(cur, action === "page_down" ? "right" : "left", true);
             return;
           }
         }
@@ -1353,9 +1248,8 @@ export const GamepadProvider: React.FC<GamepadProviderProps> = ({
               '[data-gamepad-zone="game-details"]'
             );
             const primary =
-              detailsEl?.querySelector<HTMLElement>(
-                '[data-gamepad-primary-action="true"]'
-              ) || getFocusableElementsInContainer(detailsEl)[0];
+              detailsEl?.querySelector<HTMLElement>('[data-gamepad-primary-action="true"]') ||
+              getFocusableElementsInContainer(detailsEl)[0];
             if (primary) setFocusedElement(primary);
           }, 40);
           return;
@@ -1385,7 +1279,7 @@ export const GamepadProvider: React.FC<GamepadProviderProps> = ({
           const filters: Array<"all" | "installed" | "uninstalled"> = [
             "all",
             "installed",
-            "uninstalled",
+            "uninstalled"
           ];
           const currIdx = filters.indexOf(s.statusFilter);
           const nextIdx =
@@ -1414,8 +1308,7 @@ export const GamepadProvider: React.FC<GamepadProviderProps> = ({
         if (action === "confirm") {
           const candidates = getFocusableElementsInContainer(container);
           const target =
-            focusedElementRef.current &&
-            container?.contains(focusedElementRef.current)
+            focusedElementRef.current && container?.contains(focusedElementRef.current)
               ? focusedElementRef.current
               : candidates[0];
           activateFocusedDomElement(target);
@@ -1437,11 +1330,7 @@ export const GamepadProvider: React.FC<GamepadProviderProps> = ({
 
         if (action === "context_menu") {
           if (s.selectedGame) {
-            s.onOpenContextMenuForGame(
-              s.selectedGame,
-              window.innerWidth * 0.65,
-              180
-            );
+            s.onOpenContextMenuForGame(s.selectedGame, window.innerWidth * 0.65, 180);
           }
           return;
         }
@@ -1458,8 +1347,7 @@ export const GamepadProvider: React.FC<GamepadProviderProps> = ({
         if (action === "confirm") {
           const candidates = getFocusableElementsInContainer(container);
           const target =
-            focusedElementRef.current &&
-            container?.contains(focusedElementRef.current)
+            focusedElementRef.current && container?.contains(focusedElementRef.current)
               ? focusedElementRef.current
               : candidates[0];
           activateFocusedDomElement(target);
@@ -1476,7 +1364,7 @@ export const GamepadProvider: React.FC<GamepadProviderProps> = ({
           const filters: Array<"all" | "installed" | "uninstalled"> = [
             "all",
             "installed",
-            "uninstalled",
+            "uninstalled"
           ];
           const currIdx = filters.indexOf(s.statusFilter);
           const nextIdx =
@@ -1495,7 +1383,7 @@ export const GamepadProvider: React.FC<GamepadProviderProps> = ({
       openKeyboardForInput,
       pageJumpGameGrid,
       setFocusedElement,
-      showToast,
+      showToast
     ]
   );
 
@@ -1504,9 +1392,7 @@ export const GamepadProvider: React.FC<GamepadProviderProps> = ({
     const syncLayer = () => {
       const { layer, container } = getActiveLayerInfo();
       setActiveDomLayer(layer);
-      setActiveModalHasTabs(
-        Boolean(container?.querySelector('[data-gamepad-tabs="true"]'))
-      );
+      setActiveModalHasTabs(Boolean(container?.querySelector('[data-gamepad-tabs="true"]')));
 
       if (!isControllerActiveRef.current || !stateRef.current.controllerEnabled) {
         return;
@@ -1520,13 +1406,11 @@ export const GamepadProvider: React.FC<GamepadProviderProps> = ({
       ) {
         if (
           container &&
-          (!focusedElementRef.current ||
-            !container.contains(focusedElementRef.current))
+          (!focusedElementRef.current || !container.contains(focusedElementRef.current))
         ) {
           const primary =
-            container.querySelector<HTMLElement>(
-              '[data-gamepad-primary-action="true"]'
-            ) || getFocusableElementsInContainer(container)[0];
+            container.querySelector<HTMLElement>('[data-gamepad-primary-action="true"]') ||
+            getFocusableElementsInContainer(container)[0];
           if (primary) {
             setFocusedElement(primary);
           }
@@ -1536,13 +1420,11 @@ export const GamepadProvider: React.FC<GamepadProviderProps> = ({
           setFocusedElement(null);
         } else if (
           container &&
-          (!focusedElementRef.current ||
-            !container.contains(focusedElementRef.current))
+          (!focusedElementRef.current || !container.contains(focusedElementRef.current))
         ) {
           const primary =
-            container.querySelector<HTMLElement>(
-              '[data-gamepad-primary-action="true"]'
-            ) || getFocusableElementsInContainer(container)[0];
+            container.querySelector<HTMLElement>('[data-gamepad-primary-action="true"]') ||
+            getFocusableElementsInContainer(container)[0];
           if (primary) {
             setFocusedElement(primary);
           }
@@ -1556,7 +1438,7 @@ export const GamepadProvider: React.FC<GamepadProviderProps> = ({
     });
     observer.observe(document.body, {
       childList: true,
-      subtree: true,
+      subtree: true
     });
 
     return () => {
@@ -1570,7 +1452,7 @@ export const GamepadProvider: React.FC<GamepadProviderProps> = ({
     isDrawerOpen,
     workspaceZone,
     getActiveLayerInfo,
-    setFocusedElement,
+    setFocusedElement
   ]);
 
   // 60fps Gamepad Polling & Repeat Loop (completely halted while a game is running)
@@ -1607,9 +1489,7 @@ export const GamepadProvider: React.FC<GamepadProviderProps> = ({
       let detectedId: string | null = null;
 
       const webPads =
-        typeof navigator !== "undefined" && navigator.getGamepads
-          ? navigator.getGamepads()
-          : [];
+        typeof navigator !== "undefined" && navigator.getGamepads ? navigator.getGamepads() : [];
       for (const pad of webPads) {
         if (pad && pad.connected) {
           activeButtons = pad.buttons.map((b) =>
@@ -1649,7 +1529,7 @@ export const GamepadProvider: React.FC<GamepadProviderProps> = ({
         DPadDown: (activeButtons[13] || 0) > 0.5,
         DPadLeft: (activeButtons[14] || 0) > 0.5,
         DPadRight: (activeButtons[15] || 0) > 0.5,
-        Guide: (activeButtons[16] || 0) > 0.5,
+        Guide: (activeButtons[16] || 0) > 0.5
       };
 
       const lx = activeAxes[0] || 0;
@@ -1659,10 +1539,7 @@ export const GamepadProvider: React.FC<GamepadProviderProps> = ({
 
       const anyButtonPressed = Object.values(currentPressed).some(Boolean);
       const anyStickActive =
-        Math.abs(lx) > dz ||
-        Math.abs(ly) > dz ||
-        Math.abs(rx) > dz ||
-        Math.abs(ry) > dz;
+        Math.abs(lx) > dz || Math.abs(ly) > dz || Math.abs(rx) > dz || Math.abs(ry) > dz;
 
       if (anyButtonPressed || anyStickActive) {
         if (!isControllerActiveRef.current) {
@@ -1715,8 +1592,7 @@ export const GamepadProvider: React.FC<GamepadProviderProps> = ({
             scrollTarget = container;
           } else {
             const explicitChild =
-              container?.querySelector<HTMLElement>("[data-gamepad-scroll]") ||
-              null;
+              container?.querySelector<HTMLElement>("[data-gamepad-scroll]") || null;
             if (explicitChild && isScrollable(explicitChild)) {
               scrollTarget = explicitChild;
             } else if (layer === "console-home") {
@@ -1726,19 +1602,15 @@ export const GamepadProvider: React.FC<GamepadProviderProps> = ({
               scrollTarget = container;
             } else {
               scrollTarget =
-                Array.from(
-                  container?.querySelectorAll<HTMLElement>("*") || []
-                ).find(isScrollable) || null;
+                Array.from(container?.querySelectorAll<HTMLElement>("*") || []).find(
+                  isScrollable
+                ) || null;
             }
           }
         } else {
           scrollTarget =
-            document.querySelector<HTMLElement>(
-              '[data-gamepad-scroll="game-details"]'
-            ) ||
-            document.querySelector<HTMLElement>(
-              '[data-gamepad-scroll="game-grid"]'
-            );
+            document.querySelector<HTMLElement>('[data-gamepad-scroll="game-details"]') ||
+            document.querySelector<HTMLElement>('[data-gamepad-scroll="game-grid"]');
         }
 
         if (scrollTarget) {
@@ -1793,15 +1665,11 @@ export const GamepadProvider: React.FC<GamepadProviderProps> = ({
         "next_tab",
         "page_up",
         "page_down",
-        "main_menu",
+        "main_menu"
       ];
 
       for (const act of actions) {
-        const phys = getPhysicalButtonForAction(
-          act,
-          s.customBindings,
-          s.nintendoSwap
-        );
+        const phys = getPhysicalButtonForAction(act, s.customBindings, s.nintendoSwap);
         const isDown = currentPressed[phys];
         const wasDown = Boolean(prevButtonsRef[phys]);
         if (isDown && !wasDown) {
@@ -1851,7 +1719,7 @@ export const GamepadProvider: React.FC<GamepadProviderProps> = ({
     isRunningOrLaunching,
     getActiveLayerInfo,
     handleDirectionInput,
-    handleLogicalAction,
+    handleLogicalAction
   ]);
 
   // Compute context-sensitive Bottom HUD prompts
@@ -1865,8 +1733,8 @@ export const GamepadProvider: React.FC<GamepadProviderProps> = ({
         prompts: [
           { id: "nav", glyph: "DPad", label: "Navigate" },
           { id: "confirm", action: "confirm", label: "Select" },
-          { id: "back", action: "back", label: "Cancel" },
-        ],
+          { id: "back", action: "back", label: "Cancel" }
+        ]
       };
     }
 
@@ -1878,8 +1746,8 @@ export const GamepadProvider: React.FC<GamepadProviderProps> = ({
           { id: "del", action: "launch", label: "Backspace" },
           { id: "space", action: "context_menu", label: "Space" },
           { id: "done", action: "main_menu", label: "Confirm" },
-          { id: "back", action: "back", label: "Close" },
-        ],
+          { id: "back", action: "back", label: "Close" }
+        ]
       };
     }
 
@@ -1893,8 +1761,8 @@ export const GamepadProvider: React.FC<GamepadProviderProps> = ({
             : []),
           { id: "up", action: "prev_tab", label: "Parent Folder" },
           { id: "hidden", action: "context_menu", label: "Hidden Files" },
-          { id: "back", action: "back", label: "Cancel" },
-        ],
+          { id: "back", action: "back", label: "Cancel" }
+        ]
       };
     }
 
@@ -1904,15 +1772,14 @@ export const GamepadProvider: React.FC<GamepadProviderProps> = ({
         prompts: [
           { id: "nav", glyph: "DPad", label: "Navigate" },
           { id: "confirm", action: "confirm", label: "Select" },
-          { id: "back", action: "back", label: "Close" },
-        ],
+          { id: "back", action: "back", label: "Close" }
+        ]
       };
     }
 
     if (activeDomLayer === "modal" || activeDomLayer === "achievement-hub") {
       return {
-        zoneLabel:
-          activeDomLayer === "achievement-hub" ? "Hunter Hub" : "Dialog",
+        zoneLabel: activeDomLayer === "achievement-hub" ? "Hunter Hub" : "Dialog",
         prompts: [
           { id: "nav", glyph: "DPad", label: "Navigate" },
           { id: "confirm", action: "confirm", label: "Select" },
@@ -1920,8 +1787,8 @@ export const GamepadProvider: React.FC<GamepadProviderProps> = ({
             ? [{ id: "tabs", glyph: "LBRB" as const, label: "Switch Tab" }]
             : []),
           { id: "scroll", glyph: "RS", label: "Scroll" },
-          { id: "back", action: "back", label: "Close" },
-        ],
+          { id: "back", action: "back", label: "Close" }
+        ]
       };
     }
 
@@ -1931,15 +1798,14 @@ export const GamepadProvider: React.FC<GamepadProviderProps> = ({
         prompts: [
           { id: "nav", glyph: "DPad", label: "Navigate" },
           { id: "confirm", action: "confirm", label: "Select" },
-          { id: "back", action: "back", label: "Close Menu" },
-        ],
+          { id: "back", action: "back", label: "Close Menu" }
+        ]
       };
     }
 
     if (workspaceZone === "game-details") {
       const hasInstalled =
-        selectedGame?.is_installed ||
-        selectedGame?.sibling_games?.some((s) => s.is_installed);
+        selectedGame?.is_installed || selectedGame?.sibling_games?.some((s) => s.is_installed);
       return {
         zoneLabel: "Details",
         prompts: [
@@ -1947,13 +1813,13 @@ export const GamepadProvider: React.FC<GamepadProviderProps> = ({
           {
             id: "launch",
             action: "launch",
-            label: hasInstalled ? "Play" : "Install",
+            label: hasInstalled ? "Play" : "Install"
           },
           { id: "menu", action: "context_menu", label: "Options" },
           { id: "tabs", glyph: "LBRB", label: "Tabs" },
           { id: "scroll", glyph: "RS", label: "Scroll" },
-          { id: "back", action: "back", label: "Back to Grid" },
-        ],
+          { id: "back", action: "back", label: "Back to Grid" }
+        ]
       };
     }
 
@@ -1964,15 +1830,14 @@ export const GamepadProvider: React.FC<GamepadProviderProps> = ({
           { id: "nav", glyph: "DPad", label: "Navigate" },
           { id: "confirm", action: "confirm", label: "Select" },
           { id: "filter", glyph: "LBRB", label: "Filter" },
-          { id: "back", action: "back", label: "Back to Library" },
-        ],
+          { id: "back", action: "back", label: "Back to Library" }
+        ]
       };
     }
 
     // Default: Game Grid
     const hasInstalled =
-      selectedGame?.is_installed ||
-      selectedGame?.sibling_games?.some((s) => s.is_installed);
+      selectedGame?.is_installed || selectedGame?.sibling_games?.some((s) => s.is_installed);
     return {
       zoneLabel: "Library",
       prompts: [
@@ -1980,14 +1845,14 @@ export const GamepadProvider: React.FC<GamepadProviderProps> = ({
         {
           id: "launch",
           action: "launch",
-          label: hasInstalled ? "Play" : "Install",
+          label: hasInstalled ? "Play" : "Install"
         },
         { id: "options", action: "context_menu", label: "Options" },
         { id: "filter", glyph: "LBRB", label: "Filter" },
         { id: "search", action: "quick_search", label: "Search / Hold: Zoom" },
         { id: "menu", action: "main_menu", label: "Menu" },
-        { id: "scroll", glyph: "RS", label: "Scroll Details" },
-      ],
+        { id: "scroll", glyph: "RS", label: "Scroll Details" }
+      ]
     };
   }, [
     selectSession,
@@ -1998,14 +1863,11 @@ export const GamepadProvider: React.FC<GamepadProviderProps> = ({
     activeDomLayer,
     activeModalHasTabs,
     workspaceZone,
-    selectedGame,
+    selectedGame
   ]);
 
   const startListeningForKeybind = useCallback(
-    (
-      action: LogicalControllerAction,
-      onCaptured: (button: PhysicalGamepadButton) => void
-    ) => {
+    (action: LogicalControllerAction, onCaptured: (button: PhysicalGamepadButton) => void) => {
       keybindCallbackRef.current = onCaptured;
       setListeningForAction(action);
     },
@@ -2030,7 +1892,7 @@ export const GamepadProvider: React.FC<GamepadProviderProps> = ({
       startListeningForKeybind,
       cancelListeningForKeybind,
       openVirtualKeyboard: setKeyboardSession,
-      openFilePicker: setFilePickerRequest,
+      openFilePicker: setFilePickerRequest
     }),
     [
       isControllerActive,
@@ -2043,7 +1905,7 @@ export const GamepadProvider: React.FC<GamepadProviderProps> = ({
       workspaceZone,
       listeningForAction,
       startListeningForKeybind,
-      cancelListeningForKeybind,
+      cancelListeningForKeybind
     ]
   );
 
@@ -2104,16 +1966,12 @@ export const GamepadProvider: React.FC<GamepadProviderProps> = ({
         zoneLabel={hudInfo.zoneLabel}
         toastMessage={toastMessage}
         centerLeftPercent={
-          viewMode === "split" &&
-          activeDomLayer !== "modal" &&
-          activeDomLayer !== "achievement-hub"
+          viewMode === "split" && activeDomLayer !== "modal" && activeDomLayer !== "achievement-hub"
             ? gridWidthPercent / 2
             : 50
         }
         maxWidthPercent={
-          viewMode === "split" &&
-          activeDomLayer !== "modal" &&
-          activeDomLayer !== "achievement-hub"
+          viewMode === "split" && activeDomLayer !== "modal" && activeDomLayer !== "achievement-hub"
             ? gridWidthPercent
             : undefined
         }

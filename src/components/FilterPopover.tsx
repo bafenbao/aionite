@@ -62,7 +62,7 @@ export const FilterPopover: React.FC<FilterPopoverProps> = ({
   onToggleSource,
   onResetFilters,
   activeFilterCount,
-  containerRef,
+  containerRef
 }) => {
   const { t } = useTranslation();
   const [activeTab, setActiveTab] = useState<FilterTab>("tags");
@@ -185,7 +185,9 @@ export const FilterPopover: React.FC<FilterPopoverProps> = ({
                 showFavoritesOnly ? "fill-amber-400 text-amber-400" : "text-amber-400/60"
               }`}
             />
-            <span className="text-xs font-bold tracking-wide">{t("filterPopover.favoritesOnly")}</span>
+            <span className="text-xs font-bold tracking-wide">
+              {t("filterPopover.favoritesOnly")}
+            </span>
           </div>
           <span className="text-[11px] font-mono opacity-70">({favoritesCount})</span>
         </div>
@@ -203,9 +205,11 @@ export const FilterPopover: React.FC<FilterPopoverProps> = ({
             style={
               showHiddenOnly
                 ? {
-                    backgroundColor: "color-mix(in srgb, var(--app-accent-color, #783efe) 20%, transparent)",
-                    borderColor: "color-mix(in srgb, var(--app-accent-color, #783efe) 45%, transparent)",
-                    color: "var(--app-accent-color, #783efe)",
+                    backgroundColor:
+                      "color-mix(in srgb, var(--app-accent-color, #783efe) 20%, transparent)",
+                    borderColor:
+                      "color-mix(in srgb, var(--app-accent-color, #783efe) 45%, transparent)",
+                    color: "var(--app-accent-color, #783efe)"
                   }
                 : undefined
             }
@@ -213,15 +217,13 @@ export const FilterPopover: React.FC<FilterPopoverProps> = ({
             <div className="flex items-center space-x-2.5">
               <div
                 className={`w-4 h-4 rounded flex items-center justify-center border transition-all ${
-                  showHiddenOnly
-                    ? "text-black"
-                    : "border-slate-500 bg-black/40"
+                  showHiddenOnly ? "text-black" : "border-slate-500 bg-black/40"
                 }`}
                 style={
                   showHiddenOnly
                     ? {
                         backgroundColor: "var(--app-accent-color, #783efe)",
-                        borderColor: "var(--app-accent-color, #783efe)",
+                        borderColor: "var(--app-accent-color, #783efe)"
                       }
                     : undefined
                 }
@@ -229,7 +231,9 @@ export const FilterPopover: React.FC<FilterPopoverProps> = ({
                 {showHiddenOnly && <Check className="w-3 h-3 stroke-[3]" />}
               </div>
               <EyeOff className="w-4 h-4" />
-              <span className="text-xs font-bold tracking-wide">{t("filterPopover.onlyHiddenGames")}</span>
+              <span className="text-xs font-bold tracking-wide">
+                {t("filterPopover.onlyHiddenGames")}
+              </span>
             </div>
             <span className="text-[11px] font-mono opacity-70">({hiddenGamesCount})</span>
           </div>
@@ -248,9 +252,11 @@ export const FilterPopover: React.FC<FilterPopoverProps> = ({
             style={
               showHiddenGames
                 ? {
-                    backgroundColor: "color-mix(in srgb, var(--app-accent-color, #783efe) 14%, transparent)",
-                    borderColor: "color-mix(in srgb, var(--app-accent-color, #783efe) 35%, transparent)",
-                    color: "var(--app-accent-color, #783efe)",
+                    backgroundColor:
+                      "color-mix(in srgb, var(--app-accent-color, #783efe) 14%, transparent)",
+                    borderColor:
+                      "color-mix(in srgb, var(--app-accent-color, #783efe) 35%, transparent)",
+                    color: "var(--app-accent-color, #783efe)"
                   }
                 : undefined
             }
@@ -258,15 +264,13 @@ export const FilterPopover: React.FC<FilterPopoverProps> = ({
             <div className="flex items-center space-x-2.5">
               <div
                 className={`w-4 h-4 rounded flex items-center justify-center border transition-all ${
-                  showHiddenGames
-                    ? "text-black"
-                    : "border-slate-500 bg-black/40"
+                  showHiddenGames ? "text-black" : "border-slate-500 bg-black/40"
                 }`}
                 style={
                   showHiddenGames
                     ? {
                         backgroundColor: "var(--app-accent-color, #783efe)",
-                        borderColor: "var(--app-accent-color, #783efe)",
+                        borderColor: "var(--app-accent-color, #783efe)"
                       }
                     : undefined
                 }
@@ -278,7 +282,9 @@ export const FilterPopover: React.FC<FilterPopoverProps> = ({
               ) : (
                 <EyeOff className="w-4 h-4 text-slate-400" />
               )}
-              <span className="text-xs font-bold tracking-wide">{t("filterPopover.includeHiddenGames")}</span>
+              <span className="text-xs font-bold tracking-wide">
+                {t("filterPopover.includeHiddenGames")}
+              </span>
             </div>
             <span className="text-[11px] font-mono opacity-70">({hiddenGamesCount})</span>
           </div>
@@ -357,7 +363,9 @@ export const FilterPopover: React.FC<FilterPopoverProps> = ({
             type="text"
             value={filterSearch}
             onChange={(e) => setFilterSearch(e.target.value)}
-            placeholder={t(`filterPopover.search${activeTab === "tags" ? "Tags" : activeTab === "developers" ? "Developers" : "Libraries"}`)}
+            placeholder={t(
+              `filterPopover.search${activeTab === "tags" ? "Tags" : activeTab === "developers" ? "Developers" : "Libraries"}`
+            )}
             className="w-full pl-8 pr-7 py-1.5 text-xs bg-black/40 text-slate-100 border border-white/10 rounded-lg focus:outline-none focus:border-white/30 placeholder-slate-500 transition-all font-sans"
           />
           {filterSearch && (
@@ -404,9 +412,7 @@ export const FilterPopover: React.FC<FilterPopoverProps> = ({
                         </div>
                         <span className="truncate">{name}</span>
                       </div>
-                      <span className="text-[10px] font-mono text-slate-500 shrink-0">
-                        {count}
-                      </span>
+                      <span className="text-[10px] font-mono text-slate-500 shrink-0">{count}</span>
                     </div>
                   );
                 })}
@@ -449,9 +455,7 @@ export const FilterPopover: React.FC<FilterPopoverProps> = ({
                         </div>
                         <span className="truncate">{name}</span>
                       </div>
-                      <span className="text-[10px] font-mono text-slate-500 shrink-0">
-                        {count}
-                      </span>
+                      <span className="text-[10px] font-mono text-slate-500 shrink-0">{count}</span>
                     </div>
                   );
                 })}
@@ -510,7 +514,9 @@ export const FilterPopover: React.FC<FilterPopoverProps> = ({
       <div className="px-4 py-2 border-t border-white/10 bg-black/40 flex items-center justify-between text-[11px] text-slate-400">
         <span>{t("filterPopover.toggleHint")}</span>
         {activeFilterCount > 0 && (
-          <span className="theme-accent-text font-semibold">{t("filterPopover.filtersActive")}</span>
+          <span className="theme-accent-text font-semibold">
+            {t("filterPopover.filtersActive")}
+          </span>
         )}
       </div>
     </div>

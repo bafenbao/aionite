@@ -2,16 +2,7 @@ import React, { useState, useEffect } from "react";
 import { useTranslation } from "react-i18next";
 import { invoke } from "@tauri-apps/api/core";
 import { Game } from "../types/game";
-import {
-  Sparkles,
-  ExternalLink,
-  Check,
-  Loader2,
-  X,
-  Key,
-  Film,
-  Search,
-} from "lucide-react";
+import { Sparkles, ExternalLink, Check, Loader2, X, Key, Film, Search } from "lucide-react";
 import { openUrl } from "@tauri-apps/plugin-opener";
 
 interface SteamGridDBAsset {
@@ -47,7 +38,7 @@ export const SteamGridDBModal: React.FC<SteamGridDBModalProps> = ({
   isOpen,
   onClose,
   game,
-  onApplyArtwork,
+  onApplyArtwork
 }) => {
   const { t } = useTranslation();
   const [assetType, setAssetType] = useState<"grids" | "heroes" | "logos" | "icons">("grids");
@@ -97,7 +88,7 @@ export const SteamGridDBModal: React.FC<SteamGridDBModalProps> = ({
         appid: isDefaultTitle ? game.source_id || "" : "",
         source: isDefaultTitle ? game.source : "Custom",
         title: effectiveTitle,
-        assetType: type,
+        assetType: type
       });
       setAssets(res);
     } catch (err: any) {
@@ -127,11 +118,8 @@ export const SteamGridDBModal: React.FC<SteamGridDBModalProps> = ({
       setApplyingUrl(asset.url);
       // For animated assets, save SteamGridDB's lightweight .webm stream instead of 15-49MB raw WebP/APNG
       const isAnimatedVideoThumb =
-        asset.is_animated &&
-        (asset.thumb.endsWith(".webm") || asset.thumb.endsWith(".mp4"));
-      const targetUrl = isAnimatedVideoThumb
-        ? asset.thumb
-        : asset.url || asset.thumb;
+        asset.is_animated && (asset.thumb.endsWith(".webm") || asset.thumb.endsWith(".mp4"));
+      const targetUrl = isAnimatedVideoThumb ? asset.thumb : asset.url || asset.thumb;
       const updates: {
         coverImage?: string;
         cover_image?: string;
@@ -172,9 +160,7 @@ export const SteamGridDBModal: React.FC<SteamGridDBModalProps> = ({
 
   if (!isOpen) return null;
 
-  const filteredAssets = animatedOnly
-    ? assets.filter((a) => a.is_animated)
-    : assets;
+  const filteredAssets = animatedOnly ? assets.filter((a) => a.is_animated) : assets;
 
   // Aspect ratio class based on active category
   const getAspectClass = () => {
@@ -248,12 +234,8 @@ export const SteamGridDBModal: React.FC<SteamGridDBModalProps> = ({
               <Key className="w-8 h-8" />
             </div>
             <div>
-              <h3 className="text-base font-bold text-white">
-                {t("steamGridDB.apiKeyTitle")}
-              </h3>
-              <p className="text-xs text-slate-400 mt-1">
-                {t("steamGridDB.apiKeyDescription")}
-              </p>
+              <h3 className="text-base font-bold text-white">{t("steamGridDB.apiKeyTitle")}</h3>
+              <p className="text-xs text-slate-400 mt-1">{t("steamGridDB.apiKeyDescription")}</p>
             </div>
 
             <form onSubmit={handleSaveKey} className="w-full space-y-3">
@@ -394,9 +376,7 @@ export const SteamGridDBModal: React.FC<SteamGridDBModalProps> = ({
                 </div>
               ) : filteredAssets.length === 0 ? (
                 <div className="h-full flex flex-col items-center justify-center text-slate-500 text-xs">
-                  {animatedOnly
-                    ? t("steamGridDB.noAnimatedAssets")
-                    : t("steamGridDB.noAssets")}
+                  {animatedOnly ? t("steamGridDB.noAnimatedAssets") : t("steamGridDB.noAssets")}
                 </div>
               ) : (
                 <div className={`grid ${getGridColsClass()}`}>
@@ -471,7 +451,8 @@ export const SteamGridDBModal: React.FC<SteamGridDBModalProps> = ({
                           )}
 
                           {/* Applied Confirmation Badge */}
-                          {(recentlyAppliedUrl === asset.url || recentlyAppliedUrl === asset.thumb) && (
+                          {(recentlyAppliedUrl === asset.url ||
+                            recentlyAppliedUrl === asset.thumb) && (
                             <div className="absolute top-2 left-2 px-2 py-0.5 rounded-md bg-emerald-500 text-slate-950 text-[9px] font-extrabold uppercase tracking-wider flex items-center space-x-1 shadow-md z-10">
                               <Check className="w-2.5 h-2.5 stroke-[3]" />
                               <span>{t("steamGridDB.applied")}</span>
@@ -479,18 +460,21 @@ export const SteamGridDBModal: React.FC<SteamGridDBModalProps> = ({
                           )}
 
                           {/* Animated Badge */}
-                          {asset.is_animated && !(recentlyAppliedUrl === asset.url || recentlyAppliedUrl === asset.thumb) && (
-                            <div className="absolute top-2 left-2 px-1.5 py-0.5 rounded-md bg-amber-500/90 text-slate-950 text-[9px] font-extrabold uppercase tracking-wider flex items-center space-x-1 shadow-md z-10">
-                              <Film className="w-2.5 h-2.5" />
-                              <span>{t("steamGridDB.animated")}</span>
-                            </div>
-                          )}
+                          {asset.is_animated &&
+                            !(
+                              recentlyAppliedUrl === asset.url || recentlyAppliedUrl === asset.thumb
+                            ) && (
+                              <div className="absolute top-2 left-2 px-1.5 py-0.5 rounded-md bg-amber-500/90 text-slate-950 text-[9px] font-extrabold uppercase tracking-wider flex items-center space-x-1 shadow-md z-10">
+                                <Film className="w-2.5 h-2.5" />
+                                <span>{t("steamGridDB.animated")}</span>
+                              </div>
+                            )}
 
                           {/* Score Badge (SteamGridDB community upvotes - only shown when upvoted) */}
                           {asset.score > 0 && (
                             <div
                               title={t("steamGridDB.upvotesTitle", {
-                                count: asset.score,
+                                count: asset.score
                               })}
                               className="absolute top-2 right-2 px-1.5 py-0.5 rounded-md bg-black/75 backdrop-blur-xs text-zinc-200 text-[10px] font-semibold z-10 border border-white/10 flex items-center space-x-0.5 shadow-sm"
                             >
@@ -505,14 +489,16 @@ export const SteamGridDBModal: React.FC<SteamGridDBModalProps> = ({
                               onClick={() => handleApply(asset)}
                               disabled={applyingUrl === asset.url}
                               className={`px-4 py-2 font-bold rounded-lg text-xs transition-all flex items-center justify-center space-x-1.5 shadow-lg cursor-pointer disabled:opacity-50 ${
-                                recentlyAppliedUrl === asset.url || recentlyAppliedUrl === asset.thumb
+                                recentlyAppliedUrl === asset.url ||
+                                recentlyAppliedUrl === asset.thumb
                                   ? "bg-emerald-500 hover:bg-emerald-400 text-slate-950"
                                   : "theme-accent-btn"
                               }`}
                             >
                               {applyingUrl === asset.url ? (
                                 <Loader2 className="w-3.5 h-3.5 animate-spin" />
-                              ) : recentlyAppliedUrl === asset.url || recentlyAppliedUrl === asset.thumb ? (
+                              ) : recentlyAppliedUrl === asset.url ||
+                                recentlyAppliedUrl === asset.thumb ? (
                                 <>
                                   <Check className="w-3.5 h-3.5 stroke-[3]" />
                                   <span>{t("steamGridDB.appliedButton")}</span>
@@ -535,7 +521,7 @@ export const SteamGridDBModal: React.FC<SteamGridDBModalProps> = ({
                           {asset.author && (
                             <span className="truncate max-w-[100px]" title={asset.author}>
                               {t("steamGridDB.byAuthor", {
-                                author: asset.author,
+                                author: asset.author
                               })}
                             </span>
                           )}

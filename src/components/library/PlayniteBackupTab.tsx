@@ -5,7 +5,7 @@ import { listen } from "@tauri-apps/api/event";
 import {
   PlayniteBackupSummary,
   PlayniteImportResult,
-  PlayniteImportOptions,
+  PlayniteImportOptions
 } from "../../types/playnite";
 import {
   Archive,
@@ -22,7 +22,7 @@ import {
   Tag,
   Search,
   CheckSquare,
-  Square,
+  Square
 } from "lucide-react";
 
 interface PlayniteBackupTabProps {
@@ -102,7 +102,7 @@ export const PlayniteBackupTab: React.FC<PlayniteBackupTabProps> = ({ onImportCo
 
     try {
       const sum = await invoke<PlayniteBackupSummary>("get_playnite_backup_summary", {
-        zipPath: path,
+        zipPath: path
       });
       setSummary(sum);
       // Pre-select all detected games by default
@@ -123,7 +123,7 @@ export const PlayniteBackupTab: React.FC<PlayniteBackupTabProps> = ({ onImportCo
   const handleBrowseZip = async () => {
     try {
       const chosen = await invoke<string | null>("select_file", {
-        filter: "Playnite Backup (*.zip)|*.zip|All files (*.*)|*.*",
+        filter: "Playnite Backup (*.zip)|*.zip|All files (*.*)|*.*"
       });
       if (chosen) {
         handleSelectZip(chosen);
@@ -190,10 +190,7 @@ export const PlayniteBackupTab: React.FC<PlayniteBackupTabProps> = ({ onImportCo
       if (sourceFilter !== "all" && game.source !== sourceFilter) return false;
       if (searchFilter.trim()) {
         const q = searchFilter.toLowerCase();
-        return (
-          game.title.toLowerCase().includes(q) ||
-          game.source.toLowerCase().includes(q)
-        );
+        return game.title.toLowerCase().includes(q) || game.source.toLowerCase().includes(q);
       }
       return true;
     });
@@ -215,11 +212,11 @@ export const PlayniteBackupTab: React.FC<PlayniteBackupTabProps> = ({ onImportCo
         import_notes: importNotes,
         import_ratings: importRatings,
         import_tags: importTags,
-        selected_game_ids: Array.from(selectedGameIds),
+        selected_game_ids: Array.from(selectedGameIds)
       };
 
       const res = await invoke<PlayniteImportResult>("import_playnite_backup", {
-        options,
+        options
       });
       setImportResult(res);
       if (onImportComplete) {
@@ -287,7 +284,9 @@ export const PlayniteBackupTab: React.FC<PlayniteBackupTabProps> = ({ onImportCo
                 }`}
               >
                 <div className="flex items-center space-x-2.5 min-w-0 pr-3">
-                  <Archive className={`w-3.5 h-3.5 shrink-0 ${selectedZip === path ? "text-amber-400" : "text-zinc-500"}`} />
+                  <Archive
+                    className={`w-3.5 h-3.5 shrink-0 ${selectedZip === path ? "text-amber-400" : "text-zinc-500"}`}
+                  />
                   <div className="min-w-0">
                     <span className="text-xs font-semibold block truncate">
                       {formatFilename(path)}
@@ -297,11 +296,13 @@ export const PlayniteBackupTab: React.FC<PlayniteBackupTabProps> = ({ onImportCo
                     </span>
                   </div>
                 </div>
-                <span className={`text-[10px] font-medium px-2 py-0.5 rounded-full shrink-0 border ${
-                  selectedZip === path
-                    ? "bg-amber-500/20 text-amber-300 border-amber-500/30 font-bold"
-                    : "bg-white/5 text-zinc-500 border-white/10"
-                }`}>
+                <span
+                  className={`text-[10px] font-medium px-2 py-0.5 rounded-full shrink-0 border ${
+                    selectedZip === path
+                      ? "bg-amber-500/20 text-amber-300 border-amber-500/30 font-bold"
+                      : "bg-white/5 text-zinc-500 border-white/10"
+                  }`}
+                >
                   {selectedZip === path
                     ? t("playniteBackupTab.detected.selected")
                     : t("playniteBackupTab.detected.choose")}
@@ -380,21 +381,27 @@ export const PlayniteBackupTab: React.FC<PlayniteBackupTabProps> = ({ onImportCo
               <span className="text-[10px] uppercase font-bold text-emerald-400/80 block">
                 {t("playniteBackupTab.summary.installed")}
               </span>
-              <span className="text-sm font-bold text-emerald-300 font-mono">{summary.installed_games}</span>
+              <span className="text-sm font-bold text-emerald-300 font-mono">
+                {summary.installed_games}
+              </span>
             </div>
 
             <div className="p-2 bg-black/30 rounded-lg border border-white/5">
               <span className="text-[10px] uppercase font-bold text-zinc-500 block">
                 {t("playniteBackupTab.summary.uninstalled")}
               </span>
-              <span className="text-sm font-bold text-zinc-300 font-mono">{summary.uninstalled_games}</span>
+              <span className="text-sm font-bold text-zinc-300 font-mono">
+                {summary.uninstalled_games}
+              </span>
             </div>
 
             <div className="p-2 bg-black/30 rounded-lg border border-white/5">
               <span className="text-[10px] uppercase font-bold theme-accent-text opacity-80 block">
                 {t("playniteBackupTab.summary.artworkFiles")}
               </span>
-              <span className="text-sm font-bold theme-accent-text font-mono">{summary.total_artwork_files.toLocaleString()}</span>
+              <span className="text-sm font-bold theme-accent-text font-mono">
+                {summary.total_artwork_files.toLocaleString()}
+              </span>
             </div>
           </div>
 
@@ -513,7 +520,7 @@ export const PlayniteBackupTab: React.FC<PlayniteBackupTabProps> = ({ onImportCo
                 <div className="text-[10px] uppercase font-bold text-zinc-400 tracking-wider">
                   {t("playniteBackupTab.games.selectTitle", {
                     selected: selectedGameIds.size,
-                    total: summary.games.length,
+                    total: summary.games.length
                   })}
                 </div>
 
@@ -559,8 +566,11 @@ export const PlayniteBackupTab: React.FC<PlayniteBackupTabProps> = ({ onImportCo
                     {allSources.map((sourceName) => {
                       const count = sourceCounts[sourceName] || 0;
                       const gamesForSource = summary.games.filter((g) => g.source === sourceName);
-                      const checkedCount = gamesForSource.filter((g) => selectedGameIds.has(g.id)).length;
-                      const isAllChecked = checkedCount === gamesForSource.length && gamesForSource.length > 0;
+                      const checkedCount = gamesForSource.filter((g) =>
+                        selectedGameIds.has(g.id)
+                      ).length;
+                      const isAllChecked =
+                        checkedCount === gamesForSource.length && gamesForSource.length > 0;
                       const isSomeChecked = checkedCount > 0 && !isAllChecked;
                       const isFilterActive = sourceFilter === sourceName;
 
@@ -583,7 +593,7 @@ export const PlayniteBackupTab: React.FC<PlayniteBackupTabProps> = ({ onImportCo
                             title={t("playniteBackupTab.games.toggleSource", {
                               source: sourceName,
                               selected: checkedCount,
-                              count,
+                              count
                             })}
                             className="w-3.5 h-3.5 rounded bg-white/10 border-white/20 text-amber-500 accent-amber-500 cursor-pointer"
                           />
@@ -591,10 +601,14 @@ export const PlayniteBackupTab: React.FC<PlayniteBackupTabProps> = ({ onImportCo
                             type="button"
                             onClick={() => setSourceFilter(isFilterActive ? "all" : sourceName)}
                             className="cursor-pointer flex items-center space-x-1"
-                            title={t("playniteBackupTab.games.filterSource", { source: sourceName })}
+                            title={t("playniteBackupTab.games.filterSource", {
+                              source: sourceName
+                            })}
                           >
                             <span>{sourceName}</span>
-                            <span className="text-[10px] opacity-60">({checkedCount}/{count})</span>
+                            <span className="text-[10px] opacity-60">
+                              ({checkedCount}/{count})
+                            </span>
                           </button>
                         </div>
                       );
@@ -621,7 +635,9 @@ export const PlayniteBackupTab: React.FC<PlayniteBackupTabProps> = ({ onImportCo
                     type="button"
                     onClick={() => setStatusFilter("all")}
                     className={`px-2 py-0.5 rounded transition-all cursor-pointer font-medium ${
-                      statusFilter === "all" ? "bg-white/15 text-white font-bold" : "text-zinc-400 hover:text-white"
+                      statusFilter === "all"
+                        ? "bg-white/15 text-white font-bold"
+                        : "text-zinc-400 hover:text-white"
                     }`}
                   >
                     {t("playniteBackupTab.games.all", { count: summary.games.length })}
@@ -630,7 +646,9 @@ export const PlayniteBackupTab: React.FC<PlayniteBackupTabProps> = ({ onImportCo
                     type="button"
                     onClick={() => setStatusFilter("installed")}
                     className={`px-2 py-0.5 rounded transition-all cursor-pointer font-medium ${
-                      statusFilter === "installed" ? "bg-white/15 text-white font-bold" : "text-zinc-400 hover:text-white"
+                      statusFilter === "installed"
+                        ? "bg-white/15 text-white font-bold"
+                        : "text-zinc-400 hover:text-white"
                     }`}
                   >
                     {t("playniteBackupTab.games.installed", { count: summary.installed_games })}
@@ -639,11 +657,13 @@ export const PlayniteBackupTab: React.FC<PlayniteBackupTabProps> = ({ onImportCo
                     type="button"
                     onClick={() => setStatusFilter("uninstalled")}
                     className={`px-2 py-0.5 rounded transition-all cursor-pointer font-medium ${
-                      statusFilter === "uninstalled" ? "bg-white/15 text-white font-bold" : "text-zinc-400 hover:text-white"
+                      statusFilter === "uninstalled"
+                        ? "bg-white/15 text-white font-bold"
+                        : "text-zinc-400 hover:text-white"
                     }`}
                   >
                     {t("playniteBackupTab.games.uninstalled", {
-                      count: summary.uninstalled_games,
+                      count: summary.uninstalled_games
                     })}
                   </button>
                 </div>
@@ -688,7 +708,11 @@ export const PlayniteBackupTab: React.FC<PlayniteBackupTabProps> = ({ onImportCo
                               {game.last_played && (
                                 <>
                                   <span>•</span>
-                                  <span>{t("playniteBackupTab.games.lastPlayed", { date: game.last_played })}</span>
+                                  <span>
+                                    {t("playniteBackupTab.games.lastPlayed", {
+                                      date: game.last_played
+                                    })}
+                                  </span>
                                 </>
                               )}
                             </div>
@@ -723,7 +747,7 @@ export const PlayniteBackupTab: React.FC<PlayniteBackupTabProps> = ({ onImportCo
                   <span>
                     {t("playniteBackupTab.games.importingProgress", {
                       parsed: importProgress.gamesFound,
-                      count: importProgress.artworkExtracted,
+                      count: importProgress.artworkExtracted
                     })}
                   </span>
                 </span>
@@ -735,7 +759,7 @@ export const PlayniteBackupTab: React.FC<PlayniteBackupTabProps> = ({ onImportCo
                 <div
                   className="h-full bg-gradient-to-r from-amber-500 to-orange-400 transition-all duration-150"
                   style={{
-                    width: `${Math.round((importProgress.current / (importProgress.total || 1)) * 100)}%`,
+                    width: `${Math.round((importProgress.current / (importProgress.total || 1)) * 100)}%`
                   }}
                 />
               </div>
@@ -756,8 +780,8 @@ export const PlayniteBackupTab: React.FC<PlayniteBackupTabProps> = ({ onImportCo
                     imported: importResult.imported,
                     updated: importResult.updated,
                     artwork: t("playniteBackupTab.games.artworkExtracted", {
-                      count: importResult.artwork_extracted,
-                    }),
+                      count: importResult.artwork_extracted
+                    })
                   })}
                 </span>
               </div>

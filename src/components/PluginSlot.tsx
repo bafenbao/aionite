@@ -13,7 +13,7 @@ export const PluginSlot: React.FC<PluginSlotProps> = ({
   slot,
   context,
   className = "flex flex-wrap items-center gap-2",
-  buttonClassName,
+  buttonClassName
 }) => {
   const [actions, setActions] = useState<PluginSlotAction[]>([]);
   const [statusMessage, setStatusMessage] = useState<string | null>(null);

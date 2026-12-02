@@ -15,7 +15,7 @@ import {
   LogOut,
   X,
   ChevronRight,
-  AlertTriangle,
+  AlertTriangle
 } from "lucide-react";
 import { ConsoleProfile } from "../../types/config";
 import { resolveImageSrc } from "../../utils/image";
@@ -46,7 +46,7 @@ export const ConsoleSystemMenu: React.FC<ConsoleSystemMenuProps> = ({
   onRefreshLibraries,
   onOpenConsoleThemes,
   onOpenSettings,
-  onExitConsoleMode,
+  onExitConsoleMode
 }) => {
   const { t } = useTranslation();
   const [showPowerSubmenu, setShowPowerSubmenu] = useState(false);
@@ -109,26 +109,26 @@ export const ConsoleSystemMenu: React.FC<ConsoleSystemMenuProps> = ({
       title: t("consoleSystemMenu.power.exit.confirmTitle"),
       subtitle: t("consoleSystemMenu.power.exit.confirmSubtitle"),
       confirmLabel: t("consoleSystemMenu.power.exit.confirmLabel"),
-      tone: "bg-sky-500 hover:bg-sky-400 text-slate-950",
+      tone: "bg-sky-500 hover:bg-sky-400 text-slate-950"
     },
     sleep: {
       title: t("consoleSystemMenu.power.sleep.confirmTitle"),
       subtitle: t("consoleSystemMenu.power.sleep.confirmSubtitle"),
       confirmLabel: t("consoleSystemMenu.power.sleep.confirmLabel"),
-      tone: "bg-indigo-500 hover:bg-indigo-400 text-white",
+      tone: "bg-indigo-500 hover:bg-indigo-400 text-white"
     },
     restart: {
       title: t("consoleSystemMenu.power.restart.confirmTitle"),
       subtitle: t("consoleSystemMenu.power.restart.confirmSubtitle"),
       confirmLabel: t("consoleSystemMenu.power.restart.confirmLabel"),
-      tone: "bg-amber-500 hover:bg-amber-400 text-slate-950",
+      tone: "bg-amber-500 hover:bg-amber-400 text-slate-950"
     },
     shutdown: {
       title: t("consoleSystemMenu.power.shutdown.confirmTitle"),
       subtitle: t("consoleSystemMenu.power.shutdown.confirmSubtitle"),
       confirmLabel: t("consoleSystemMenu.power.shutdown.confirmLabel"),
-      tone: "bg-red-500 hover:bg-red-400 text-white",
-    },
+      tone: "bg-red-500 hover:bg-red-400 text-white"
+    }
   };
 
   return (
@@ -152,7 +152,7 @@ export const ConsoleSystemMenu: React.FC<ConsoleSystemMenuProps> = ({
             <div
               className="w-11 h-11 rounded-full overflow-hidden flex items-center justify-center border border-white/20 shrink-0"
               style={{
-                backgroundColor: activeProfile?.accent_color || "var(--console-accent, #38bdf8)",
+                backgroundColor: activeProfile?.accent_color || "var(--console-accent, #38bdf8)"
               }}
             >
               {avatarSrc ? (
@@ -220,12 +220,14 @@ export const ConsoleSystemMenu: React.FC<ConsoleSystemMenuProps> = ({
               <MenuRow
                 icon={
                   <RefreshCw
-                    className={`w-4 h-4 text-emerald-400 ${
-                      isRefreshing ? "animate-spin" : ""
-                    }`}
+                    className={`w-4 h-4 text-emerald-400 ${isRefreshing ? "animate-spin" : ""}`}
                   />
                 }
-                label={isRefreshing ? t("consoleSystemMenu.refreshLibraries.refreshing") : t("consoleSystemMenu.refreshLibraries.label")}
+                label={
+                  isRefreshing
+                    ? t("consoleSystemMenu.refreshLibraries.refreshing")
+                    : t("consoleSystemMenu.refreshLibraries.label")
+                }
                 subtitle={t("consoleSystemMenu.refreshLibraries.subtitle")}
                 disabled={isRefreshing}
                 onClick={() => {

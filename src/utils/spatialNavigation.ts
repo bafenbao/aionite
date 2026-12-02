@@ -7,7 +7,7 @@ const FOCUSABLE_SELECTOR = [
   'select:not([disabled]):not([data-gamepad-ignore="true"])',
   'textarea:not([disabled]):not([data-gamepad-ignore="true"])',
   '[role="button"]:not([aria-disabled="true"]):not([data-gamepad-ignore="true"])',
-  '[data-gamepad-focusable="true"]:not([data-gamepad-disabled="true"])',
+  '[data-gamepad-focusable="true"]:not([data-gamepad-disabled="true"])'
 ].join(", ");
 
 export function isElementVisible(el: HTMLElement): boolean {
@@ -31,13 +31,9 @@ export function isElementVisible(el: HTMLElement): boolean {
   return true;
 }
 
-export function getFocusableElementsInContainer(
-  container: HTMLElement | null
-): HTMLElement[] {
+export function getFocusableElementsInContainer(container: HTMLElement | null): HTMLElement[] {
   if (!container) return [];
-  const raw = Array.from(
-    container.querySelectorAll<HTMLElement>(FOCUSABLE_SELECTOR)
-  );
+  const raw = Array.from(container.querySelectorAll<HTMLElement>(FOCUSABLE_SELECTOR));
 
   const visible = raw.filter(isElementVisible);
 
@@ -52,9 +48,7 @@ export function getFocusableElementsInContainer(
       parent = parent.parentElement;
     }
     if (el.dataset.gamepadAtomic !== "true") {
-      const hasFocusableChild = visible.some(
-        (other) => other !== el && el.contains(other)
-      );
+      const hasFocusableChild = visible.some((other) => other !== el && el.contains(other));
       if (hasFocusableChild && el.tagName !== "BUTTON" && el.tagName !== "SELECT") {
         return false;
       }
@@ -76,7 +70,7 @@ function getMetrics(el: HTMLElement): BoxMetrics {
     el,
     rect,
     cx: rect.left + rect.width / 2,
-    cy: rect.top + rect.height / 2,
+    cy: rect.top + rect.height / 2
   };
 }
 
@@ -106,11 +100,9 @@ export function findNextSpatialElement(
 
     // Overlap along vertical and horizontal spans
     const vertOverlap =
-      Math.min(cur.rect.bottom, cand.rect.bottom) -
-      Math.max(cur.rect.top, cand.rect.top);
+      Math.min(cur.rect.bottom, cand.rect.bottom) - Math.max(cur.rect.top, cand.rect.top);
     const horizOverlap =
-      Math.min(cur.rect.right, cand.rect.right) -
-      Math.max(cur.rect.left, cand.rect.left);
+      Math.min(cur.rect.right, cand.rect.right) - Math.max(cur.rect.left, cand.rect.left);
 
     if (direction === "right") {
       if (dx <= 4) continue;
@@ -157,10 +149,7 @@ export function findNextSpatialElement(
       const perpDist =
         horizOverlap > 0
           ? Math.abs(dx) * 0.25
-          : Math.min(
-              Math.abs(cand.rect.left - cur.rect.left),
-              Math.abs(dx)
-            );
+          : Math.min(Math.abs(cand.rect.left - cur.rect.left), Math.abs(dx));
 
       const score = primaryDist * 2.4 + perpDist;
       if (!bestGeneral || score < bestGeneral.score) {
@@ -176,10 +165,7 @@ export function findNextSpatialElement(
       const perpDist =
         horizOverlap > 0
           ? Math.abs(dx) * 0.25
-          : Math.min(
-              Math.abs(cand.rect.left - cur.rect.left),
-              Math.abs(dx)
-            );
+          : Math.min(Math.abs(cand.rect.left - cur.rect.left), Math.abs(dx));
 
       const score = primaryDist * 2.4 + perpDist;
       if (!bestGeneral || score < bestGeneral.score) {
@@ -250,8 +236,8 @@ export function setReactInputValue(
     element instanceof HTMLTextAreaElement
       ? window.HTMLTextAreaElement.prototype
       : element instanceof HTMLSelectElement
-      ? window.HTMLSelectElement.prototype
-      : window.HTMLInputElement.prototype;
+        ? window.HTMLSelectElement.prototype
+        : window.HTMLInputElement.prototype;
 
   const descriptor = Object.getOwnPropertyDescriptor(proto, "value");
   if (descriptor && descriptor.set) {
@@ -281,9 +267,7 @@ export function stepRangeInput(
   const current = parseFloat(input.value || String(min));
 
   const next =
-    direction === "right"
-      ? Math.min(max, current + step)
-      : Math.max(min, current - step);
+    direction === "right" ? Math.min(max, current + step) : Math.max(min, current - step);
 
   // Avoid floating point precision artifacts
   const decimals = (String(baseStep).split(".")[1] || "").length;

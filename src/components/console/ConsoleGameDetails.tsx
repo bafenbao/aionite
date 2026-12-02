@@ -28,7 +28,7 @@ import {
   Flame,
   CircleDot,
   Sparkles,
-  FolderOpen,
+  FolderOpen
 } from "lucide-react";
 import { Game } from "../../types/game";
 import {
@@ -36,14 +36,14 @@ import {
   formatPlaytime,
   isVideoSrc,
   resolveGridCoverSrc,
-  resolveImageSrc,
+  resolveImageSrc
 } from "../../utils/image";
 import { formatLastPlayed, formatReleaseYear } from "../../utils/date";
 import { getSourceDisplayName } from "../../i18n";
 import {
   ALL_COMPLETION_STATUSES,
   CompletionStatus,
-  getEffectiveCompletionStatus,
+  getEffectiveCompletionStatus
 } from "../../utils/completionStatus";
 import { SteamDescription } from "../SteamDescription";
 import { HowLongToBeatWidget } from "../HowLongToBeatWidget";
@@ -55,12 +55,7 @@ import { PlatformIcon } from "../icons/PlatformIcons";
 import { UltrawideMediaStage } from "./UltrawideMediaStage";
 import { useGamepad } from "../../contexts/GamepadContext";
 import { ControllerGlyph } from "../gamepad/ControllerGlyph";
-import {
-  playBack,
-  playConfirm,
-  playLaunch,
-  playTabSwitch,
-} from "../../utils/consoleSounds";
+import { playBack, playConfirm, playLaunch, playTabSwitch } from "../../utils/consoleSounds";
 
 type DetailTab = "overview" | "achievements" | "trailers" | "news";
 
@@ -126,7 +121,7 @@ export const ConsoleGameDetails: React.FC<ConsoleGameDetailsProps> = ({
   onSelectSiblingGame,
   onTrailerActiveChange,
   onRequestHydrateGame,
-  isOverlayActive,
+  isOverlayActive
 }) => {
   const { t } = useTranslation();
   const { glyphProfile, isControllerActive, customBindings, nintendoSwap } = useGamepad();
@@ -147,7 +142,7 @@ export const ConsoleGameDetails: React.FC<ConsoleGameDetailsProps> = ({
   }>({
     main: game.hltb_main,
     extra: game.hltb_extra,
-    completionist: game.hltb_completionist,
+    completionist: game.hltb_completionist
   });
   const scrollPaneRef = useRef<HTMLDivElement>(null);
 
@@ -168,7 +163,7 @@ export const ConsoleGameDetails: React.FC<ConsoleGameDetailsProps> = ({
     setHltbData({
       main: game.hltb_main,
       extra: game.hltb_extra,
-      completionist: game.hltb_completionist,
+      completionist: game.hltb_completionist
     });
     if (scrollPaneRef.current) scrollPaneRef.current.scrollTop = 0;
 
@@ -191,7 +186,7 @@ export const ConsoleGameDetails: React.FC<ConsoleGameDetailsProps> = ({
           setLiveAchSummary({
             total_achievements: res.total_achievements,
             unlocked_achievements: res.unlocked_achievements,
-            is_perfect: res.is_perfect,
+            is_perfect: res.is_perfect
           });
         }
       })
@@ -199,7 +194,7 @@ export const ConsoleGameDetails: React.FC<ConsoleGameDetailsProps> = ({
 
     invoke<number>("get_game_current_players", {
       title: game.title,
-      appid: steamAppId,
+      appid: steamAppId
     })
       .then((count) => {
         if (!cancelled && typeof count === "number" && count > 0) {
@@ -216,7 +211,7 @@ export const ConsoleGameDetails: React.FC<ConsoleGameDetailsProps> = ({
             setHltbData({
               main: res.main_story_hours,
               extra: res.main_extra_hours,
-              completionist: res.completionist_hours,
+              completionist: res.completionist_hours
             });
           }
         })
@@ -238,7 +233,7 @@ export const ConsoleGameDetails: React.FC<ConsoleGameDetailsProps> = ({
     setHltbData({
       main: game.hltb_main,
       extra: game.hltb_extra,
-      completionist: game.hltb_completionist,
+      completionist: game.hltb_completionist
     });
   }, [game.hltb_main, game.hltb_extra, game.hltb_completionist]);
 
@@ -257,7 +252,7 @@ export const ConsoleGameDetails: React.FC<ConsoleGameDetailsProps> = ({
         const items = await invoke<SteamNewsItem[]>("get_game_news", {
           gameId: game.id,
           title: game.title,
-          appid: steamAppId ? String(steamAppId) : null,
+          appid: steamAppId ? String(steamAppId) : null
         });
         if (!cancelled) {
           setNewsItems(Array.isArray(items) ? items : []);
@@ -296,7 +291,7 @@ export const ConsoleGameDetails: React.FC<ConsoleGameDetailsProps> = ({
     Hunting: "consoleGameDetails.completion.statuses.Hunting",
     Beaten: "consoleGameDetails.completion.statuses.Beaten",
     Mastered: "consoleGameDetails.completion.statuses.Mastered",
-    Forgotten: "consoleGameDetails.completion.statuses.Forgotten",
+    Forgotten: "consoleGameDetails.completion.statuses.Forgotten"
   } as const satisfies Record<CompletionStatus, string>;
   const effectiveStatusLabel = t(completionStatusLabelKeys[effectiveStatus.status]);
 
@@ -321,7 +316,7 @@ export const ConsoleGameDetails: React.FC<ConsoleGameDetailsProps> = ({
     playTabSwitch();
     onUpdateGame({
       ...game,
-      completion_status: next,
+      completion_status: next
     });
   };
 
@@ -390,8 +385,7 @@ export const ConsoleGameDetails: React.FC<ConsoleGameDetailsProps> = ({
     };
   }, [isOverlayActive, selectedArticle, activeTab, game, isRunning, isLaunching]);
 
-  const heroBgRaw =
-    game.background_image || game.screenshots?.[0] || game.cover_image;
+  const heroBgRaw = game.background_image || game.screenshots?.[0] || game.cover_image;
   const heroBgSrc = resolveImageSrc(heroBgRaw);
   const heroBgIsVideo = isVideoSrc(heroBgRaw);
   const coverSrc = resolveGridCoverSrc(game.cover_image, 600);
@@ -430,15 +424,13 @@ export const ConsoleGameDetails: React.FC<ConsoleGameDetailsProps> = ({
           className="absolute inset-0"
           style={{
             background:
-              "linear-gradient(180deg, rgba(5,7,14,0.68) 0%, rgba(5,7,14,0.82) 38%, rgba(5,7,14,0.97) 100%)",
+              "linear-gradient(180deg, rgba(5,7,14,0.68) 0%, rgba(5,7,14,0.82) 38%, rgba(5,7,14,0.97) 100%)"
           }}
         />
       </div>
 
       {/* Tighter Centered Reading Layout (Balanced on both 16:9 TVs and 32:9 Odyssey G9 Neo) */}
-      <div
-        className="relative z-10 flex-1 min-h-0 flex flex-col w-full mx-auto px-6 sm:px-10 md:px-12 pt-5 pb-4 max-w-[1440px]"
-      >
+      <div className="relative z-10 flex-1 min-h-0 flex flex-col w-full mx-auto px-6 sm:px-10 md:px-12 pt-5 pb-4 max-w-[1440px]">
         {/* Top Navigation Row */}
         <header className="flex items-center justify-between gap-4 pb-4 shrink-0">
           <button
@@ -469,13 +461,17 @@ export const ConsoleGameDetails: React.FC<ConsoleGameDetailsProps> = ({
             {(
               [
                 { id: "overview", label: t("consoleGameDetails.tabs.overview"), icon: Info },
-                { id: "achievements", label: t("consoleGameDetails.tabs.achievements"), icon: Trophy },
+                {
+                  id: "achievements",
+                  label: t("consoleGameDetails.tabs.achievements"),
+                  icon: Trophy
+                },
                 {
                   id: "trailers",
                   label: t("consoleGameDetails.tabs.trailers", { count: trailers.length }),
-                  icon: Film,
+                  icon: Film
                 },
-                { id: "news", label: t("consoleGameDetails.tabs.news"), icon: Newspaper },
+                { id: "news", label: t("consoleGameDetails.tabs.news"), icon: Newspaper }
               ] as const
             ).map((tab) => {
               const Icon = tab.icon;
@@ -595,36 +591,49 @@ export const ConsoleGameDetails: React.FC<ConsoleGameDetailsProps> = ({
               {/* Desktop-Parity Inline Scores, Year, Platforms & Live Players */}
               <div className="flex flex-wrap items-center gap-x-4 gap-y-2 text-xs font-semibold text-white/85">
                 {game.user_rating ? (
-                  <span className="flex items-center gap-1 text-amber-300" title={t("consoleGameDetails.scores.userScore")}>
+                  <span
+                    className="flex items-center gap-1 text-amber-300"
+                    title={t("consoleGameDetails.scores.userScore")}
+                  >
                     <Star className="w-3.5 h-3.5 fill-amber-400 text-amber-400" />
                     <span>{game.user_rating}</span>
-                    <span className="text-[10px] text-white/45 font-normal">{t("consoleGameDetails.scores.user")}</span>
+                    <span className="text-[10px] text-white/45 font-normal">
+                      {t("consoleGameDetails.scores.user")}
+                    </span>
                   </span>
                 ) : null}
                 {game.community_score ? (
-                  <span className="flex items-center gap-1 text-sky-300" title={t("consoleGameDetails.scores.communityScore")}>
+                  <span
+                    className="flex items-center gap-1 text-sky-300"
+                    title={t("consoleGameDetails.scores.communityScore")}
+                  >
                     <Star className="w-3.5 h-3.5 fill-sky-400 text-sky-400" />
                     <span>{game.community_score}</span>
-                    <span className="text-[10px] text-white/45 font-normal">{t("consoleGameDetails.scores.community")}</span>
+                    <span className="text-[10px] text-white/45 font-normal">
+                      {t("consoleGameDetails.scores.community")}
+                    </span>
                   </span>
                 ) : null}
                 {game.critic_score ? (
-                  <span className="flex items-center gap-1 text-emerald-300" title={t("consoleGameDetails.scores.criticScore")}>
+                  <span
+                    className="flex items-center gap-1 text-emerald-300"
+                    title={t("consoleGameDetails.scores.criticScore")}
+                  >
                     <Star className="w-3.5 h-3.5 fill-emerald-400 text-emerald-400" />
                     <span>{game.critic_score}</span>
-                    <span className="text-[10px] text-white/45 font-normal">{t("consoleGameDetails.scores.critic")}</span>
+                    <span className="text-[10px] text-white/45 font-normal">
+                      {t("consoleGameDetails.scores.critic")}
+                    </span>
                   </span>
                 ) : null}
-                {releaseYear && (
-                  <span className="text-white/75 font-mono">{releaseYear}</span>
-                )}
+                {releaseYear && <span className="text-white/75 font-mono">{releaseYear}</span>}
                 {playerCount !== null && playerCount > 0 && (
                   <span className="flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-emerald-500/15 border border-emerald-400/25 text-emerald-300 text-[11px]">
                     <Users className="w-3 h-3" />
                     <span>
                       {t("consoleGameDetails.playingNow", {
                         count: playerCount,
-                        formattedCount: playerCount.toLocaleString(),
+                        formattedCount: playerCount.toLocaleString()
                       })}
                     </span>
                   </span>
@@ -664,7 +673,9 @@ export const ConsoleGameDetails: React.FC<ConsoleGameDetailsProps> = ({
                       >
                         <PlatformIcon platform={ver.source} className="w-3.5 h-3.5" />
                         <span>{getSourceDisplayName(ver.source, t)}</span>
-                        {ver.is_installed && <span className="opacity-75">• {t("consoleGameDetails.installed")}</span>}
+                        {ver.is_installed && (
+                          <span className="opacity-75">• {t("consoleGameDetails.installed")}</span>
+                        )}
                       </button>
                     );
                   })}
@@ -681,10 +692,8 @@ export const ConsoleGameDetails: React.FC<ConsoleGameDetailsProps> = ({
                   disabled={isRunning || isLaunching}
                   className="px-8 py-3.5 rounded-full font-extrabold text-sm flex items-center space-x-2.5 transition-all cursor-pointer shadow-xl hover:scale-[1.03] disabled:opacity-70"
                   style={{
-                    backgroundColor: isRunning
-                      ? "#10b981"
-                      : "var(--console-accent, #783efe)",
-                    color: "#ffffff",
+                    backgroundColor: isRunning ? "#10b981" : "var(--console-accent, #783efe)",
+                    color: "#ffffff"
                   }}
                 >
                   {game.is_installed ? (
@@ -696,10 +705,10 @@ export const ConsoleGameDetails: React.FC<ConsoleGameDetailsProps> = ({
                     {isRunning
                       ? t("consoleGameDetails.running")
                       : isLaunching
-                      ? t("consoleGameDetails.launching")
-                      : game.is_installed
-                      ? t("consoleGameDetails.playGame")
-                      : t("consoleGameDetails.installGame")}
+                        ? t("consoleGameDetails.launching")
+                        : game.is_installed
+                          ? t("consoleGameDetails.playGame")
+                          : t("consoleGameDetails.installGame")}
                   </span>
                 </button>
 
@@ -717,11 +726,13 @@ export const ConsoleGameDetails: React.FC<ConsoleGameDetailsProps> = ({
                   }`}
                 >
                   <Star
-                    className={`w-4 h-4 ${
-                      game.is_favorite ? "fill-amber-400 text-amber-400" : ""
-                    }`}
+                    className={`w-4 h-4 ${game.is_favorite ? "fill-amber-400 text-amber-400" : ""}`}
                   />
-                  <span>{game.is_favorite ? t("consoleGameDetails.favorited") : t("consoleGameDetails.favorite")}</span>
+                  <span>
+                    {game.is_favorite
+                      ? t("consoleGameDetails.favorited")
+                      : t("consoleGameDetails.favorite")}
+                  </span>
                 </button>
 
                 <button
@@ -748,9 +759,13 @@ export const ConsoleGameDetails: React.FC<ConsoleGameDetailsProps> = ({
                   {renderStatusIcon(effectiveStatus.iconName)}
                   <span>{effectiveStatusLabel}</span>
                   {effectiveStatus.isAuto ? (
-                    <span className="text-[10px] opacity-65 font-mono uppercase">{t("consoleGameDetails.completion.autoBadge")}</span>
+                    <span className="text-[10px] opacity-65 font-mono uppercase">
+                      {t("consoleGameDetails.completion.autoBadge")}
+                    </span>
                   ) : (
-                    <span className="text-[10px] opacity-65 font-mono uppercase">{t("consoleGameDetails.completion.manualBadge")}</span>
+                    <span className="text-[10px] opacity-65 font-mono uppercase">
+                      {t("consoleGameDetails.completion.manualBadge")}
+                    </span>
                   )}
                 </button>
               </div>
@@ -785,7 +800,10 @@ export const ConsoleGameDetails: React.FC<ConsoleGameDetailsProps> = ({
                           >
                             <img
                               src={src}
-                              alt={t("consoleGameDetails.screenshotAlt", { title: game.title, index: i + 1 })}
+                              alt={t("consoleGameDetails.screenshotAlt", {
+                                title: game.title,
+                                index: i + 1
+                              })}
                               loading="lazy"
                               className="w-full h-full object-cover"
                             />
@@ -829,9 +847,13 @@ export const ConsoleGameDetails: React.FC<ConsoleGameDetailsProps> = ({
                       {renderStatusIcon(effectiveStatus.iconName, "w-3 h-3")}
                       <span>{effectiveStatusLabel}</span>
                       {effectiveStatus.isAuto ? (
-                        <span className="text-[9px] opacity-65 font-mono">{t("consoleGameDetails.completion.autoBadge")}</span>
+                        <span className="text-[9px] opacity-65 font-mono">
+                          {t("consoleGameDetails.completion.autoBadge")}
+                        </span>
                       ) : (
-                        <span className="text-[9px] opacity-65 font-mono">{t("consoleGameDetails.completion.manualBadge")}</span>
+                        <span className="text-[9px] opacity-65 font-mono">
+                          {t("consoleGameDetails.completion.manualBadge")}
+                        </span>
                       )}
                     </span>
                   </div>
@@ -1037,9 +1059,7 @@ export const ConsoleGameDetails: React.FC<ConsoleGameDetailsProps> = ({
                         {item.feedlabel || t("consoleGameDetails.news")} •{" "}
                         {new Date(item.date * 1000).toLocaleDateString()}
                       </div>
-                      <h4 className="text-base font-bold text-white line-clamp-2">
-                        {item.title}
-                      </h4>
+                      <h4 className="text-base font-bold text-white line-clamp-2">{item.title}</h4>
                       <p className="text-xs text-white/65 line-clamp-3">
                         {item.contents.replace(/\[[^\]]+\]/g, "").replace(/<[^>]*>/g, "")}
                       </p>
@@ -1064,11 +1084,13 @@ export const ConsoleGameDetails: React.FC<ConsoleGameDetailsProps> = ({
                   size="xs"
                 />
               ) : (
-                <kbd className="px-1.5 py-0.5 rounded bg-white/15 font-mono text-[10px]">
-                  Enter
-                </kbd>
+                <kbd className="px-1.5 py-0.5 rounded bg-white/15 font-mono text-[10px]">Enter</kbd>
               )}
-              <span>{game.is_installed ? t("consoleGameDetails.hud.play") : t("consoleGameDetails.hud.install")}</span>
+              <span>
+                {game.is_installed
+                  ? t("consoleGameDetails.hud.play")
+                  : t("consoleGameDetails.hud.install")}
+              </span>
             </span>
             <span className="flex items-center gap-1.5">
               {isControllerActive ? (
@@ -1111,9 +1133,7 @@ export const ConsoleGameDetails: React.FC<ConsoleGameDetailsProps> = ({
                   size="xs"
                 />
               ) : (
-                <kbd className="px-1.5 py-0.5 rounded bg-white/15 font-mono text-[10px]">
-                  Esc
-                </kbd>
+                <kbd className="px-1.5 py-0.5 rounded bg-white/15 font-mono text-[10px]">Esc</kbd>
               )}
               <span>{t("consoleGameDetails.hud.back")}</span>
             </span>

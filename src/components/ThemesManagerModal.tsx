@@ -19,7 +19,7 @@ import {
   Loader2,
   RefreshCw,
   Monitor,
-  Tv,
+  Tv
 } from "lucide-react";
 import { ThemeInfo, ThemeMode } from "../types/themes";
 import { resolveImageSrc } from "../utils/image";
@@ -39,7 +39,7 @@ export const ThemesManagerModal: React.FC<ThemesManagerModalProps> = ({
   onClose,
   onThemeChanged,
   initialMode = "desktop",
-  activeAppMode = "desktop",
+  activeAppMode = "desktop"
 }) => {
   const { t } = useTranslation();
   const [themes, setThemes] = useState<ThemeInfo[]>([]);
@@ -86,7 +86,7 @@ export const ThemesManagerModal: React.FC<ThemesManagerModalProps> = ({
       const [list, currentActiveId, currentConsoleActiveId] = await Promise.all([
         invoke<ThemeInfo[]>("get_installed_themes"),
         invoke<string>("get_active_theme_id"),
-        invoke<string>("get_active_console_theme_id").catch(() => "console-default"),
+        invoke<string>("get_active_console_theme_id").catch(() => "console-default")
       ]);
       setThemes(list);
       setActiveThemeId(currentActiveId);
@@ -96,7 +96,10 @@ export const ThemesManagerModal: React.FC<ThemesManagerModalProps> = ({
       const modeThemes = list.filter((t) => getThemeMode(t) === targetMode);
       const targetActiveId = targetMode === "console" ? currentConsoleActiveId : currentActiveId;
       const current =
-        modeThemes.find((t) => t.manifest.id === targetActiveId) || modeThemes[0] || list[0] || null;
+        modeThemes.find((t) => t.manifest.id === targetActiveId) ||
+        modeThemes[0] ||
+        list[0] ||
+        null;
       setSelectedTheme(current);
       setActiveSlideIndex(0);
     } catch (err: any) {
@@ -137,9 +140,14 @@ export const ThemesManagerModal: React.FC<ThemesManagerModalProps> = ({
       }
       if (onThemeChanged) onThemeChanged(theme, mode);
       setSuccessMessage(
-        t(mode === "console" ? "themesManager.messages.appliedConsole" : "themesManager.messages.appliedDesktop", {
-          name: localizeBuiltinTheme(theme, t).manifest.name,
-        })
+        t(
+          mode === "console"
+            ? "themesManager.messages.appliedConsole"
+            : "themesManager.messages.appliedDesktop",
+          {
+            name: localizeBuiltinTheme(theme, t).manifest.name
+          }
+        )
       );
       setTimeout(() => setSuccessMessage(null), 3000);
       await loadThemes(mode);
@@ -160,10 +168,15 @@ export const ThemesManagerModal: React.FC<ThemesManagerModalProps> = ({
       const importedMode = getThemeMode(imported);
       setThemeModeTab(importedMode);
       setSuccessMessage(
-        t(importedMode === "console" ? "themesManager.messages.importedConsole" : "themesManager.messages.importedDesktop", {
-          name: imported.manifest.name,
-          version: imported.manifest.version,
-        })
+        t(
+          importedMode === "console"
+            ? "themesManager.messages.importedConsole"
+            : "themesManager.messages.importedDesktop",
+          {
+            name: imported.manifest.name,
+            version: imported.manifest.version
+          }
+        )
       );
       await loadThemes(importedMode);
       setSelectedTheme(imported);
@@ -192,7 +205,7 @@ export const ThemesManagerModal: React.FC<ThemesManagerModalProps> = ({
       const [updatedList, currentActiveId, currentConsoleActiveId] = await Promise.all([
         invoke<ThemeInfo[]>("get_installed_themes"),
         invoke<string>("get_active_theme_id"),
-        invoke<string>("get_active_console_theme_id").catch(() => "console-default"),
+        invoke<string>("get_active_console_theme_id").catch(() => "console-default")
       ]);
       setThemes(updatedList);
       setActiveThemeId(currentActiveId);
@@ -242,14 +255,14 @@ export const ThemesManagerModal: React.FC<ThemesManagerModalProps> = ({
       const json = JSON.stringify(configForm);
       await invoke("save_theme_config", {
         themeId: editingTheme.manifest.id,
-        configJson: json,
+        configJson: json
       });
 
       const mode = getThemeMode(editingTheme);
       // Update in local state
       const updatedTheme: ThemeInfo = {
         ...editingTheme,
-        config_values: configForm,
+        config_values: configForm
       };
 
       const isCurrentlyActiveForMode =
@@ -266,7 +279,9 @@ export const ThemesManagerModal: React.FC<ThemesManagerModalProps> = ({
 
       setEditingTheme(null);
       setSuccessMessage(
-        t("themesManager.messages.saved", { name: localizedEditingTheme?.manifest.name ?? editingTheme.manifest.name })
+        t("themesManager.messages.saved", {
+          name: localizedEditingTheme?.manifest.name ?? editingTheme.manifest.name
+        })
       );
       setTimeout(() => setSuccessMessage(null), 3000);
       await loadThemes(mode);
@@ -320,14 +335,14 @@ export const ThemesManagerModal: React.FC<ThemesManagerModalProps> = ({
             </div>
             <div>
               <div className="flex items-center space-x-2">
-                <h2 className="text-base font-bold text-white tracking-wide">{t("themesManager.title")}</h2>
+                <h2 className="text-base font-bold text-white tracking-wide">
+                  {t("themesManager.title")}
+                </h2>
                 <span className="text-[10px] px-2 py-0.5 rounded-full bg-white/10 text-zinc-300 font-mono">
                   {t("themesManager.themeCount", { count: themes.length })}
                 </span>
               </div>
-              <p className="text-xs text-zinc-400">
-                {t("themesManager.description")}
-              </p>
+              <p className="text-xs text-zinc-400">{t("themesManager.description")}</p>
             </div>
           </div>
 
@@ -452,7 +467,11 @@ export const ThemesManagerModal: React.FC<ThemesManagerModalProps> = ({
                 <Search className="w-3.5 h-3.5 text-zinc-500 absolute left-3 top-1/2 -translate-y-1/2" />
                 <input
                   type="text"
-                  placeholder={t(themeModeTab === "console" ? "themesManager.searchConsole" : "themesManager.searchDesktop")}
+                  placeholder={t(
+                    themeModeTab === "console"
+                      ? "themesManager.searchConsole"
+                      : "themesManager.searchDesktop"
+                  )}
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
                   className="w-full pl-8 pr-3 py-1.5 bg-white/5 border border-white/10 rounded-xl text-xs text-white placeholder-zinc-500 focus:outline-none theme-accent-focus"
@@ -506,7 +525,7 @@ export const ThemesManagerModal: React.FC<ThemesManagerModalProps> = ({
                         <div className="text-[10px] text-zinc-400 truncate">
                           {t("themesManager.byAuthor", {
                             author: theme.manifest.author,
-                            version: theme.manifest.version,
+                            version: theme.manifest.version
                           })}
                         </div>
                       </div>
@@ -514,7 +533,10 @@ export const ThemesManagerModal: React.FC<ThemesManagerModalProps> = ({
 
                     {/* Active Checkmark Pill */}
                     {isActive ? (
-                      <span className="w-5 h-5 rounded-full theme-accent-bg flex items-center justify-center text-white shrink-0 shadow-sm" title={t("themesManager.activeTheme")}>
+                      <span
+                        className="w-5 h-5 rounded-full theme-accent-bg flex items-center justify-center text-white shrink-0 shadow-sm"
+                        title={t("themesManager.activeTheme")}
+                      >
                         <Check className="w-3 h-3 stroke-[3]" />
                       </span>
                     ) : (
@@ -572,7 +594,10 @@ export const ThemesManagerModal: React.FC<ThemesManagerModalProps> = ({
                       )}
                     </div>
                     <div className="text-xs text-zinc-400 mt-0.5">
-                      {t("themesManager.createdBy")} <span className="text-zinc-200 font-medium">{selectedTheme.manifest.author}</span>
+                      {t("themesManager.createdBy")}{" "}
+                      <span className="text-zinc-200 font-medium">
+                        {selectedTheme.manifest.author}
+                      </span>
                     </div>
                     <p className="text-xs text-zinc-300 mt-2 max-w-2xl leading-relaxed">
                       {localizedSelectedTheme.manifest.description}
@@ -582,15 +607,16 @@ export const ThemesManagerModal: React.FC<ThemesManagerModalProps> = ({
 
                 {/* Actions */}
                 <div className="flex items-center space-x-2 shrink-0">
-                  {selectedTheme.manifest.settings && selectedTheme.manifest.settings.length > 0 && (
-                    <button
-                      onClick={() => handleOpenConfigEditor(selectedTheme)}
-                      className="px-3.5 py-2 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-white text-xs font-semibold flex items-center space-x-1.5 transition-all cursor-pointer"
-                    >
-                      <Sliders className="w-3.5 h-3.5 text-zinc-400" />
-                      <span>{t("themesManager.themeSettings")}</span>
-                    </button>
-                  )}
+                  {selectedTheme.manifest.settings &&
+                    selectedTheme.manifest.settings.length > 0 && (
+                      <button
+                        onClick={() => handleOpenConfigEditor(selectedTheme)}
+                        className="px-3.5 py-2 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-white text-xs font-semibold flex items-center space-x-1.5 transition-all cursor-pointer"
+                      >
+                        <Sliders className="w-3.5 h-3.5 text-zinc-400" />
+                        <span>{t("themesManager.themeSettings")}</span>
+                      </button>
+                    )}
 
                   {selectedTheme.manifest.id !==
                   (getThemeMode(selectedTheme) === "console"
@@ -602,7 +628,11 @@ export const ThemesManagerModal: React.FC<ThemesManagerModalProps> = ({
                     >
                       <Sparkles className="w-3.5 h-3.5" />
                       <span>
-                        {t(getThemeMode(selectedTheme) === "console" ? "themesManager.applyConsoleTheme" : "themesManager.applyTheme")}
+                        {t(
+                          getThemeMode(selectedTheme) === "console"
+                            ? "themesManager.applyConsoleTheme"
+                            : "themesManager.applyTheme"
+                        )}
                       </span>
                     </button>
                   ) : (
@@ -729,21 +759,35 @@ export const ThemesManagerModal: React.FC<ThemesManagerModalProps> = ({
                 </h5>
                 <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs">
                   <div>
-                    <span className="text-[10px] text-zinc-500 block">{t("themesManager.identifier")}</span>
+                    <span className="text-[10px] text-zinc-500 block">
+                      {t("themesManager.identifier")}
+                    </span>
                     <span className="font-mono text-zinc-200">{selectedTheme.manifest.id}</span>
                   </div>
                   <div>
-                    <span className="text-[10px] text-zinc-500 block">{t("themesManager.version")}</span>
-                    <span className="font-mono text-zinc-200">{selectedTheme.manifest.version}</span>
-                  </div>
-                  <div>
-                    <span className="text-[10px] text-zinc-500 block">{t("themesManager.stylesheet")}</span>
-                    <span className="font-mono text-zinc-200">{selectedTheme.manifest.css || "theme.css"}</span>
-                  </div>
-                  <div>
-                    <span className="text-[10px] text-zinc-500 block">{t("themesManager.settingsConfigurable")}</span>
+                    <span className="text-[10px] text-zinc-500 block">
+                      {t("themesManager.version")}
+                    </span>
                     <span className="font-mono text-zinc-200">
-                      {t("themesManager.optionCount", { count: selectedTheme.manifest.settings?.length || 0 })}
+                      {selectedTheme.manifest.version}
+                    </span>
+                  </div>
+                  <div>
+                    <span className="text-[10px] text-zinc-500 block">
+                      {t("themesManager.stylesheet")}
+                    </span>
+                    <span className="font-mono text-zinc-200">
+                      {selectedTheme.manifest.css || "theme.css"}
+                    </span>
+                  </div>
+                  <div>
+                    <span className="text-[10px] text-zinc-500 block">
+                      {t("themesManager.settingsConfigurable")}
+                    </span>
+                    <span className="font-mono text-zinc-200">
+                      {t("themesManager.optionCount", {
+                        count: selectedTheme.manifest.settings?.length || 0
+                      })}
                     </span>
                   </div>
                 </div>
@@ -796,7 +840,9 @@ export const ThemesManagerModal: React.FC<ThemesManagerModalProps> = ({
                 <Sliders className="w-5 h-5 theme-accent-text" />
                 <div>
                   <h3 className="text-sm font-bold text-white">
-                    {t("themesManager.customizeTitle", { name: localizedEditingTheme.manifest.name })}
+                    {t("themesManager.customizeTitle", {
+                      name: localizedEditingTheme.manifest.name
+                    })}
                   </h3>
                   <p className="text-[11px] text-zinc-400">
                     {t("themesManager.customizeDescription")}
@@ -836,7 +882,9 @@ export const ThemesManagerModal: React.FC<ThemesManagerModalProps> = ({
                           : "bg-white/5 hover:bg-white/10 text-zinc-400 hover:text-white border border-white/5"
                       }`}
                     >
-                      {cat === "All" ? t("themesManager.all") : localizeBuiltinThemeCategory(editingTheme, cat, t)}
+                      {cat === "All"
+                        ? t("themesManager.all")
+                        : localizeBuiltinThemeCategory(editingTheme, cat, t)}
                     </button>
                   ))}
                 </div>
@@ -852,10 +900,15 @@ export const ThemesManagerModal: React.FC<ThemesManagerModalProps> = ({
                 })
                 .map((setting) => {
                   const currentVal = configForm[setting.id];
-                  const originalSetting = editingTheme.manifest.settings?.find((item) => item.id === setting.id) ?? setting;
+                  const originalSetting =
+                    editingTheme.manifest.settings?.find((item) => item.id === setting.id) ??
+                    setting;
 
                   return (
-                    <div key={setting.id} className="space-y-1.5 p-3 rounded-xl bg-white/[0.03] border border-white/5">
+                    <div
+                      key={setting.id}
+                      className="space-y-1.5 p-3 rounded-xl bg-white/[0.03] border border-white/5"
+                    >
                       <div>
                         <label className="text-xs font-semibold text-zinc-200 block">
                           {setting.label}
@@ -867,110 +920,112 @@ export const ThemesManagerModal: React.FC<ThemesManagerModalProps> = ({
                         )}
                       </div>
 
-                    {setting.type === "boolean" && (
-                      <button
-                        type="button"
-                        onClick={() =>
-                          setConfigForm((prev) => ({
-                            ...prev,
-                            [setting.id]: !Boolean(currentVal),
-                          }))
-                        }
-                        className={`w-full py-2 px-3 rounded-lg border text-xs font-medium flex items-center justify-between transition-colors cursor-pointer ${
-                          currentVal
-                            ? "theme-accent-subtle-bg theme-accent-subtle-border text-white"
-                            : "bg-white/5 border-white/10 text-zinc-400 hover:text-white"
-                        }`}
-                      >
-                        <span>{currentVal ? t("themesManager.enabled") : t("themesManager.disabled")}</span>
-                        {currentVal && <Check className="w-3.5 h-3.5 theme-accent-text" />}
-                      </button>
-                    )}
+                      {setting.type === "boolean" && (
+                        <button
+                          type="button"
+                          onClick={() =>
+                            setConfigForm((prev) => ({
+                              ...prev,
+                              [setting.id]: !Boolean(currentVal)
+                            }))
+                          }
+                          className={`w-full py-2 px-3 rounded-lg border text-xs font-medium flex items-center justify-between transition-colors cursor-pointer ${
+                            currentVal
+                              ? "theme-accent-subtle-bg theme-accent-subtle-border text-white"
+                              : "bg-white/5 border-white/10 text-zinc-400 hover:text-white"
+                          }`}
+                        >
+                          <span>
+                            {currentVal ? t("themesManager.enabled") : t("themesManager.disabled")}
+                          </span>
+                          {currentVal && <Check className="w-3.5 h-3.5 theme-accent-text" />}
+                        </button>
+                      )}
 
-                    {setting.type === "select" && setting.options && (
-                      <div className="grid grid-cols-1 sm:grid-cols-3 gap-1.5">
-                        {setting.options.map((opt, optionIndex) => (
-                          <button
-                            key={originalSetting.options?.[optionIndex] ?? opt}
-                            type="button"
-                            onClick={() =>
+                      {setting.type === "select" && setting.options && (
+                        <div className="grid grid-cols-1 sm:grid-cols-3 gap-1.5">
+                          {setting.options.map((opt, optionIndex) => (
+                            <button
+                              key={originalSetting.options?.[optionIndex] ?? opt}
+                              type="button"
+                              onClick={() =>
+                                setConfigForm((prev) => ({
+                                  ...prev,
+                                  [setting.id]: originalSetting.options?.[optionIndex] ?? opt
+                                }))
+                              }
+                              className={`py-1.5 px-2 rounded-lg border text-[11px] font-medium truncate transition-colors cursor-pointer ${
+                                currentVal === (originalSetting.options?.[optionIndex] ?? opt)
+                                  ? "bg-white text-zinc-950 border-white font-bold"
+                                  : "bg-white/5 border-white/10 text-zinc-300 hover:bg-white/10"
+                              }`}
+                            >
+                              {opt}
+                            </button>
+                          ))}
+                        </div>
+                      )}
+
+                      {setting.type === "color" && (
+                        <div className="flex items-center space-x-2">
+                          <input
+                            type="color"
+                            value={currentVal || "#783efe"}
+                            onChange={(e) =>
                               setConfigForm((prev) => ({
                                 ...prev,
-                                [setting.id]: originalSetting.options?.[optionIndex] ?? opt,
+                                [setting.id]: e.target.value
                               }))
                             }
-                            className={`py-1.5 px-2 rounded-lg border text-[11px] font-medium truncate transition-colors cursor-pointer ${
-                              currentVal === (originalSetting.options?.[optionIndex] ?? opt)
-                                ? "bg-white text-zinc-950 border-white font-bold"
-                                : "bg-white/5 border-white/10 text-zinc-300 hover:bg-white/10"
-                            }`}
-                          >
-                            {opt}
-                          </button>
-                        ))}
-                      </div>
-                    )}
+                            className="w-8 h-8 rounded-lg cursor-pointer bg-transparent border-0"
+                          />
+                          <input
+                            type="text"
+                            value={currentVal || "#783efe"}
+                            onChange={(e) =>
+                              setConfigForm((prev) => ({
+                                ...prev,
+                                [setting.id]: e.target.value
+                              }))
+                            }
+                            className="flex-1 px-3 py-1.5 bg-black/40 border border-white/10 rounded-lg text-xs font-mono text-zinc-200 focus:outline-none theme-accent-focus"
+                          />
+                        </div>
+                      )}
 
-                    {setting.type === "color" && (
-                      <div className="flex items-center space-x-2">
+                      {setting.type === "number" && (
                         <input
-                          type="color"
-                          value={currentVal || "#783efe"}
+                          type="number"
+                          min={setting.min}
+                          max={setting.max}
+                          step={setting.step || 1}
+                          value={currentVal ?? setting.default ?? 0}
                           onChange={(e) =>
                             setConfigForm((prev) => ({
                               ...prev,
-                              [setting.id]: e.target.value,
+                              [setting.id]: Number(e.target.value)
                             }))
                           }
-                          className="w-8 h-8 rounded-lg cursor-pointer bg-transparent border-0"
+                          className="w-full px-3 py-1.5 bg-black/40 border border-white/10 rounded-lg text-xs font-mono text-white focus:outline-none theme-accent-focus"
                         />
+                      )}
+
+                      {setting.type === "text" && (
                         <input
                           type="text"
-                          value={currentVal || "#783efe"}
+                          value={currentVal || ""}
                           onChange={(e) =>
                             setConfigForm((prev) => ({
                               ...prev,
-                              [setting.id]: e.target.value,
+                              [setting.id]: e.target.value
                             }))
                           }
-                          className="flex-1 px-3 py-1.5 bg-black/40 border border-white/10 rounded-lg text-xs font-mono text-zinc-200 focus:outline-none theme-accent-focus"
+                          className="w-full px-3 py-1.5 bg-black/40 border border-white/10 rounded-lg text-xs text-white focus:outline-none theme-accent-focus"
                         />
-                      </div>
-                    )}
-
-                    {setting.type === "number" && (
-                      <input
-                        type="number"
-                        min={setting.min}
-                        max={setting.max}
-                        step={setting.step || 1}
-                        value={currentVal ?? setting.default ?? 0}
-                        onChange={(e) =>
-                          setConfigForm((prev) => ({
-                            ...prev,
-                            [setting.id]: Number(e.target.value),
-                          }))
-                        }
-                        className="w-full px-3 py-1.5 bg-black/40 border border-white/10 rounded-lg text-xs font-mono text-white focus:outline-none theme-accent-focus"
-                      />
-                    )}
-
-                    {setting.type === "text" && (
-                      <input
-                        type="text"
-                        value={currentVal || ""}
-                        onChange={(e) =>
-                          setConfigForm((prev) => ({
-                            ...prev,
-                            [setting.id]: e.target.value,
-                          }))
-                        }
-                        className="w-full px-3 py-1.5 bg-black/40 border border-white/10 rounded-lg text-xs text-white focus:outline-none theme-accent-focus"
-                      />
-                    )}
-                  </div>
-                );
-              })}
+                      )}
+                    </div>
+                  );
+                })}
             </div>
 
             {/* Footer Buttons */}

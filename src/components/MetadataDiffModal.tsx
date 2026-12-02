@@ -36,7 +36,7 @@ export const MetadataDiffModal: React.FC<MetadataDiffModalProps> = ({
   onClose,
   currentGame,
   incoming,
-  onApply,
+  onApply
 }) => {
   const { t } = useTranslation();
   // Pre-select all fields that have incoming data by default
@@ -49,8 +49,10 @@ export const MetadataDiffModal: React.FC<MetadataDiffModalProps> = ({
     if (incoming.release_date) init.release_date = true;
     if (incoming.genres && incoming.genres.length > 0) init.genres = true;
     if (incoming.features && incoming.features.length > 0) init.features = true;
-    if (incoming.critic_score !== undefined && incoming.critic_score !== null) init.critic_score = true;
-    if (incoming.community_score !== undefined && incoming.community_score !== null) init.community_score = true;
+    if (incoming.critic_score !== undefined && incoming.critic_score !== null)
+      init.critic_score = true;
+    if (incoming.community_score !== undefined && incoming.community_score !== null)
+      init.community_score = true;
     if (incoming.age_rating) init.age_rating = true;
     if (incoming.series) init.series = true;
     if (incoming.cover_image) init.cover_image = true;
@@ -81,7 +83,7 @@ export const MetadataDiffModal: React.FC<MetadataDiffModalProps> = ({
       "series",
       "cover_image",
       "background_image",
-      "links",
+      "links"
     ];
     for (const k of keys) {
       if ((incoming as any)[k] !== undefined && (incoming as any)[k] !== null) {
@@ -94,18 +96,25 @@ export const MetadataDiffModal: React.FC<MetadataDiffModalProps> = ({
   const handleApplyClick = () => {
     const applied: Partial<Game> = {};
     if (selectedFields.title && incoming.title) applied.title = incoming.title;
-    if (selectedFields.description && incoming.description) applied.description = incoming.description;
+    if (selectedFields.description && incoming.description)
+      applied.description = incoming.description;
     if (selectedFields.developer && incoming.developer) applied.developer = incoming.developer;
     if (selectedFields.publisher && incoming.publisher) applied.publisher = incoming.publisher;
-    if (selectedFields.release_date && incoming.release_date) applied.release_date = incoming.release_date;
+    if (selectedFields.release_date && incoming.release_date)
+      applied.release_date = incoming.release_date;
     if (selectedFields.genres && incoming.genres.length > 0) applied.genres = incoming.genres;
-    if (selectedFields.features && incoming.features.length > 0) applied.features = incoming.features;
-    if (selectedFields.critic_score && incoming.critic_score !== undefined) applied.critic_score = incoming.critic_score;
-    if (selectedFields.community_score && incoming.community_score !== undefined) applied.community_score = incoming.community_score;
+    if (selectedFields.features && incoming.features.length > 0)
+      applied.features = incoming.features;
+    if (selectedFields.critic_score && incoming.critic_score !== undefined)
+      applied.critic_score = incoming.critic_score;
+    if (selectedFields.community_score && incoming.community_score !== undefined)
+      applied.community_score = incoming.community_score;
     if (selectedFields.age_rating && incoming.age_rating) applied.age_rating = incoming.age_rating;
     if (selectedFields.series && incoming.series) applied.series = incoming.series;
-    if (selectedFields.cover_image && incoming.cover_image) applied.cover_image = incoming.cover_image;
-    if (selectedFields.background_image && incoming.background_image) applied.background_image = incoming.background_image;
+    if (selectedFields.cover_image && incoming.cover_image)
+      applied.cover_image = incoming.cover_image;
+    if (selectedFields.background_image && incoming.background_image)
+      applied.background_image = incoming.background_image;
     if (selectedFields.links && incoming.links.length > 0) {
       // Merge unique links
       const existing = currentGame.links || [];
@@ -146,9 +155,7 @@ export const MetadataDiffModal: React.FC<MetadataDiffModalProps> = ({
                   {incoming.provider}
                 </span>
               </h2>
-              <p className="text-xs text-zinc-400">
-                {t("metadataDiff.description")}
-              </p>
+              <p className="text-xs text-zinc-400">{t("metadataDiff.description")}</p>
             </div>
           </div>
 
@@ -249,7 +256,11 @@ export const MetadataDiffModal: React.FC<MetadataDiffModalProps> = ({
               label={t("metadataDiff.fields.criticScore")}
               checked={!!selectedFields.critic_score}
               onToggle={() => toggleField("critic_score")}
-              current={currentGame.critic_score !== undefined && currentGame.critic_score !== null ? `${currentGame.critic_score}/100` : "—"}
+              current={
+                currentGame.critic_score !== undefined && currentGame.critic_score !== null
+                  ? `${currentGame.critic_score}/100`
+                  : "—"
+              }
               incoming={`${incoming.critic_score}/100`}
             />
           )}
@@ -260,7 +271,11 @@ export const MetadataDiffModal: React.FC<MetadataDiffModalProps> = ({
               label={t("metadataDiff.fields.communityScore")}
               checked={!!selectedFields.community_score}
               onToggle={() => toggleField("community_score")}
-              current={currentGame.community_score !== undefined && currentGame.community_score !== null ? `${currentGame.community_score}%` : "—"}
+              current={
+                currentGame.community_score !== undefined && currentGame.community_score !== null
+                  ? `${currentGame.community_score}%`
+                  : "—"
+              }
               incoming={`${incoming.community_score}%`}
             />
           )}
@@ -271,7 +286,11 @@ export const MetadataDiffModal: React.FC<MetadataDiffModalProps> = ({
               label={t("metadataDiff.fields.genres")}
               checked={!!selectedFields.genres}
               onToggle={() => toggleField("genres")}
-              current={currentGame.genres && currentGame.genres.length > 0 ? currentGame.genres.join(", ") : "—"}
+              current={
+                currentGame.genres && currentGame.genres.length > 0
+                  ? currentGame.genres.join(", ")
+                  : "—"
+              }
               incoming={incoming.genres.join(", ")}
             />
           )}
@@ -282,7 +301,11 @@ export const MetadataDiffModal: React.FC<MetadataDiffModalProps> = ({
               label={t("metadataDiff.fields.features")}
               checked={!!selectedFields.features}
               onToggle={() => toggleField("features")}
-              current={currentGame.features && currentGame.features.length > 0 ? currentGame.features.join(", ") : "—"}
+              current={
+                currentGame.features && currentGame.features.length > 0
+                  ? currentGame.features.join(", ")
+                  : "—"
+              }
               incoming={incoming.features.join(", ")}
             />
           )}
@@ -302,19 +325,29 @@ export const MetadataDiffModal: React.FC<MetadataDiffModalProps> = ({
                     onClick={(e) => e.stopPropagation()}
                     className="w-4 h-4 rounded bg-white/10 border-white/20 accent-[var(--app-accent-color)] cursor-pointer"
                   />
-                  <span>{t("metadataDiff.descriptionChars", { count: incoming.description.length })}</span>
+                  <span>
+                    {t("metadataDiff.descriptionChars", { count: incoming.description.length })}
+                  </span>
                 </div>
                 <span className="text-[10px] text-zinc-400">
-                  {selectedFields.description ? t("metadataDiff.applyingDescription") : t("metadataDiff.keepingExisting")}
+                  {selectedFields.description
+                    ? t("metadataDiff.applyingDescription")
+                    : t("metadataDiff.keepingExisting")}
                 </span>
               </div>
               <div className="grid grid-cols-2 gap-3 text-xs">
                 <div className="p-2.5 bg-black/30 rounded-lg border border-white/5 max-h-36 overflow-y-auto text-zinc-400 leading-relaxed">
-                  <div className="text-[10px] font-bold uppercase text-zinc-500 mb-1">{t("metadataDiff.current")}</div>
-                  {currentGame.description || <span className="italic text-zinc-600">{t("metadataDiff.noDescription")}</span>}
+                  <div className="text-[10px] font-bold uppercase text-zinc-500 mb-1">
+                    {t("metadataDiff.current")}
+                  </div>
+                  {currentGame.description || (
+                    <span className="italic text-zinc-600">{t("metadataDiff.noDescription")}</span>
+                  )}
                 </div>
                 <div className="p-2.5 theme-accent-subtle-bg rounded-lg border border-[var(--app-accent-color)]/20 max-h-36 overflow-y-auto text-zinc-200 leading-relaxed">
-                  <div className="text-[10px] font-bold uppercase theme-accent-text mb-1">{t("metadataDiff.incomingProvider", { provider: incoming.provider })}</div>
+                  <div className="text-[10px] font-bold uppercase theme-accent-text mb-1">
+                    {t("metadataDiff.incomingProvider", { provider: incoming.provider })}
+                  </div>
                   {incoming.description}
                 </div>
               </div>
@@ -329,8 +362,8 @@ export const MetadataDiffModal: React.FC<MetadataDiffModalProps> = ({
                 !incoming.cover_image
                   ? "bg-white/[0.02] border-white/5 opacity-70 cursor-default"
                   : selectedFields.cover_image
-                  ? "theme-accent-subtle-bg border border-[var(--app-accent-color)]/40 text-white cursor-pointer"
-                  : "bg-white/[0.02] border-white/5 text-zinc-400 opacity-60 cursor-pointer"
+                    ? "theme-accent-subtle-bg border border-[var(--app-accent-color)]/40 text-white cursor-pointer"
+                    : "bg-white/[0.02] border-white/5 text-zinc-400 opacity-60 cursor-pointer"
               }`}
             >
               <div className="flex items-center justify-between">
@@ -350,12 +383,14 @@ export const MetadataDiffModal: React.FC<MetadataDiffModalProps> = ({
                     {!incoming.cover_image
                       ? t("metadataDiff.noCoverProvider", { provider: incoming.provider })
                       : selectedFields.cover_image
-                      ? t("metadataDiff.applyingCover")
-                      : t("metadataDiff.keepingCover")}
+                        ? t("metadataDiff.applyingCover")
+                        : t("metadataDiff.keepingCover")}
                   </span>
                   {incoming.cover_image && (
                     <span className="text-[10px] font-medium px-2 py-0.5 rounded-full shrink-0 bg-white/5 border border-white/10">
-                      {selectedFields.cover_image ? t("metadataDiff.replace") : t("metadataDiff.keepOld")}
+                      {selectedFields.cover_image
+                        ? t("metadataDiff.replace")
+                        : t("metadataDiff.keepOld")}
                     </span>
                   )}
                 </div>
@@ -380,12 +415,18 @@ export const MetadataDiffModal: React.FC<MetadataDiffModalProps> = ({
                       />
                     )
                   ) : (
-                    <div className="w-14 h-20 bg-white/5 rounded flex items-center justify-center text-[10px] text-zinc-600">{t("metadataDiff.none")}</div>
+                    <div className="w-14 h-20 bg-white/5 rounded flex items-center justify-center text-[10px] text-zinc-600">
+                      {t("metadataDiff.none")}
+                    </div>
                   )}
                   <div className="min-w-0">
-                    <span className="text-xs text-zinc-300 font-medium block">{t("metadataDiff.currentCover")}</span>
+                    <span className="text-xs text-zinc-300 font-medium block">
+                      {t("metadataDiff.currentCover")}
+                    </span>
                     <span className="text-[10px] text-zinc-500 block truncate">
-                      {currentGame.cover_image ? t("metadataDiff.activeArtwork") : t("metadataDiff.empty")}
+                      {currentGame.cover_image
+                        ? t("metadataDiff.activeArtwork")
+                        : t("metadataDiff.empty")}
                     </span>
                   </div>
                 </div>
@@ -425,9 +466,13 @@ export const MetadataDiffModal: React.FC<MetadataDiffModalProps> = ({
                     </div>
                   )}
                   <div className="min-w-0">
-                    <span className="text-xs font-semibold theme-accent-text block">{t("metadataDiff.incomingCover")}</span>
+                    <span className="text-xs font-semibold theme-accent-text block">
+                      {t("metadataDiff.incomingCover")}
+                    </span>
                     <span className="text-[10px] text-[var(--app-accent-color)]/80 block truncate">
-                      {incoming.cover_image ? t("metadataDiff.fromProvider", { provider: incoming.provider }) : t("metadataDiff.notAvailable")}
+                      {incoming.cover_image
+                        ? t("metadataDiff.fromProvider", { provider: incoming.provider })
+                        : t("metadataDiff.notAvailable")}
                     </span>
                   </div>
                 </div>
@@ -443,8 +488,8 @@ export const MetadataDiffModal: React.FC<MetadataDiffModalProps> = ({
                 !incoming.background_image
                   ? "bg-white/[0.02] border-white/5 opacity-70 cursor-default"
                   : selectedFields.background_image
-                  ? "theme-accent-subtle-bg border border-[var(--app-accent-color)]/30 text-white cursor-pointer"
-                  : "bg-white/[0.02] border-white/5 text-zinc-400 opacity-60 cursor-pointer"
+                    ? "theme-accent-subtle-bg border border-[var(--app-accent-color)]/30 text-white cursor-pointer"
+                    : "bg-white/[0.02] border-white/5 text-zinc-400 opacity-60 cursor-pointer"
               }`}
             >
               <div className="flex items-center justify-between">
@@ -464,12 +509,14 @@ export const MetadataDiffModal: React.FC<MetadataDiffModalProps> = ({
                     {!incoming.background_image
                       ? t("metadataDiff.noHeroProvider", { provider: incoming.provider })
                       : selectedFields.background_image
-                      ? t("metadataDiff.applyingHero")
-                      : t("metadataDiff.keepingHero")}
+                        ? t("metadataDiff.applyingHero")
+                        : t("metadataDiff.keepingHero")}
                   </span>
                   {incoming.background_image && (
                     <span className="text-[10px] font-medium px-2 py-0.5 rounded-full shrink-0 bg-white/5 border border-white/10">
-                      {selectedFields.background_image ? t("metadataDiff.replace") : t("metadataDiff.keepOld")}
+                      {selectedFields.background_image
+                        ? t("metadataDiff.replace")
+                        : t("metadataDiff.keepOld")}
                     </span>
                   )}
                 </div>
@@ -483,12 +530,18 @@ export const MetadataDiffModal: React.FC<MetadataDiffModalProps> = ({
                       className="w-24 h-14 object-cover rounded shadow"
                     />
                   ) : (
-                    <div className="w-24 h-14 bg-white/5 rounded flex items-center justify-center text-[10px] text-zinc-600">{t("metadataDiff.none")}</div>
+                    <div className="w-24 h-14 bg-white/5 rounded flex items-center justify-center text-[10px] text-zinc-600">
+                      {t("metadataDiff.none")}
+                    </div>
                   )}
                   <div className="min-w-0">
-                    <span className="text-xs text-zinc-300 font-medium block">{t("metadataDiff.currentHero")}</span>
+                    <span className="text-xs text-zinc-300 font-medium block">
+                      {t("metadataDiff.currentHero")}
+                    </span>
                     <span className="text-[10px] text-zinc-500 block truncate">
-                      {currentGame.background_image ? t("metadataDiff.activeBackground") : t("metadataDiff.empty")}
+                      {currentGame.background_image
+                        ? t("metadataDiff.activeBackground")
+                        : t("metadataDiff.empty")}
                     </span>
                   </div>
                 </div>
@@ -517,9 +570,13 @@ export const MetadataDiffModal: React.FC<MetadataDiffModalProps> = ({
                     </div>
                   )}
                   <div className="min-w-0">
-                    <span className="text-xs font-semibold theme-accent-text block">{t("metadataDiff.incomingHero")}</span>
+                    <span className="text-xs font-semibold theme-accent-text block">
+                      {t("metadataDiff.incomingHero")}
+                    </span>
                     <span className="text-[10px] text-[var(--app-accent-color)]/80 block truncate">
-                      {incoming.background_image ? t("metadataDiff.fromProvider", { provider: incoming.provider }) : t("metadataDiff.notAvailable")}
+                      {incoming.background_image
+                        ? t("metadataDiff.fromProvider", { provider: incoming.provider })
+                        : t("metadataDiff.notAvailable")}
                     </span>
                   </div>
                 </div>
@@ -530,9 +587,7 @@ export const MetadataDiffModal: React.FC<MetadataDiffModalProps> = ({
 
         {/* Footer */}
         <div className="px-6 py-4 border-t border-white/10 bg-white/[0.02] flex items-center justify-between">
-          <span className="text-xs text-zinc-400">
-            {t("metadataDiff.footerDescription")}
-          </span>
+          <span className="text-xs text-zinc-400">{t("metadataDiff.footerDescription")}</span>
           <div className="flex items-center space-x-2.5">
             <button
               onClick={onClose}
@@ -586,10 +641,14 @@ const DiffRow: React.FC<DiffRowProps> = ({ label, checked, onToggle, current, in
 
       <div className="flex-1 grid grid-cols-2 gap-4 text-xs">
         <div className="truncate text-zinc-400">
-          <span className="text-[10px] text-zinc-600 uppercase font-mono mr-1.5">{t("metadataDiff.old")}:</span>
+          <span className="text-[10px] text-zinc-600 uppercase font-mono mr-1.5">
+            {t("metadataDiff.old")}:
+          </span>
           {current}
         </div>
-        <div className={`truncate font-medium flex items-center space-x-1 ${checked ? "theme-accent-text" : "text-zinc-400"}`}>
+        <div
+          className={`truncate font-medium flex items-center space-x-1 ${checked ? "theme-accent-text" : "text-zinc-400"}`}
+        >
           <ArrowRight className="w-3 h-3 theme-accent-text shrink-0" />
           <span className="truncate">{incoming}</span>
         </div>

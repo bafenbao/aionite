@@ -24,7 +24,7 @@ export const HowLongToBeatWidget: React.FC<HowLongToBeatWidgetProps> = ({
   mainExtraHours,
   completionistHours,
   isLoading,
-  layoutMode = "wide",
+  layoutMode = "wide"
 }) => {
   const { t } = useTranslation();
   const main = mainStoryHours || 0;
@@ -42,20 +42,20 @@ export const HowLongToBeatWidget: React.FC<HowLongToBeatWidgetProps> = ({
       key: "main",
       label: t("howLongToBeat.mainStory"),
       value: formatHours(mainStoryHours, t),
-      color: "bg-cyan-400",
+      color: "bg-cyan-400"
     },
     {
       key: "extra",
       label: t("howLongToBeat.mainExtra"),
       value: formatHours(mainExtraHours, t),
-      color: "bg-blue-600",
+      color: "bg-blue-600"
     },
     {
       key: "complete",
       label: t("howLongToBeat.completionist"),
       value: formatHours(completionistHours, t),
-      color: "bg-emerald-500",
-    },
+      color: "bg-emerald-500"
+    }
   ];
 
   return (
@@ -87,7 +87,9 @@ export const HowLongToBeatWidget: React.FC<HowLongToBeatWidgetProps> = ({
         <div
           style={{ width: `${completePct}%` }}
           className="bg-emerald-500 transition-all duration-500 rounded-r-full shadow-sm"
-          title={t("howLongToBeat.completionistTitle", { duration: formatHours(completionistHours, t) })}
+          title={t("howLongToBeat.completionistTitle", {
+            duration: formatHours(completionistHours, t)
+          })}
         />
       </div>
 

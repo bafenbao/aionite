@@ -17,7 +17,7 @@ import {
   Shield,
   HardDrive,
   Info,
-  Sliders,
+  Sliders
 } from "lucide-react";
 
 interface CloudSyncSettingsCardProps {
@@ -29,7 +29,7 @@ interface CloudSyncSettingsCardProps {
 export const CloudSyncSettingsCard: React.FC<CloudSyncSettingsCardProps> = ({
   onReloadGames,
   config,
-  onSaveConfig,
+  onSaveConfig
 }) => {
   const { t } = useTranslation();
   const [status, setStatusMessage] = useState<CloudSyncStatus | null>(null);
@@ -103,20 +103,21 @@ export const CloudSyncSettingsCard: React.FC<CloudSyncSettingsCardProps> = ({
         setIsLoading(true);
         const updated = await invoke<CloudSyncStatus>("configure_cloud_sync", {
           folderPath: selected,
-          enabled: true,
+          enabled: true
         });
         setStatusMessage(updated);
         const p = await invoke<PeerDeviceInfo[]>("get_sync_peer_devices");
         setPeers(p || []);
         setFeedback({
           type: "success",
-          text: t("cloudSyncSettings.feedback.folderSet", { path: selected }),
+          text: t("cloudSyncSettings.feedback.folderSet", { path: selected })
         });
       }
     } catch (err: any) {
       setFeedback({
         type: "error",
-        text: typeof err === "string" ? err : err.message || t("cloudSyncSettings.errors.selectFolder"),
+        text:
+          typeof err === "string" ? err : err.message || t("cloudSyncSettings.errors.selectFolder")
       });
     } finally {
       setIsLoading(false);
@@ -134,17 +135,20 @@ export const CloudSyncSettingsCard: React.FC<CloudSyncSettingsCardProps> = ({
     try {
       const updated = await invoke<CloudSyncStatus>("configure_cloud_sync", {
         folderPath: status?.folder_path || null,
-        enabled,
+        enabled
       });
       setStatusMessage(updated);
       setFeedback({
         type: "info",
-        text: enabled ? t("cloudSyncSettings.feedback.enabled") : t("cloudSyncSettings.feedback.paused"),
+        text: enabled
+          ? t("cloudSyncSettings.feedback.enabled")
+          : t("cloudSyncSettings.feedback.paused")
       });
     } catch (err: any) {
       setFeedback({
         type: "error",
-        text: typeof err === "string" ? err : err.message || t("cloudSyncSettings.errors.updateState"),
+        text:
+          typeof err === "string" ? err : err.message || t("cloudSyncSettings.errors.updateState")
       });
     }
   };
@@ -162,7 +166,7 @@ export const CloudSyncSettingsCard: React.FC<CloudSyncSettingsCardProps> = ({
             ...prev,
             sync_settings: overrides.syncSettings ?? prev.sync_settings,
             sync_extensions: overrides.syncExtensions ?? prev.sync_extensions,
-            sync_api_keys: overrides.syncApiKeys ?? prev.sync_api_keys,
+            sync_api_keys: overrides.syncApiKeys ?? prev.sync_api_keys
           }
         : prev
     );
@@ -171,15 +175,18 @@ export const CloudSyncSettingsCard: React.FC<CloudSyncSettingsCardProps> = ({
       const updated = await invoke<CloudSyncStatus>("configure_cloud_sync", {
         folderPath: status?.folder_path || null,
         enabled: status?.enabled || false,
-        syncSettings: overrides.syncSettings ?? (status?.sync_settings ?? true),
-        syncExtensions: overrides.syncExtensions ?? (status?.sync_extensions ?? true),
-        syncApiKeys: overrides.syncApiKeys ?? (status?.sync_api_keys ?? false),
+        syncSettings: overrides.syncSettings ?? status?.sync_settings ?? true,
+        syncExtensions: overrides.syncExtensions ?? status?.sync_extensions ?? true,
+        syncApiKeys: overrides.syncApiKeys ?? status?.sync_api_keys ?? false
       });
       setStatusMessage(updated);
     } catch (err: any) {
       setFeedback({
         type: "error",
-        text: typeof err === "string" ? err : err.message || t("cloudSyncSettings.errors.updatePreferences"),
+        text:
+          typeof err === "string"
+            ? err
+            : err.message || t("cloudSyncSettings.errors.updatePreferences")
       });
     }
   };
@@ -192,12 +199,15 @@ export const CloudSyncSettingsCard: React.FC<CloudSyncSettingsCardProps> = ({
       await loadStatusAndPeers();
       setFeedback({
         type: "success",
-        text: t("cloudSyncSettings.feedback.deviceNameUpdated"),
+        text: t("cloudSyncSettings.feedback.deviceNameUpdated")
       });
     } catch (err: any) {
       setFeedback({
         type: "error",
-        text: typeof err === "string" ? err : err.message || t("cloudSyncSettings.errors.saveDeviceName"),
+        text:
+          typeof err === "string"
+            ? err
+            : err.message || t("cloudSyncSettings.errors.saveDeviceName")
       });
     } finally {
       setIsSavingName(false);
@@ -215,12 +225,13 @@ export const CloudSyncSettingsCard: React.FC<CloudSyncSettingsCardProps> = ({
       }
       setFeedback({
         type: "success",
-        text: summary.message,
+        text: summary.message
       });
     } catch (err: any) {
       setFeedback({
         type: "error",
-        text: typeof err === "string" ? err : err.message || t("cloudSyncSettings.errors.syncFailed"),
+        text:
+          typeof err === "string" ? err : err.message || t("cloudSyncSettings.errors.syncFailed")
       });
     } finally {
       setIsSyncing(false);
@@ -235,7 +246,7 @@ export const CloudSyncSettingsCard: React.FC<CloudSyncSettingsCardProps> = ({
         month: "short",
         day: "numeric",
         hour: "2-digit",
-        minute: "2-digit",
+        minute: "2-digit"
       });
     } catch {
       return isoStr;
@@ -269,9 +280,7 @@ export const CloudSyncSettingsCard: React.FC<CloudSyncSettingsCardProps> = ({
                   </span>
                 )}
               </h4>
-              <p className="text-xs text-zinc-400 mt-0.5">
-                {t("cloudSyncSettings.description")}
-              </p>
+              <p className="text-xs text-zinc-400 mt-0.5">{t("cloudSyncSettings.description")}</p>
             </div>
           </div>
 
@@ -329,7 +338,9 @@ export const CloudSyncSettingsCard: React.FC<CloudSyncSettingsCardProps> = ({
                 {status.folder_path}
               </p>
               <p className="text-[11px] text-amber-200/70">
-                {t("cloudSyncSettings.folderMissingDescription", { change: t("cloudSyncSettings.change") })}
+                {t("cloudSyncSettings.folderMissingDescription", {
+                  change: t("cloudSyncSettings.change")
+                })}
               </p>
             </div>
           </div>
@@ -341,8 +352,8 @@ export const CloudSyncSettingsCard: React.FC<CloudSyncSettingsCardProps> = ({
               feedback.type === "success"
                 ? "bg-emerald-500/10 text-emerald-400 border border-emerald-500/20"
                 : feedback.type === "error"
-                ? "bg-rose-500/10 text-rose-400 border border-rose-500/20"
-                : "bg-sky-500/10 text-sky-400 border border-sky-500/20"
+                  ? "bg-rose-500/10 text-rose-400 border border-rose-500/20"
+                  : "bg-sky-500/10 text-sky-400 border border-sky-500/20"
             }`}
           >
             {feedback.type === "success" ? (
@@ -409,8 +420,14 @@ export const CloudSyncSettingsCard: React.FC<CloudSyncSettingsCardProps> = ({
           </div>
 
           <div className="flex items-center justify-between text-[11px] text-zinc-500">
-            <span>{t("cloudSyncSettings.deviceId")} <span className="font-mono text-zinc-400">{status?.device_id.slice(0, 8)}...</span></span>
-            <span>{t("cloudSyncSettings.lastSynced")} <span className="text-zinc-400">{formatIsoDate(status?.last_sync_time)}</span></span>
+            <span>
+              {t("cloudSyncSettings.deviceId")}{" "}
+              <span className="font-mono text-zinc-400">{status?.device_id.slice(0, 8)}...</span>
+            </span>
+            <span>
+              {t("cloudSyncSettings.lastSynced")}{" "}
+              <span className="text-zinc-400">{formatIsoDate(status?.last_sync_time)}</span>
+            </span>
           </div>
         </div>
       </div>
@@ -430,7 +447,9 @@ export const CloudSyncSettingsCard: React.FC<CloudSyncSettingsCardProps> = ({
         <div className="divide-y divide-white/5">
           <label className="py-2.5 first:pt-1 flex items-center justify-between gap-4 cursor-pointer">
             <div className="min-w-0">
-              <div className="text-xs font-medium text-white">{t("cloudSyncSettings.scope.settings")}</div>
+              <div className="text-xs font-medium text-white">
+                {t("cloudSyncSettings.scope.settings")}
+              </div>
               <div className="text-[11px] text-zinc-500">
                 {t("cloudSyncSettings.scope.settingsDescription")}
               </div>
@@ -448,7 +467,9 @@ export const CloudSyncSettingsCard: React.FC<CloudSyncSettingsCardProps> = ({
 
           <label className="py-2.5 flex items-center justify-between gap-4 cursor-pointer">
             <div className="min-w-0">
-              <div className="text-xs font-medium text-white">{t("cloudSyncSettings.scope.themes")}</div>
+              <div className="text-xs font-medium text-white">
+                {t("cloudSyncSettings.scope.themes")}
+              </div>
               <div className="text-[11px] text-zinc-500">
                 {t("cloudSyncSettings.scope.themesDescription")}
               </div>
@@ -466,7 +487,9 @@ export const CloudSyncSettingsCard: React.FC<CloudSyncSettingsCardProps> = ({
 
           <label className="py-2.5 flex items-center justify-between gap-4 cursor-pointer">
             <div className="min-w-0">
-              <div className="text-xs font-medium text-white">{t("cloudSyncSettings.scope.apiKeys")}</div>
+              <div className="text-xs font-medium text-white">
+                {t("cloudSyncSettings.scope.apiKeys")}
+              </div>
               <div className="text-[11px] text-zinc-500">
                 {t("cloudSyncSettings.scope.apiKeysDescription")}
               </div>
@@ -484,7 +507,9 @@ export const CloudSyncSettingsCard: React.FC<CloudSyncSettingsCardProps> = ({
 
           <div className="py-2.5 last:pb-0.5 flex items-center justify-between gap-4">
             <div className="min-w-0">
-              <div className="text-xs font-medium text-white">{t("cloudSyncSettings.scope.retention")}</div>
+              <div className="text-xs font-medium text-white">
+                {t("cloudSyncSettings.scope.retention")}
+              </div>
               <div className="text-[11px] text-zinc-500">
                 {t("cloudSyncSettings.scope.retentionOptIn")}{" "}
                 {savesOverview
@@ -492,7 +517,7 @@ export const CloudSyncSettingsCard: React.FC<CloudSyncSettingsCardProps> = ({
                       count: savesOverview.total_snapshots,
                       games: savesOverview.opted_in_games,
                       snapshots: savesOverview.total_snapshots,
-                      size: formatFileSize(savesOverview.total_bytes),
+                      size: formatFileSize(savesOverview.total_bytes)
                     })
                   : t("cloudSyncSettings.scope.retentionDescription")}
               </div>
@@ -575,7 +600,7 @@ export const CloudSyncSettingsCard: React.FC<CloudSyncSettingsCardProps> = ({
                     <span className="text-[10px] text-zinc-500 block truncate font-mono">
                       {t("cloudSyncSettings.peers.activity", {
                         count: peer.games_count,
-                        time: formatIsoDate(peer.last_active),
+                        time: formatIsoDate(peer.last_active)
                       })}
                     </span>
                   </div>
@@ -590,7 +615,9 @@ export const CloudSyncSettingsCard: React.FC<CloudSyncSettingsCardProps> = ({
       <div className="p-3.5 rounded-xl bg-white/[0.01] border border-white/5 flex items-start gap-3">
         <Shield className="w-4 h-4 text-emerald-400 shrink-0 mt-0.5" />
         <div className="text-[11px] text-zinc-400 leading-relaxed">
-          <span className="font-semibold text-zinc-300">{t("cloudSyncSettings.architecture.title")} </span>
+          <span className="font-semibold text-zinc-300">
+            {t("cloudSyncSettings.architecture.title")}{" "}
+          </span>
           {t("cloudSyncSettings.architecture.description")}
         </div>
       </div>

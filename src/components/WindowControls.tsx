@@ -101,11 +101,7 @@ export const WindowControls: React.FC<{ className?: string }> = ({ className = "
         title={isMaximized ? t("windowControls.restore") : t("windowControls.maximize")}
         className="w-8 h-8 rounded-lg flex items-center justify-center text-slate-400 hover:text-white hover:bg-white/10 active:bg-white/15 transition-all cursor-pointer"
       >
-        {isMaximized ? (
-          <Copy className="w-3 h-3 rotate-180" />
-        ) : (
-          <Square className="w-3 h-3" />
-        )}
+        {isMaximized ? <Copy className="w-3 h-3 rotate-180" /> : <Square className="w-3 h-3" />}
       </button>
 
       {/* Close Button */}

@@ -184,7 +184,7 @@ export const DEFAULT_APP_CONFIG: AppConfig = {
   steamgriddb_nsfw: false,
   last_played_date_format: "date_and_time",
   enable_gamemode: true,
-  enable_mangohud: false,
+  enable_mangohud: false
 };
 
 export interface RunnerInfo {

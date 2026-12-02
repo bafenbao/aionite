@@ -14,7 +14,7 @@ import {
   Sparkles,
   HardDrive,
   AppWindow,
-  Search,
+  Search
 } from "lucide-react";
 
 interface LocalGamesTabProps {
@@ -22,10 +22,7 @@ interface LocalGamesTabProps {
   onBatchAdded?: (games: Game[]) => void;
 }
 
-export const LocalGamesTab: React.FC<LocalGamesTabProps> = ({
-  onGameAdded,
-  onBatchAdded,
-}) => {
+export const LocalGamesTab: React.FC<LocalGamesTabProps> = ({ onGameAdded, onBatchAdded }) => {
   const { t } = useTranslation();
   const [isScanning, setIsScanning] = useState(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
@@ -55,7 +52,8 @@ export const LocalGamesTab: React.FC<LocalGamesTabProps> = ({
     setSuccessMsg(null);
     try {
       const path = await invoke<string | null>("select_file", {
-        filter: "Game Executable (*.exe;*.lnk;*.bat;*.cmd)|*.exe;*.lnk;*.bat;*.cmd|All files (*.*)|*.*",
+        filter:
+          "Game Executable (*.exe;*.lnk;*.bat;*.cmd)|*.exe;*.lnk;*.bat;*.cmd|All files (*.*)|*.*"
       });
       if (!path) return;
 
@@ -106,7 +104,7 @@ export const LocalGamesTab: React.FC<LocalGamesTabProps> = ({
     setSuccessMsg(null);
     try {
       const files = await invoke<string[]>("select_multiple_files", {
-        filter: "Game Executables (*.exe;*.lnk;*.bat)|*.exe;*.lnk;*.bat|All files (*.*)|*.*",
+        filter: "Game Executables (*.exe;*.lnk;*.bat)|*.exe;*.lnk;*.bat|All files (*.*)|*.*"
       });
       if (!files || files.length === 0) return;
 
@@ -169,9 +167,7 @@ export const LocalGamesTab: React.FC<LocalGamesTabProps> = ({
       setSelectedFolderIds(initSelected);
     } catch (err: any) {
       setErrorMsg(
-        typeof err === "string"
-          ? err
-          : err.message || t("localGamesTab.errors.scanInstalledApps")
+        typeof err === "string" ? err : err.message || t("localGamesTab.errors.scanInstalledApps")
       );
     } finally {
       setIsScanning(false);
@@ -358,9 +354,7 @@ export const LocalGamesTab: React.FC<LocalGamesTabProps> = ({
               <input
                 type="text"
                 value={singleCandidate.title}
-                onChange={(e) =>
-                  setSingleCandidate({ ...singleCandidate, title: e.target.value })
-                }
+                onChange={(e) => setSingleCandidate({ ...singleCandidate, title: e.target.value })}
                 className="w-full px-3 py-2 bg-black/40 border border-white/10 rounded-xl text-white font-semibold focus:outline-none theme-accent-focus text-xs"
               />
             </div>
@@ -416,9 +410,7 @@ export const LocalGamesTab: React.FC<LocalGamesTabProps> = ({
           <div className="flex items-center justify-between border-b border-white/5 pb-2">
             <span className="text-xs font-bold text-white uppercase tracking-wider flex items-center space-x-1.5">
               <Layers className="w-3.5 h-3.5 theme-accent-text" />
-              <span>
-                {t("localGamesTab.candidates.title", { count: folderCandidates.length })}
-              </span>
+              <span>{t("localGamesTab.candidates.title", { count: folderCandidates.length })}</span>
             </span>
             <div className="flex items-center space-x-2 text-xs">
               <button
@@ -473,7 +465,7 @@ export const LocalGamesTab: React.FC<LocalGamesTabProps> = ({
                     onChange={(e) =>
                       setSelectedFolderIds({
                         ...selectedFolderIds,
-                        [candidate.id]: e.target.checked,
+                        [candidate.id]: e.target.checked
                       })
                     }
                     className="w-4 h-4 rounded bg-white/10 border-white/20 cursor-pointer accent-[var(--app-accent-color)]"
@@ -490,9 +482,7 @@ export const LocalGamesTab: React.FC<LocalGamesTabProps> = ({
                     </div>
                   )}
                   <div className="min-w-0">
-                    <span className="text-xs font-semibold block truncate">
-                      {candidate.title}
-                    </span>
+                    <span className="text-xs font-semibold block truncate">{candidate.title}</span>
                     <span className="text-[10px] text-zinc-500 block truncate font-mono">
                       {candidate.executable_path}
                     </span>
@@ -523,7 +513,7 @@ export const LocalGamesTab: React.FC<LocalGamesTabProps> = ({
             <span className="text-[11px] text-zinc-400 font-mono">
               {t("localGamesTab.candidates.selectedCount", {
                 selected: Object.values(selectedFolderIds).filter(Boolean).length,
-                total: folderCandidates.length,
+                total: folderCandidates.length
               })}
             </span>
 

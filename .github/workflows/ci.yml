@@ -1,0 +1,85 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  frontend:
+    name: Frontend (lint, types, tests)
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Typecheck
+        run: npm run typecheck
+
+      - name: Lint
+        run: npm run lint
+
+      - name: Format check
+        run: npm run format:check
+
+      - name: Unit tests
+        run: npm test
+
+      - name: i18n consistency
+        run: npm run test:i18n
+
+  rust:
+    name: Rust (clippy)
+    runs-on: ubuntu-22.04
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Rust
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          components: clippy
+
+      - name: Rust cache
+        uses: swatinem/rust-cache@v2
+        with:
+          workspaces: src-tauri
+
+      - name: Install Tauri system dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y \
+            libwebkit2gtk-4.1-dev \
+            libgtk-3-dev \
+            libayatana-appindicator3-dev \
+            librsvg2-dev \
+            patchelf \
+            libssl-dev
+
+      - name: Check
+        working-directory: src-tauri
+        run: cargo check --all-targets
+
+      # TODO: promote to `cargo clippy --all-targets -- -D warnings` once the current warning
+      # baseline (see [lints.clippy] in src-tauri/Cargo.toml) is burned down. `-D warnings` is not
+      # realistic yet: the tree still carries unused-import/unused-assignment warnings and the
+      # clippy baseline could not be measured while the crate was mid-refactor.
+      - name: Clippy
+        working-directory: src-tauri
+        run: cargo clippy --all-targets --message-format short
+
+      # `cargo fmt --check` is intentionally NOT run: the tree is not rustfmt-clean yet.

@@ -22,7 +22,7 @@ export const NewerCloudSaveModal: React.FC<NewerCloudSaveModalProps> = ({
   onClose,
   onLoadAndPlay,
   onOpenSaveManager,
-  onLaunchAnyway,
+  onLaunchAnyway
 }) => {
   const { t } = useTranslation();
   const [isLoadingSave, setIsLoadingSave] = useState(false);
@@ -35,7 +35,7 @@ export const NewerCloudSaveModal: React.FC<NewerCloudSaveModalProps> = ({
         month: "short",
         day: "numeric",
         hour: "2-digit",
-        minute: "2-digit",
+        minute: "2-digit"
       });
     } catch {
       return snapshot.created_at;
@@ -111,7 +111,9 @@ export const NewerCloudSaveModal: React.FC<NewerCloudSaveModalProps> = ({
             ) : (
               <Download className="w-3.5 h-3.5" />
             )}
-            <span>{isLoadingSave ? t("newerCloudSave.loadingSave") : t("newerCloudSave.loadAndPlay")}</span>
+            <span>
+              {isLoadingSave ? t("newerCloudSave.loadingSave") : t("newerCloudSave.loadAndPlay")}
+            </span>
           </button>
 
           <div className="grid grid-cols-2 gap-2">

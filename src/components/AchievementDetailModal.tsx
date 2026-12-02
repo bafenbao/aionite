@@ -2,14 +2,7 @@ import React, { useState, useEffect } from "react";
 import { useTranslation } from "react-i18next";
 import { Achievement } from "../types/achievement";
 import { formatUnlockDate } from "../utils/date";
-import {
-  CheckCircle2,
-  Lock,
-  X,
-  Sparkles,
-  Eye,
-  EyeOff,
-} from "lucide-react";
+import { CheckCircle2, Lock, X, Sparkles, Eye, EyeOff } from "lucide-react";
 import { resolveImageSrc, isVideoSrc } from "../utils/image";
 import { PlatformIcon } from "./icons/PlatformIcons";
 
@@ -24,7 +17,7 @@ export const AchievementDetailModal: React.FC<AchievementDetailModalProps> = ({
   achievement,
   gameTitle,
   gameCover,
-  onClose,
+  onClose
 }) => {
   const { t } = useTranslation();
   const [showSecret, setShowSecret] = useState(false);
@@ -53,17 +46,19 @@ export const AchievementDetailModal: React.FC<AchievementDetailModalProps> = ({
     if (pct < 10.0 && pct > 0) {
       return {
         label: t("achievementDetail.rarity.ultraRare"),
-        color: "text-amber-300 bg-amber-400/15 border-amber-400/40 shadow-[0_0_15px_rgba(251,191,36,0.2)]",
+        color:
+          "text-amber-300 bg-amber-400/15 border-amber-400/40 shadow-[0_0_15px_rgba(251,191,36,0.2)]",
         border: "border-amber-400/50 shadow-[0_0_25px_rgba(251,191,36,0.25)]",
-        xp: 100,
+        xp: 100
       };
     }
     if (pct < 20.0 && pct >= 10.0) {
       return {
         label: t("achievementDetail.rarity.rare"),
-        color: "text-purple-300 bg-purple-500/15 border-purple-500/40 shadow-[0_0_12px_rgba(168,85,247,0.15)]",
+        color:
+          "text-purple-300 bg-purple-500/15 border-purple-500/40 shadow-[0_0_12px_rgba(168,85,247,0.15)]",
         border: "border-purple-500/40 shadow-[0_0_20px_rgba(168,85,247,0.2)]",
-        xp: 50,
+        xp: 50
       };
     }
     if (pct < 50.0 && pct >= 20.0) {
@@ -71,14 +66,14 @@ export const AchievementDetailModal: React.FC<AchievementDetailModalProps> = ({
         label: t("achievementDetail.rarity.uncommon"),
         color: "text-cyan-300 bg-cyan-500/15 border-cyan-500/40",
         border: "border-cyan-500/40",
-        xp: 25,
+        xp: 25
       };
     }
     return {
       label: t("achievementDetail.rarity.common"),
       color: "text-zinc-300 bg-zinc-800 border-zinc-700",
       border: "border-white/10",
-      xp: 10,
+      xp: 10
     };
   };
 
@@ -176,7 +171,9 @@ export const AchievementDetailModal: React.FC<AchievementDetailModalProps> = ({
             {/* Title & Status */}
             <div className="flex-1 min-w-0 space-y-1.5 pt-0.5">
               <h2 className="text-base font-black text-white leading-snug tracking-tight">
-                {isHiddenLocked ? t("achievementDetail.hiddenAchievement") : achievement.display_name}
+                {isHiddenLocked
+                  ? t("achievementDetail.hiddenAchievement")
+                  : achievement.display_name}
               </h2>
 
               {/* Status Pill */}
@@ -186,7 +183,9 @@ export const AchievementDetailModal: React.FC<AchievementDetailModalProps> = ({
                     <CheckCircle2 className="w-3 h-3" />
                     <span>
                       {achievement.unlock_time
-                        ? t("achievementDetail.unlockedAt", { date: formatUnlockDate(achievement.unlock_time) })
+                        ? t("achievementDetail.unlockedAt", {
+                            date: formatUnlockDate(achievement.unlock_time)
+                          })
                         : t("achievementDetail.unlocked")}
                     </span>
                   </span>
@@ -222,7 +221,9 @@ export const AchievementDetailModal: React.FC<AchievementDetailModalProps> = ({
             ) : (
               <p className="text-xs text-zinc-200 leading-relaxed">
                 {achievement.description || (
-                  <span className="text-zinc-400 italic">{t("achievementDetail.noDescription")}</span>
+                  <span className="text-zinc-400 italic">
+                    {t("achievementDetail.noDescription")}
+                  </span>
                 )}
               </p>
             )}
@@ -255,7 +256,9 @@ export const AchievementDetailModal: React.FC<AchievementDetailModalProps> = ({
                 </span>
               </div>
               <div className="text-lg font-black text-white font-mono">
-                {achievement.rarity_percentage > 0 ? `${achievement.rarity_percentage}%` : t("achievementDetail.rarity.common")}
+                {achievement.rarity_percentage > 0
+                  ? `${achievement.rarity_percentage}%`
+                  : t("achievementDetail.rarity.common")}
               </div>
               <div className="text-[10px] text-zinc-400">
                 {achievement.rarity_percentage > 0
@@ -275,16 +278,17 @@ export const AchievementDetailModal: React.FC<AchievementDetailModalProps> = ({
               <div className="text-lg font-black text-amber-300 font-mono">
                 +{rarity.xp} <span className="text-xs font-bold text-amber-300/80">XP</span>
               </div>
-              <div className="text-[10px] text-zinc-400">
-                {t("achievementDetail.hubPoints")}
-              </div>
+              <div className="text-[10px] text-zinc-400">{t("achievementDetail.hubPoints")}</div>
             </div>
           </div>
         </div>
 
         {/* Footer */}
         <div className="px-5 py-3 border-t border-white/10 bg-white/[0.02] flex items-center justify-between">
-          <span className="text-[10px] text-zinc-400 font-mono truncate max-w-[200px]" title={achievement.api_name}>
+          <span
+            className="text-[10px] text-zinc-400 font-mono truncate max-w-[200px]"
+            title={achievement.api_name}
+          >
             {t("achievementDetail.id", { id: achievement.api_name })}
           </span>
 

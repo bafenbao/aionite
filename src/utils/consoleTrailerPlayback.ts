@@ -27,8 +27,7 @@ export function getTrailerPlaybackPolicy(
 
   const rawWait = configValues.trailer_playback_wait_seconds;
   const configuredSeconds =
-    typeof rawWait === "number" ||
-    (typeof rawWait === "string" && rawWait.trim().length > 0)
+    typeof rawWait === "number" || (typeof rawWait === "string" && rawWait.trim().length > 0)
       ? Number(rawWait)
       : NaN;
   const seconds = Number.isFinite(configuredSeconds)

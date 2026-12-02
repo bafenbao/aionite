@@ -21,7 +21,7 @@ const getInitialLanguage = (): SupportedLanguage => {
 
 const resources = {
   en: { translation: en },
-  "zh-CN": { translation: zhCN },
+  "zh-CN": { translation: zhCN }
 } as const;
 
 i18n.use(initReactI18next).init({
@@ -30,9 +30,9 @@ i18n.use(initReactI18next).init({
   fallbackLng: "en",
   supportedLngs: Object.keys(resources),
   interpolation: {
-    escapeValue: false,
+    escapeValue: false
   },
-  initAsync: false,
+  initAsync: false
 });
 
 if (typeof window !== "undefined") {

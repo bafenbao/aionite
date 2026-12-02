@@ -50,7 +50,7 @@ import {
   Search,
   Loader2,
   Cloud,
-  RefreshCw,
+  RefreshCw
 } from "lucide-react";
 
 interface EditGameModalProps {
@@ -64,14 +64,7 @@ interface EditGameModalProps {
 }
 
 type TabKey =
-  | "general"
-  | "installation"
-  | "actions"
-  | "tags"
-  | "scores"
-  | "description"
-  | "artwork"
-  | "links";
+  "general" | "installation" | "actions" | "tags" | "scores" | "description" | "artwork" | "links";
 
 interface ArtworkPreviewItemProps {
   label: string;
@@ -90,7 +83,7 @@ const ArtworkPreviewItem: React.FC<ArtworkPreviewItemProps> = ({
   onChange,
   aspectRatio,
   onBrowse,
-  placeholderText,
+  placeholderText
 }) => {
   const { t } = useTranslation();
   const [imgError, setImgError] = useState(false);
@@ -128,10 +121,10 @@ const ArtworkPreviewItem: React.FC<ArtworkPreviewItemProps> = ({
             aspectRatio === "poster"
               ? "w-16 h-24"
               : aspectRatio === "hero"
-              ? "w-32 h-18"
-              : aspectRatio === "logo"
-              ? "w-28 h-14 bg-[radial-gradient(#ffffff20_1px,transparent_1px)] [background-size:6px_6px]"
-              : "w-12 h-12 bg-[radial-gradient(#ffffff20_1px,transparent_1px)] [background-size:6px_6px]"
+                ? "w-32 h-18"
+                : aspectRatio === "logo"
+                  ? "w-28 h-14 bg-[radial-gradient(#ffffff20_1px,transparent_1px)] [background-size:6px_6px]"
+                  : "w-12 h-12 bg-[radial-gradient(#ffffff20_1px,transparent_1px)] [background-size:6px_6px]"
           }`}
         >
           {value && resolved && !imgError ? (
@@ -209,7 +202,7 @@ const EditGameModalContent: React.FC<EditGameModalProps & { game: Game }> = ({
   onSave,
   onOpenSteamGridDB,
   onOpenSaveManager,
-  onRemoveGame,
+  onRemoveGame
 }) => {
   const { t } = useTranslation();
 
@@ -250,7 +243,7 @@ const EditGameModalContent: React.FC<EditGameModalProps & { game: Game }> = ({
 
     invoke<GameSaveState>("get_game_save_state", {
       gameId: game.id,
-      forceRefreshDetection: false,
+      forceRefreshDetection: false
     })
       .then((res) => setSaveState(res))
       .catch((err) => console.warn("Failed to load save state in EditGameModal:", err));
@@ -288,7 +281,9 @@ const EditGameModalContent: React.FC<EditGameModalProps & { game: Game }> = ({
   );
   const [playCount, setPlayCount] = useState<number>(game.play_count || 0);
   const [lastPlayed, setLastPlayed] = useState(game.last_played || "");
-  const [playedOnOtherDevice, setPlayedOnOtherDevice] = useState(Boolean(game.played_on_other_device));
+  const [playedOnOtherDevice, setPlayedOnOtherDevice] = useState(
+    Boolean(game.played_on_other_device)
+  );
   const [dateAdded, setDateAdded] = useState(game.date_added || "");
   const [copiedId, setCopiedId] = useState(false);
 
@@ -322,12 +317,14 @@ const EditGameModalContent: React.FC<EditGameModalProps & { game: Game }> = ({
       const res = await invoke<MetadataComparison>("fetch_metadata_from_source", {
         title: searchTitle.trim() || title.trim(),
         provider: selectedProvider,
-        gameId: game.id,
+        gameId: game.id
       });
       setMetadataDiff(res);
       setIsProviderPickerOpen(false);
     } catch (err: any) {
-      setFetchError(typeof err === "string" ? err : err.message || t("editGame.fetchMetadataFailed"));
+      setFetchError(
+        typeof err === "string" ? err : err.message || t("editGame.fetchMetadataFailed")
+      );
     } finally {
       setIsFetchingProviderMeta(false);
     }
@@ -373,7 +370,7 @@ const EditGameModalContent: React.FC<EditGameModalProps & { game: Game }> = ({
   const handleBrowseFile = async () => {
     try {
       const selected = await invoke<string | null>("select_file", {
-        filter: "Executable (*.exe)|*.exe|All files (*.*)|*.*",
+        filter: "Executable (*.exe)|*.exe|All files (*.*)|*.*"
       });
       if (selected) {
         setExecutablePath(selected);
@@ -387,7 +384,7 @@ const EditGameModalContent: React.FC<EditGameModalProps & { game: Game }> = ({
     try {
       const selected = await invoke<string | null>("select_file", {
         filter:
-          "ROM and Disc Images (*.iso;*.cue;*.chd;*.rvz;*.wbfs;*.cso;*.gba;*.gbc;*.gb;*.nes;*.sfc;*.smc;*.n64;*.z64;*.v64;*.nds;*.3ds;*.cia;*.nsp;*.xci;*.pkg;*.bin;*.zip;*.7z)|*.iso;*.cue;*.chd;*.rvz;*.wbfs;*.cso;*.gba;*.gbc;*.gb;*.nes;*.sfc;*.smc;*.n64;*.z64;*.v64;*.nds;*.3ds;*.cia;*.nsp;*.xci;*.pkg;*.bin;*.zip;*.7z|All files (*.*)|*.*",
+          "ROM and Disc Images (*.iso;*.cue;*.chd;*.rvz;*.wbfs;*.cso;*.gba;*.gbc;*.gb;*.nes;*.sfc;*.smc;*.n64;*.z64;*.v64;*.nds;*.3ds;*.cia;*.nsp;*.xci;*.pkg;*.bin;*.zip;*.7z)|*.iso;*.cue;*.chd;*.rvz;*.wbfs;*.cso;*.gba;*.gbc;*.gb;*.nes;*.sfc;*.smc;*.n64;*.z64;*.v64;*.nds;*.3ds;*.cia;*.nsp;*.xci;*.pkg;*.bin;*.zip;*.7z|All files (*.*)|*.*"
       });
       if (selected) {
         setExecutablePath(selected);
@@ -401,7 +398,7 @@ const EditGameModalContent: React.FC<EditGameModalProps & { game: Game }> = ({
     try {
       const selected = await invoke<string | null>("select_file", {
         filter:
-          "Artwork Files (*.png;*.jpg;*.jpeg;*.webp;*.gif;*.webm;*.mp4)|*.png;*.jpg;*.jpeg;*.webp;*.gif;*.webm;*.mp4|All files (*.*)|*.*",
+          "Artwork Files (*.png;*.jpg;*.jpeg;*.webp;*.gif;*.webm;*.mp4)|*.png;*.jpg;*.jpeg;*.webp;*.gif;*.webm;*.mp4|All files (*.*)|*.*"
       });
       if (selected) {
         onSelected(selected);
@@ -418,7 +415,7 @@ const EditGameModalContent: React.FC<EditGameModalProps & { game: Game }> = ({
       path: "",
       arguments: "",
       working_dir: "",
-      is_primary: playActions.length === 0,
+      is_primary: playActions.length === 0
     };
     setPlayActions([...playActions, newAction]);
   };
@@ -444,7 +441,7 @@ const EditGameModalContent: React.FC<EditGameModalProps & { game: Game }> = ({
   const handleBrowseActionFile = async (actionId: string) => {
     try {
       const selected = await invoke<string | null>("select_file", {
-        filter: "Executables & Scripts (*.exe;*.bat;*.cmd)|*.exe;*.bat;*.cmd|All files (*.*)|*.*",
+        filter: "Executables & Scripts (*.exe;*.bat;*.cmd)|*.exe;*.bat;*.cmd|All files (*.*)|*.*"
       });
       if (selected) {
         handleUpdatePlayAction(actionId, { path: selected });
@@ -480,8 +477,8 @@ const EditGameModalContent: React.FC<EditGameModalProps & { game: Game }> = ({
       ...links,
       {
         title: newLinkTitle.trim() || t("editGame.defaultLinkTitle"),
-        url: newLinkUrl.trim(),
-      },
+        url: newLinkUrl.trim()
+      }
     ]);
     setNewLinkTitle("");
     setNewLinkUrl("");
@@ -547,7 +544,7 @@ const EditGameModalContent: React.FC<EditGameModalProps & { game: Game }> = ({
       cloud_save_enabled: game.cloud_save_enabled,
       cloud_save_retention_override: game.cloud_save_retention_override,
       played_on_other_device: playedOnOtherDevice,
-      last_played_device_id: playedOnOtherDevice ? game.last_played_device_id : undefined,
+      last_played_device_id: playedOnOtherDevice ? game.last_played_device_id : undefined
     };
 
     onSave(updated);
@@ -563,8 +560,7 @@ const EditGameModalContent: React.FC<EditGameModalProps & { game: Game }> = ({
     if (field === "genres" && !genres.includes(trimmed)) setGenres([...genres, trimmed]);
     if (field === "categories" && !categories.includes(trimmed))
       setCategories([...categories, trimmed]);
-    if (field === "features" && !features.includes(trimmed))
-      setFeatures([...features, trimmed]);
+    if (field === "features" && !features.includes(trimmed)) setFeatures([...features, trimmed]);
     if (field === "tags" && !tags.includes(trimmed)) setTags([...tags, trimmed]);
     if (field === "platforms" && !platforms.includes(trimmed))
       setPlatforms([...platforms, trimmed]);
@@ -597,7 +593,7 @@ const EditGameModalContent: React.FC<EditGameModalProps & { game: Game }> = ({
     { key: "scores", label: t("editGame.tabs.scores"), icon: Trophy },
     { key: "description", label: t("editGame.tabs.description"), icon: FileText },
     { key: "artwork", label: t("editGame.tabs.artwork"), icon: Image },
-    { key: "links", label: t("editGame.tabs.links"), icon: Link2 },
+    { key: "links", label: t("editGame.tabs.links"), icon: Link2 }
   ];
 
   return (
@@ -708,7 +704,9 @@ const EditGameModalContent: React.FC<EditGameModalProps & { game: Game }> = ({
                     <Info className="w-4 h-4 text-zinc-400" />
                     <span>{t("editGame.generalMetadata")}</span>
                   </h3>
-                  <span className="text-[11px] text-zinc-400">{t("editGame.generalDescription")}</span>
+                  <span className="text-[11px] text-zinc-400">
+                    {t("editGame.generalDescription")}
+                  </span>
                 </div>
 
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
@@ -817,10 +815,16 @@ const EditGameModalContent: React.FC<EditGameModalProps & { game: Game }> = ({
                       className="w-full px-3 py-2 bg-[#18181b] border border-white/10 rounded-xl text-white focus:outline-none focus:border-white/30 transition-all cursor-pointer"
                     >
                       <option value="">{t("editGame.ageRatingOptions.notRated")}</option>
-                      <option value="ESRB Everyone">{t("editGame.ageRatingOptions.esrbEveryone")}</option>
-                      <option value="ESRB Everyone 10+">{t("editGame.ageRatingOptions.esrbEveryone10")}</option>
+                      <option value="ESRB Everyone">
+                        {t("editGame.ageRatingOptions.esrbEveryone")}
+                      </option>
+                      <option value="ESRB Everyone 10+">
+                        {t("editGame.ageRatingOptions.esrbEveryone10")}
+                      </option>
                       <option value="ESRB Teen">{t("editGame.ageRatingOptions.esrbTeen")}</option>
-                      <option value="ESRB Mature 17+">{t("editGame.ageRatingOptions.esrbMature")}</option>
+                      <option value="ESRB Mature 17+">
+                        {t("editGame.ageRatingOptions.esrbMature")}
+                      </option>
                       <option value="PEGI 3">PEGI 3</option>
                       <option value="PEGI 7">PEGI 7</option>
                       <option value="PEGI 12">PEGI 12</option>
@@ -841,7 +845,9 @@ const EditGameModalContent: React.FC<EditGameModalProps & { game: Game }> = ({
                       className="w-full px-3 py-2 bg-[#18181b] border border-white/10 rounded-xl text-white focus:outline-none focus:border-white/30 transition-all cursor-pointer"
                     >
                       <option value="">{t("editGame.regionOptions.worldwide")}</option>
-                      <option value="North America">{t("editGame.regionOptions.northAmerica")}</option>
+                      <option value="North America">
+                        {t("editGame.regionOptions.northAmerica")}
+                      </option>
                       <option value="Europe">{t("editGame.regionOptions.europe")}</option>
                       <option value="Japan">{t("editGame.regionOptions.japan")}</option>
                       <option value="Asia">{t("editGame.regionOptions.asia")}</option>
@@ -879,7 +885,9 @@ const EditGameModalContent: React.FC<EditGameModalProps & { game: Game }> = ({
                     <HardDrive className="w-4 h-4 text-zinc-400" />
                     <span>{t("editGame.installationExecution")}</span>
                   </h3>
-                  <span className="text-[11px] text-zinc-400">{t("editGame.installationDescription")}</span>
+                  <span className="text-[11px] text-zinc-400">
+                    {t("editGame.installationDescription")}
+                  </span>
                 </div>
 
                 <div className="space-y-4">
@@ -918,7 +926,9 @@ const EditGameModalContent: React.FC<EditGameModalProps & { game: Game }> = ({
                           onChange={(e) => setIsInstalled(e.target.checked)}
                           className="w-4 h-4 accent-white rounded cursor-pointer"
                         />
-                        <span className="font-medium text-white">{t("editGame.installedLocally")}</span>
+                        <span className="font-medium text-white">
+                          {t("editGame.installedLocally")}
+                        </span>
                       </label>
                     </div>
                   </div>
@@ -955,7 +965,10 @@ const EditGameModalContent: React.FC<EditGameModalProps & { game: Game }> = ({
                       {/* Emulator Profile Selector */}
                       <div>
                         <label className="block text-zinc-300 font-medium mb-1 flex items-center space-x-1.5">
-                          <PlatformIcon platform="emulation" className="w-3.5 h-3.5 text-zinc-400" />
+                          <PlatformIcon
+                            platform="emulation"
+                            className="w-3.5 h-3.5 text-zinc-400"
+                          />
                           <span>{t("editGame.emulatorProfile")}</span>
                         </label>
                         <select
@@ -966,7 +979,8 @@ const EditGameModalContent: React.FC<EditGameModalProps & { game: Game }> = ({
                           <option value="">{t("editGame.emulatorDefault")}</option>
                           {configuredConsoles.map((conf) => (
                             <option key={conf.id} value={conf.id}>
-                              {conf.name} ({conf.emulator_name}{conf.core_name ? ` - ${conf.core_name}` : ""})
+                              {conf.name} ({conf.emulator_name}
+                              {conf.core_name ? ` - ${conf.core_name}` : ""})
                             </option>
                           ))}
                           {emulatorProfiles.map((prof) => (
@@ -975,8 +989,8 @@ const EditGameModalContent: React.FC<EditGameModalProps & { game: Game }> = ({
                               {prof.emulator_type === "retroarch" && prof.selected_core
                                 ? t("editGame.coreLabel", { core: prof.selected_core })
                                 : prof.supported_platforms.length > 0
-                                ? `(${prof.supported_platforms.join(", ")})`
-                                : ""}
+                                  ? `(${prof.supported_platforms.join(", ")})`
+                                  : ""}
                             </option>
                           ))}
                         </select>
@@ -1100,7 +1114,7 @@ const EditGameModalContent: React.FC<EditGameModalProps & { game: Game }> = ({
                             try {
                               const res = await invoke<GameSaveState>("get_game_save_state", {
                                 gameId: game.id,
-                                forceRefreshDetection: true,
+                                forceRefreshDetection: true
                               });
                               setSaveState(res);
                             } finally {
@@ -1109,7 +1123,9 @@ const EditGameModalContent: React.FC<EditGameModalProps & { game: Game }> = ({
                           }}
                           className="px-2.5 py-1 bg-white/5 hover:bg-white/10 text-zinc-300 hover:text-white rounded-lg text-[11px] flex items-center space-x-1 border border-white/10 cursor-pointer disabled:opacity-50"
                         >
-                          <RefreshCw className={`w-3 h-3 ${isDetectingSaves ? "animate-spin" : ""}`} />
+                          <RefreshCw
+                            className={`w-3 h-3 ${isDetectingSaves ? "animate-spin" : ""}`}
+                          />
                           <span>{t("editGame.autoDetect")}</span>
                         </button>
                         <button
@@ -1121,7 +1137,7 @@ const EditGameModalContent: React.FC<EditGameModalProps & { game: Game }> = ({
                             const res = await invoke<GameSaveState>("save_custom_save_paths", {
                               gameId: game.id,
                               savePaths: nextSaves,
-                              configPaths: saveState.custom_config_paths,
+                              configPaths: saveState.custom_config_paths
                             });
                             setSaveState(res);
                           }}
@@ -1157,7 +1173,10 @@ const EditGameModalContent: React.FC<EditGameModalProps & { game: Game }> = ({
                                 {sp.path}
                               </div>
                               <div className="text-[10px] text-zinc-500">
-                                {sp.origin} · {sp.exists ? t("editGame.fileCount", { count: sp.file_count }) : t("editGame.saveNotCreated")}
+                                {sp.origin} ·{" "}
+                                {sp.exists
+                                  ? t("editGame.fileCount", { count: sp.file_count })
+                                  : t("editGame.saveNotCreated")}
                               </div>
                             </div>
                             <div className="flex items-center space-x-1.5 shrink-0">
@@ -1182,7 +1201,7 @@ const EditGameModalContent: React.FC<EditGameModalProps & { game: Game }> = ({
                                       {
                                         gameId: game.id,
                                         savePaths: nextSaves,
-                                        configPaths: saveState.custom_config_paths,
+                                        configPaths: saveState.custom_config_paths
                                       }
                                     );
                                     setSaveState(res);
@@ -1330,7 +1349,7 @@ const EditGameModalContent: React.FC<EditGameModalProps & { game: Game }> = ({
                                 checked={act.is_primary ?? false}
                                 onChange={(e) =>
                                   handleUpdatePlayAction(act.id, {
-                                    is_primary: e.target.checked,
+                                    is_primary: e.target.checked
                                   })
                                 }
                                 className="w-3.5 h-3.5 rounded bg-zinc-800 border-zinc-700 cursor-pointer accent-[var(--app-accent-color)]"
@@ -1447,7 +1466,9 @@ const EditGameModalContent: React.FC<EditGameModalProps & { game: Game }> = ({
                     <Tag className="w-4 h-4 text-zinc-400" />
                     <span>{t("editGame.categorizationTags")}</span>
                   </h3>
-                  <span className="text-[11px] text-zinc-400">{t("editGame.categorizationDescription")}</span>
+                  <span className="text-[11px] text-zinc-400">
+                    {t("editGame.categorizationDescription")}
+                  </span>
                 </div>
 
                 {/* Genres */}
@@ -1508,7 +1529,7 @@ const EditGameModalContent: React.FC<EditGameModalProps & { game: Game }> = ({
                         "Shooter",
                         "Platformer",
                         "Sandbox",
-                        "Puzzle",
+                        "Puzzle"
                       ].map((preset) => (
                         <button
                           type="button"
@@ -1556,7 +1577,7 @@ const EditGameModalContent: React.FC<EditGameModalProps & { game: Game }> = ({
                         "Steam Deck",
                         "PlayStation",
                         "Xbox",
-                        "Nintendo Switch",
+                        "Nintendo Switch"
                       ].map((preset) => (
                         <button
                           type="button"
@@ -1601,9 +1622,7 @@ const EditGameModalContent: React.FC<EditGameModalProps & { game: Game }> = ({
                         <input
                           type="text"
                           value={tagInput.features || ""}
-                          onChange={(e) =>
-                            setTagInput({ ...tagInput, features: e.target.value })
-                          }
+                          onChange={(e) => setTagInput({ ...tagInput, features: e.target.value })}
                           onKeyDown={(e) => {
                             if (e.key === "Enter") {
                               e.preventDefault();
@@ -1683,7 +1702,9 @@ const EditGameModalContent: React.FC<EditGameModalProps & { game: Game }> = ({
                     <Trophy className="w-4 h-4 text-zinc-400" />
                     <span>{t("editGame.scoresTitle")}</span>
                   </h3>
-                  <span className="text-[11px] text-zinc-400">{t("editGame.scoresDescription")}</span>
+                  <span className="text-[11px] text-zinc-400">
+                    {t("editGame.scoresDescription")}
+                  </span>
                 </div>
 
                 {/* Completion Status & Auto Beaten Claim */}
@@ -1693,7 +1714,9 @@ const EditGameModalContent: React.FC<EditGameModalProps & { game: Game }> = ({
                       <Trophy className="w-4 h-4 text-amber-400" />
                       <span>{t("editGame.completionStatus")}</span>
                     </label>
-                    <span className="text-[11px] text-zinc-400">{t("editGame.completionDescription")}</span>
+                    <span className="text-[11px] text-zinc-400">
+                      {t("editGame.completionDescription")}
+                    </span>
                   </div>
 
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -1704,7 +1727,9 @@ const EditGameModalContent: React.FC<EditGameModalProps & { game: Game }> = ({
                     >
                       <option value="Auto">{t("editGame.completionOptions.auto")}</option>
                       <option value="Untouched">{t("editGame.completionOptions.untouched")}</option>
-                      <option value="In Progress">{t("editGame.completionOptions.inProgress")}</option>
+                      <option value="In Progress">
+                        {t("editGame.completionOptions.inProgress")}
+                      </option>
                       <option value="Beaten">{t("editGame.completionOptions.beaten")}</option>
                       <option value="Hunting">{t("editGame.completionOptions.hunting")}</option>
                       <option value="Mastered">{t("editGame.completionOptions.mastered")}</option>
@@ -1814,7 +1839,9 @@ const EditGameModalContent: React.FC<EditGameModalProps & { game: Game }> = ({
                           onChange={(e) => setPlaytimeHours(Math.max(0, Number(e.target.value)))}
                           className="w-16 bg-transparent text-white font-mono font-semibold text-sm focus:outline-none"
                         />
-                        <span className="text-[11px] text-zinc-400 ml-1">{t("editGame.hours")}</span>
+                        <span className="text-[11px] text-zinc-400 ml-1">
+                          {t("editGame.hours")}
+                        </span>
                       </div>
                       <div className="flex-1 flex items-center bg-white/[0.04] border border-white/10 rounded-xl px-2.5 py-1.5">
                         <input
@@ -1827,7 +1854,9 @@ const EditGameModalContent: React.FC<EditGameModalProps & { game: Game }> = ({
                           }
                           className="w-16 bg-transparent text-white font-mono font-semibold text-sm focus:outline-none"
                         />
-                        <span className="text-[11px] text-zinc-400 ml-1">{t("editGame.minutes")}</span>
+                        <span className="text-[11px] text-zinc-400 ml-1">
+                          {t("editGame.minutes")}
+                        </span>
                       </div>
                     </div>
                   </div>
@@ -1949,7 +1978,9 @@ const EditGameModalContent: React.FC<EditGameModalProps & { game: Game }> = ({
                     <FileText className="w-4 h-4 text-zinc-400" />
                     <span>{t("editGame.descriptionNotes")}</span>
                   </h3>
-                  <span className="text-[11px] text-zinc-400">{t("editGame.descriptionNotesHint")}</span>
+                  <span className="text-[11px] text-zinc-400">
+                    {t("editGame.descriptionNotesHint")}
+                  </span>
                 </div>
 
                 <div>
@@ -2216,7 +2247,9 @@ const EditGameModalContent: React.FC<EditGameModalProps & { game: Game }> = ({
                 </div>
 
                 <div className="space-y-1">
-                  <label className="text-[10px] font-semibold uppercase tracking-wider text-zinc-400">{t("editGame.searchQuery")}</label>
+                  <label className="text-[10px] font-semibold uppercase tracking-wider text-zinc-400">
+                    {t("editGame.searchQuery")}
+                  </label>
                   <input
                     type="text"
                     value={searchTitle}
@@ -2241,7 +2274,11 @@ const EditGameModalContent: React.FC<EditGameModalProps & { game: Game }> = ({
                   {isFetchingProviderMeta ? (
                     <>
                       <Loader2 className="w-3.5 h-3.5 animate-spin" />
-                      <span>{t("editGame.searchingProvider", { provider: selectedProvider.toUpperCase() })}</span>
+                      <span>
+                        {t("editGame.searchingProvider", {
+                          provider: selectedProvider.toUpperCase()
+                        })}
+                      </span>
                     </>
                   ) : (
                     <>
@@ -2257,9 +2294,15 @@ const EditGameModalContent: React.FC<EditGameModalProps & { game: Game }> = ({
           {/* Right Side: Remove Local Game, Cancel & Save Changes */}
           <div className="flex items-center space-x-2.5">
             {game &&
-              (!["steam", "epic", "gog", "battle.net", "ea app", "ubisoft connect", "xbox"].includes(
-                game.source.toLowerCase()
-              ) ||
+              (![
+                "steam",
+                "epic",
+                "gog",
+                "battle.net",
+                "ea app",
+                "ubisoft connect",
+                "xbox"
+              ].includes(game.source.toLowerCase()) ||
                 game.source.toLowerCase() === "local" ||
                 game.source.toLowerCase() === "manual") &&
               onRemoveGame && (
@@ -2313,7 +2356,7 @@ const EditGameModalContent: React.FC<EditGameModalProps & { game: Game }> = ({
             series,
             cover_image: coverImage,
             background_image: backgroundImage,
-            links,
+            links
           }}
           incoming={metadataDiff}
           onApply={handleApplyMetadataDiff}

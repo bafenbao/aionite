@@ -9,18 +9,15 @@ import {
   getStaticFallbackCover,
   isVideoSrc,
   resolveGridCoverSrc,
-  resolveImageSrc,
+  resolveImageSrc
 } from "../../utils/image";
-import {
-  resolveGameAchievementSummary,
-  resolveMergedSiblingView,
-} from "../../utils/merger";
+import { resolveGameAchievementSummary, resolveMergedSiblingView } from "../../utils/merger";
 import { PlatformIcon } from "../icons/PlatformIcons";
 import { useGamepad } from "../../contexts/GamepadContext";
 import {
   configureConsoleMusic,
   configureConsoleSounds,
-  stopConsoleMusic,
+  stopConsoleMusic
 } from "../../utils/consoleSounds";
 import { getTrailerPlaybackPolicy } from "../../utils/consoleTrailerPlayback";
 import { ConsoleSplash } from "./ConsoleSplash";
@@ -29,7 +26,7 @@ import {
   ConsoleAchievementSummaryLite,
   ConsoleHome,
   ConsoleHomeViewMode,
-  ConsoleSortOption,
+  ConsoleSortOption
 } from "./ConsoleHome";
 import { ConsoleGameDetails } from "./ConsoleGameDetails";
 import { ConsoleSystemMenu } from "./ConsoleSystemMenu";
@@ -63,7 +60,7 @@ interface ConsoleModeRootProps {
 
 const DEFAULT_FALLBACK_PROFILE: Omit<ConsoleProfile, "name"> = {
   id: "default-player",
-  accent_color: "#38bdf8",
+  accent_color: "#38bdf8"
 };
 
 export const ConsoleModeRoot: React.FC<ConsoleModeRootProps> = ({
@@ -88,7 +85,7 @@ export const ConsoleModeRoot: React.FC<ConsoleModeRootProps> = ({
   onRefreshLibraries,
   onOpenConsoleThemes,
   onOpenSettings,
-  onExitConsoleMode,
+  onExitConsoleMode
 }) => {
   const { t } = useTranslation();
   const { isControllerActive } = useGamepad();
@@ -186,7 +183,7 @@ export const ConsoleModeRoot: React.FC<ConsoleModeRootProps> = ({
       enabled: appConfig.console_bg_music_enabled !== false,
       volume: appConfig.console_bg_music_volume ?? 0.25,
       customSrc: customMusicSrc,
-      suspended: !!runningGameId || isTrailerPlaying || isHomeTrailerPlaying,
+      suspended: !!runningGameId || isTrailerPlaying || isHomeTrailerPlaying
     });
   }, [
     stage,
@@ -195,7 +192,7 @@ export const ConsoleModeRoot: React.FC<ConsoleModeRootProps> = ({
     customMusicSrc,
     runningGameId,
     isTrailerPlaying,
-    isHomeTrailerPlaying,
+    isHomeTrailerPlaying
   ]);
 
   useEffect(() => {
@@ -273,15 +270,12 @@ export const ConsoleModeRoot: React.FC<ConsoleModeRootProps> = ({
     setStage("home");
   };
 
-  const handleSaveProfiles = async (
-    nextProfiles: ConsoleProfile[],
-    nextActiveId?: string
-  ) => {
+  const handleSaveProfiles = async (nextProfiles: ConsoleProfile[], nextActiveId?: string) => {
     const activeId = nextActiveId || activeProfile.id;
     setSelectedProfileId(activeId);
     await onUpdateAppConfig({
       console_profiles: nextProfiles,
-      console_active_profile_id: activeId,
+      console_active_profile_id: activeId
     });
   };
 
@@ -374,114 +368,116 @@ export const ConsoleModeRoot: React.FC<ConsoleModeRootProps> = ({
       )}
 
       {/* Console-Style Fullscreen Launching / In-Game Backdrop (Zero-GPU static once game takes focus) */}
-      {showLaunchingOverlay && activeSessionGame && (() => {
-        const rawBg =
-          activeSessionGame.background_image ||
-          activeSessionGame.screenshots?.[0] ||
-          activeSessionGame.cover_image;
-        const resolvedBg = resolveImageSrc(rawBg);
-        const staticBg = resolvedBg
-          ? isVideoSrc(resolvedBg)
-            ? getStaticFallbackCover(resolvedBg)
-            : resolvedBg
-          : undefined;
+      {showLaunchingOverlay &&
+        activeSessionGame &&
+        (() => {
+          const rawBg =
+            activeSessionGame.background_image ||
+            activeSessionGame.screenshots?.[0] ||
+            activeSessionGame.cover_image;
+          const resolvedBg = resolveImageSrc(rawBg);
+          const staticBg = resolvedBg
+            ? isVideoSrc(resolvedBg)
+              ? getStaticFallbackCover(resolvedBg)
+              : resolvedBg
+            : undefined;
 
-        const resolvedCover = resolveGridCoverSrc(activeSessionGame.cover_image, 600);
-        const staticCover = resolvedCover
-          ? isVideoSrc(resolvedCover)
-            ? getStaticFallbackCover(resolvedCover)
-            : resolvedCover
-          : undefined;
+          const resolvedCover = resolveGridCoverSrc(activeSessionGame.cover_image, 600);
+          const staticCover = resolvedCover
+            ? isVideoSrc(resolvedCover)
+              ? getStaticFallbackCover(resolvedCover)
+              : resolvedCover
+            : undefined;
 
-        const resolvedLogo = resolveImageSrc(activeSessionGame.logo_image);
-        const staticLogo = resolvedLogo && !isVideoSrc(resolvedLogo) ? resolvedLogo : undefined;
+          const resolvedLogo = resolveImageSrc(activeSessionGame.logo_image);
+          const staticLogo = resolvedLogo && !isVideoSrc(resolvedLogo) ? resolvedLogo : undefined;
 
-        const isStillStarting = Boolean(launchingGameId) && isWindowFocused;
-        const isHibernatingBehindGame = !isStillStarting;
+          const isStillStarting = Boolean(launchingGameId) && isWindowFocused;
+          const isHibernatingBehindGame = !isStillStarting;
 
-        return (
-          <div
-            data-console-part="launching-overlay"
-            className="fixed inset-0 z-50 bg-[#05070e] text-white flex flex-col items-center justify-center overflow-hidden select-none"
-          >
-            {/* Strictly static artwork backdrop — zero video decode, zero repaint behind game */}
-            {staticBg && (
-              <img
-                src={staticBg}
-                alt=""
-                aria-hidden="true"
-                className="absolute inset-0 w-full h-full object-cover opacity-30 scale-105"
-                style={{ filter: "blur(18px) saturate(1.1)" }}
-              />
-            )}
+          return (
             <div
-              className="absolute inset-0"
-              style={{
-                background:
-                  "radial-gradient(circle at center, rgba(5,7,14,0.45) 0%, rgba(5,7,14,0.94) 80%)",
-              }}
-            />
-
-            <div className="relative z-10 flex flex-col items-center text-center px-8 max-w-2xl space-y-6">
-              {staticCover && (
-                <div
-                  className="w-40 sm:w-48 aspect-[2/3] overflow-hidden border border-white/15 bg-zinc-900 shadow-2xl"
-                  style={{ borderRadius: "var(--console-card-radius, 14px)" }}
-                >
-                  <img
-                    src={staticCover}
-                    alt={activeSessionGame.title}
-                    className="w-full h-full object-cover"
-                  />
-                </div>
-              )}
-
-              {staticLogo ? (
+              data-console-part="launching-overlay"
+              className="fixed inset-0 z-50 bg-[#05070e] text-white flex flex-col items-center justify-center overflow-hidden select-none"
+            >
+              {/* Strictly static artwork backdrop — zero video decode, zero repaint behind game */}
+              {staticBg && (
                 <img
-                  src={staticLogo}
-                  alt={activeSessionGame.title}
-                  className="max-h-24 max-w-[440px] w-auto object-contain drop-shadow-[0_10px_28px_rgba(0,0,0,0.85)]"
+                  src={staticBg}
+                  alt=""
+                  aria-hidden="true"
+                  className="absolute inset-0 w-full h-full object-cover opacity-30 scale-105"
+                  style={{ filter: "blur(18px) saturate(1.1)" }}
                 />
-              ) : (
-                <h1 className="text-3xl sm:text-4xl font-black tracking-tight text-white">
-                  {activeSessionGame.title}
-                </h1>
               )}
+              <div
+                className="absolute inset-0"
+                style={{
+                  background:
+                    "radial-gradient(circle at center, rgba(5,7,14,0.45) 0%, rgba(5,7,14,0.94) 80%)"
+                }}
+              />
 
-              <div className="flex flex-col items-center space-y-3 pt-1">
-                <div className="inline-flex items-center gap-2.5 px-5 py-2 rounded-full bg-white/[0.08] border border-white/12 text-sm font-semibold text-white/90">
-                  {isStillStarting ? (
-                    <Loader2 className="w-4 h-4 animate-spin text-white/90" />
-                  ) : (
-                    <span className="w-2 h-2 rounded-full bg-emerald-400" />
-                  )}
-                  <span>
-                    {isStillStarting
-                      ? t("consoleModeRoot.startingGame", { title: activeSessionGame.title })
-                      : t("consoleModeRoot.playingGame", { title: activeSessionGame.title })}
-                  </span>
-                </div>
-
-                <div className="flex items-center gap-2 text-xs text-white/45">
-                  <PlatformIcon platform={activeSessionGame.source} className="w-3.5 h-3.5" />
-                  <span>{getSourceDisplayName(activeSessionGame.source, t)}</span>
-                </div>
-
-                {/* If user switches back to OpenPlay while the game is still running, allow returning to library */}
-                {isHibernatingBehindGame && isWindowFocused && (
-                  <button
-                    type="button"
-                    onClick={() => setDismissedSessionGameId(activeSessionGame.id)}
-                    className="mt-2 px-4 py-1.5 rounded-full bg-white/10 hover:bg-white/20 border border-white/15 text-xs font-semibold text-white/80 hover:text-white transition-colors cursor-pointer"
+              <div className="relative z-10 flex flex-col items-center text-center px-8 max-w-2xl space-y-6">
+                {staticCover && (
+                  <div
+                    className="w-40 sm:w-48 aspect-[2/3] overflow-hidden border border-white/15 bg-zinc-900 shadow-2xl"
+                    style={{ borderRadius: "var(--console-card-radius, 14px)" }}
                   >
-                    {t("consoleModeRoot.returnToLibrary")}
-                  </button>
+                    <img
+                      src={staticCover}
+                      alt={activeSessionGame.title}
+                      className="w-full h-full object-cover"
+                    />
+                  </div>
                 )}
+
+                {staticLogo ? (
+                  <img
+                    src={staticLogo}
+                    alt={activeSessionGame.title}
+                    className="max-h-24 max-w-[440px] w-auto object-contain drop-shadow-[0_10px_28px_rgba(0,0,0,0.85)]"
+                  />
+                ) : (
+                  <h1 className="text-3xl sm:text-4xl font-black tracking-tight text-white">
+                    {activeSessionGame.title}
+                  </h1>
+                )}
+
+                <div className="flex flex-col items-center space-y-3 pt-1">
+                  <div className="inline-flex items-center gap-2.5 px-5 py-2 rounded-full bg-white/[0.08] border border-white/12 text-sm font-semibold text-white/90">
+                    {isStillStarting ? (
+                      <Loader2 className="w-4 h-4 animate-spin text-white/90" />
+                    ) : (
+                      <span className="w-2 h-2 rounded-full bg-emerald-400" />
+                    )}
+                    <span>
+                      {isStillStarting
+                        ? t("consoleModeRoot.startingGame", { title: activeSessionGame.title })
+                        : t("consoleModeRoot.playingGame", { title: activeSessionGame.title })}
+                    </span>
+                  </div>
+
+                  <div className="flex items-center gap-2 text-xs text-white/45">
+                    <PlatformIcon platform={activeSessionGame.source} className="w-3.5 h-3.5" />
+                    <span>{getSourceDisplayName(activeSessionGame.source, t)}</span>
+                  </div>
+
+                  {/* If user switches back to OpenPlay while the game is still running, allow returning to library */}
+                  {isHibernatingBehindGame && isWindowFocused && (
+                    <button
+                      type="button"
+                      onClick={() => setDismissedSessionGameId(activeSessionGame.id)}
+                      className="mt-2 px-4 py-1.5 rounded-full bg-white/10 hover:bg-white/20 border border-white/15 text-xs font-semibold text-white/80 hover:text-white transition-colors cursor-pointer"
+                    >
+                      {t("consoleModeRoot.returnToLibrary")}
+                    </button>
+                  )}
+                </div>
               </div>
             </div>
-          </div>
-        );
-      })()}
+          );
+        })()}
 
       <ConsoleSystemMenu
         isOpen={systemMenuOpen}

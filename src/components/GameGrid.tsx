@@ -18,7 +18,10 @@ interface GameGridProps {
   runningGameIds?: string[];
   onContextMenu?: (game: Game, x: number, y: number) => void;
   groupBy?: GroupByOption;
-  achievementSummaryMap?: Record<string, { total_achievements: number; unlocked_achievements: number; is_perfect: boolean }>;
+  achievementSummaryMap?: Record<
+    string,
+    { total_achievements: number; unlocked_achievements: number; is_perfect: boolean }
+  >;
   statusFilter?: "all" | "installed" | "uninstalled";
 }
 
@@ -39,7 +42,8 @@ function getGroupKey(
     case "source":
       return game.source || "Manual";
     case "status": {
-      const hasInstalled = game.is_installed || (game.sibling_games && game.sibling_games.some((s) => s.is_installed));
+      const hasInstalled =
+        game.is_installed || (game.sibling_games && game.sibling_games.some((s) => s.is_installed));
       return hasInstalled ? "Installed" : "Uninstalled";
     }
     case "first_letter": {
@@ -56,7 +60,10 @@ function getGroupKey(
 function buildGameGroups(
   games: Game[],
   groupBy: GroupByOption,
-  summaryMap?: Record<string, { total_achievements: number; unlocked_achievements: number; is_perfect: boolean }>
+  summaryMap?: Record<
+    string,
+    { total_achievements: number; unlocked_achievements: number; is_perfect: boolean }
+  >
 ): GameGroup[] {
   if (groupBy === "none") {
     return [{ name: "", games }];
@@ -116,15 +123,17 @@ const GameCard = React.memo<GameCardProps>(
     onSelect,
     onDoubleClick,
     onContextMenu,
-    registerVideoCard,
+    registerVideoCard
   }) => {
     const { t } = useTranslation();
     const cardRef = useRef<HTMLDivElement>(null);
     const videoRef = useRef<HTMLVideoElement>(null);
     const cardHeight = Math.round(cardWidth * 1.5);
 
-    const hasInstalled = game.is_installed || (game.sibling_games && game.sibling_games.some((s) => s.is_installed));
-    const hasUninstalled = !game.is_installed || (game.sibling_games && game.sibling_games.some((s) => !s.is_installed));
+    const hasInstalled =
+      game.is_installed || (game.sibling_games && game.sibling_games.some((s) => s.is_installed));
+    const hasUninstalled =
+      !game.is_installed || (game.sibling_games && game.sibling_games.some((s) => !s.is_installed));
     const isCardUninstalled = statusFilter === "uninstalled" ? hasUninstalled : !hasInstalled;
 
     const isOtherDevice = useMemo(() => {
@@ -133,7 +142,10 @@ const GameCard = React.memo<GameCardProps>(
       let latestMs = parseLastPlayedMs(game.last_played);
       for (const candidate of candidates) {
         const ms = parseLastPlayedMs(candidate.last_played);
-        if (ms > latestMs || (ms === latestMs && candidate.played_on_other_device && !latest.played_on_other_device)) {
+        if (
+          ms > latestMs ||
+          (ms === latestMs && candidate.played_on_other_device && !latest.played_on_other_device)
+        ) {
           latest = candidate;
           latestMs = ms;
         }
@@ -144,10 +156,7 @@ const GameCard = React.memo<GameCardProps>(
     const [imgError, setImgError] = useState(false);
     const [videoFailed, setVideoFailed] = useState(false);
 
-    const coverSrc = resolveGridCoverSrc(
-      game.cover_image,
-      cardWidth > 220 ? 720 : 540
-    );
+    const coverSrc = resolveGridCoverSrc(game.cover_image, cardWidth > 220 ? 720 : 540);
     const isVideoCover = Boolean(coverSrc && isVideoSrc(coverSrc));
 
     const staticPosterSrc = useMemo(
@@ -196,12 +205,12 @@ const GameCard = React.memo<GameCardProps>(
                 minHeight: `${cardHeight}px`,
                 containIntrinsicSize: `auto ${cardWidth}px auto ${cardHeight}px`,
                 borderRadius: "var(--theme-card-radius, 16px)",
-                aspectRatio: "var(--theme-card-aspect, 2 / 3)",
+                aspectRatio: "var(--theme-card-aspect, 2 / 3)"
               }
             : {
                 minHeight: `${cardHeight}px`,
                 borderRadius: "var(--theme-card-radius, 16px)",
-                aspectRatio: "var(--theme-card-aspect, 2 / 3)",
+                aspectRatio: "var(--theme-card-aspect, 2 / 3)"
               }
         }
         className={`group relative overflow-hidden cursor-pointer transition-[box-shadow,opacity,transform] duration-200 bg-black/30 border-0 ${
@@ -210,10 +219,10 @@ const GameCard = React.memo<GameCardProps>(
           isLaunching
             ? "ring-2 ring-white shadow-[0_0_25px_rgba(255,255,255,0.7)] z-20 scale-[0.98]"
             : isRunning
-            ? "ring-2 ring-emerald-500/70 shadow-[0_0_20px_rgba(16,185,129,0.35)] z-10"
-            : isSelected
-            ? "ring-2 ring-white shadow-2xl shadow-black/90 z-10"
-            : "hover:ring-1 hover:ring-white/40 hover:shadow-2xl hover:shadow-black/70"
+              ? "ring-2 ring-emerald-500/70 shadow-[0_0_20px_rgba(16,185,129,0.35)] z-10"
+              : isSelected
+                ? "ring-2 ring-white shadow-2xl shadow-black/90 z-10"
+                : "hover:ring-1 hover:ring-white/40 hover:shadow-2xl hover:shadow-black/70"
         } ${isCardUninstalled ? "opacity-50 hover:opacity-100" : ""}`}
       >
         {/* Playnite FusionX Corner-to-Corner Card Shine Overlay */}
@@ -271,10 +280,12 @@ const GameCard = React.memo<GameCardProps>(
             <img
               src={
                 videoFailed
-                  ? (game.cover_image && !isVideoSrc(game.cover_image)
-                      ? game.cover_image
-                      : game.cover_image?.replace(/\.webm$/i, ".webp") || staticSrc || coverSrc)
-                  : (isVideoCover ? (staticSrc || game.cover_image || coverSrc) : coverSrc)
+                  ? game.cover_image && !isVideoSrc(game.cover_image)
+                    ? game.cover_image
+                    : game.cover_image?.replace(/\.webm$/i, ".webp") || staticSrc || coverSrc
+                  : isVideoCover
+                    ? staticSrc || game.cover_image || coverSrc
+                    : coverSrc
               }
               alt={game.title}
               width={600}
@@ -301,7 +312,10 @@ const GameCard = React.memo<GameCardProps>(
         ) : (
           /* Fallback only if no cover artwork */
           <div className="absolute inset-0 flex flex-col justify-center items-center text-center p-3 bg-gradient-to-t from-black/80 to-black/40">
-            <PlatformIcon platform={game.platforms?.[0] || game.source} className="w-8 h-8 text-zinc-500 mb-2" />
+            <PlatformIcon
+              platform={game.platforms?.[0] || game.source}
+              className="w-8 h-8 text-zinc-500 mb-2"
+            />
             <span className="text-xs font-bold text-zinc-100 line-clamp-2 leading-tight">
               {game.title}
             </span>
@@ -377,7 +391,7 @@ export const GameGrid: React.FC<GameGridProps> = ({
   onContextMenu,
   groupBy = "none",
   achievementSummaryMap,
-  statusFilter = "all",
+  statusFilter = "all"
 }) => {
   const { t } = useTranslation();
   const [justLaunchedId, setJustLaunchedId] = useState<string | null>(null);
@@ -413,7 +427,7 @@ export const GameGrid: React.FC<GameGridProps> = ({
       },
       {
         root: null,
-        rootMargin: "250px 0px",
+        rootMargin: "250px 0px"
       }
     );
 
@@ -446,13 +460,13 @@ export const GameGrid: React.FC<GameGridProps> = ({
     onSelectGame,
     onLaunchGame,
     onContextMenu,
-    runningGameIds,
+    runningGameIds
   });
   handlersRef.current = {
     onSelectGame,
     onLaunchGame,
     onContextMenu,
-    runningGameIds,
+    runningGameIds
   };
 
   const handleSelectStable = useCallback((game: Game) => {
@@ -472,13 +486,10 @@ export const GameGrid: React.FC<GameGridProps> = ({
     handlersRef.current.onLaunchGame(game);
   }, []);
 
-  const handleContextMenuStable = useCallback(
-    (game: Game, x: number, y: number) => {
-      handlersRef.current.onSelectGame(game);
-      handlersRef.current.onContextMenu?.(game, x, y);
-    },
-    []
-  );
+  const handleContextMenuStable = useCallback((game: Game, x: number, y: number) => {
+    handlersRef.current.onSelectGame(game);
+    handlersRef.current.onContextMenu?.(game, x, y);
+  }, []);
 
   const handleScroll = useCallback(() => {
     const el = scrollContainerRef.current;
@@ -530,7 +541,7 @@ export const GameGrid: React.FC<GameGridProps> = ({
               <div
                 style={{
                   background:
-                    "linear-gradient(to right, rgba(16, 16, 20, 0.95) 0%, rgba(16, 16, 20, 0.8) 60%, transparent calc(100% - 50px))",
+                    "linear-gradient(to right, rgba(16, 16, 20, 0.95) 0%, rgba(16, 16, 20, 0.8) 60%, transparent calc(100% - 50px))"
                 }}
                 className="px-4 py-2 flex items-center justify-between border-0 shadow-none"
               >
@@ -540,12 +551,20 @@ export const GameGrid: React.FC<GameGridProps> = ({
                       ? group.name === "Manual"
                         ? t("gameGrid.groups.Manual")
                         : groupBy === "status"
-                        ? group.name === "Installed"
-                          ? t("gameGrid.groups.Installed")
-                          : t("gameGrid.groups.Uninstalled")
-                        : groupBy === "completion_status"
-                        ? t(`gameGrid.groups.${group.name}` as "gameGrid.groups.Mastered" | "gameGrid.groups.Hunting" | "gameGrid.groups.Beaten" | "gameGrid.groups.In Progress" | "gameGrid.groups.Forgotten" | "gameGrid.groups.Untouched")
-                        : group.name
+                          ? group.name === "Installed"
+                            ? t("gameGrid.groups.Installed")
+                            : t("gameGrid.groups.Uninstalled")
+                          : groupBy === "completion_status"
+                            ? t(
+                                `gameGrid.groups.${group.name}` as
+                                  | "gameGrid.groups.Mastered"
+                                  | "gameGrid.groups.Hunting"
+                                  | "gameGrid.groups.Beaten"
+                                  | "gameGrid.groups.In Progress"
+                                  | "gameGrid.groups.Forgotten"
+                                  | "gameGrid.groups.Untouched"
+                              )
+                            : group.name
                       : group.name}
                   </span>
                   <span className="px-1.5 py-0.2 rounded-full bg-white/10 text-zinc-300 font-mono text-[10px] border border-white/10">
@@ -560,7 +579,7 @@ export const GameGrid: React.FC<GameGridProps> = ({
             data-theme-part="game-grid"
             className="grid gap-2.5 justify-center"
             style={{
-              gridTemplateColumns: `repeat(auto-fill, minmax(${cardWidth}px, 1fr))`,
+              gridTemplateColumns: `repeat(auto-fill, minmax(${cardWidth}px, 1fr))`
             }}
           >
             {group.games.map((game) => {

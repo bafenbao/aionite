@@ -3,7 +3,7 @@ import { useTranslation } from "react-i18next";
 import {
   LogicalControllerAction,
   NavigationDirection,
-  ResolvedGlyphProfile,
+  ResolvedGlyphProfile
 } from "../../types/gamepad";
 import { ControllerGlyph } from "./ControllerGlyph";
 import { Delete, CornerDownLeft, Space, ArrowUp, Trash2, X, Keyboard } from "lucide-react";
@@ -26,18 +26,16 @@ interface VirtualKeyboardModalProps {
   customBindings?: Record<string, string>;
   nintendoSwap?: boolean;
   registerActionHandler?: (
-    handler: ((
-      action: LogicalControllerAction | NavigationDirection
-    ) => boolean) | null
+    handler: ((action: LogicalControllerAction | NavigationDirection) => boolean) | null
   ) => void;
 }
 
 const ROWS_LOWER = [
   ["1", "2", "3", "4", "5", "6", "7", "8", "9", "0", "-", "_"],
   ["q", "w", "e", "r", "t", "y", "u", "i", "o", "p", "/", ":"],
-  ["a", "s", "d", "f", "g", "h", "j", "k", "l", ".", "'", "\""],
+  ["a", "s", "d", "f", "g", "h", "j", "k", "l", ".", "'", '"'],
   ["SHIFT", "z", "x", "c", "v", "b", "n", "m", ",", "?", "!", "BACKSPACE"],
-  ["SYMBOLS", "CLEAR", "SPACE", "LEFT", "RIGHT", "DONE"],
+  ["SYMBOLS", "CLEAR", "SPACE", "LEFT", "RIGHT", "DONE"]
 ];
 
 const ROWS_UPPER = [
@@ -45,15 +43,15 @@ const ROWS_UPPER = [
   ["Q", "W", "E", "R", "T", "Y", "U", "I", "O", "P", "[", "]"],
   ["A", "S", "D", "F", "G", "H", "J", "K", "L", ";", "\\", "|"],
   ["SHIFT", "Z", "X", "C", "V", "B", "N", "M", "<", ">", "~", "BACKSPACE"],
-  ["SYMBOLS", "CLEAR", "SPACE", "LEFT", "RIGHT", "DONE"],
+  ["SYMBOLS", "CLEAR", "SPACE", "LEFT", "RIGHT", "DONE"]
 ];
 
 const ROWS_SYMBOLS = [
   ["1", "2", "3", "4", "5", "6", "7", "8", "9", "0", "+", "="],
   ["@", "#", "$", "%", "&", "*", "-", "_", "(", ")", "[", "]"],
-  ["{", "}", "\\", "|", ";", ":", "'", "\"", "<", ">", "/", "?"],
+  ["{", "}", "\\", "|", ";", ":", "'", '"', "<", ">", "/", "?"],
   ["SHIFT", "~", "`", "!", "^", ".", ",", "€", "£", "¥", "•", "BACKSPACE"],
-  ["ABC", "CLEAR", "SPACE", "LEFT", "RIGHT", "DONE"],
+  ["ABC", "CLEAR", "SPACE", "LEFT", "RIGHT", "DONE"]
 ];
 
 export const VirtualKeyboardModal: React.FC<VirtualKeyboardModalProps> = ({
@@ -61,7 +59,7 @@ export const VirtualKeyboardModal: React.FC<VirtualKeyboardModalProps> = ({
   profile,
   customBindings,
   nintendoSwap = false,
-  registerActionHandler,
+  registerActionHandler
 }) => {
   const { t } = useTranslation();
   const [value, setValue] = useState("");
@@ -83,11 +81,7 @@ export const VirtualKeyboardModal: React.FC<VirtualKeyboardModalProps> = ({
     }
   }, [session]);
 
-  const activeRows = isSymbols
-    ? ROWS_SYMBOLS
-    : isShifted
-    ? ROWS_UPPER
-    : ROWS_LOWER;
+  const activeRows = isSymbols ? ROWS_SYMBOLS : isShifted ? ROWS_UPPER : ROWS_LOWER;
 
   const applyNewValue = useCallback(
     (nextVal: string, nextCursor: number) => {
@@ -168,9 +162,7 @@ export const VirtualKeyboardModal: React.FC<VirtualKeyboardModalProps> = ({
   useEffect(() => {
     if (!session || !registerActionHandler) return;
 
-    const handler = (
-      act: LogicalControllerAction | NavigationDirection
-    ): boolean => {
+    const handler = (act: LogicalControllerAction | NavigationDirection): boolean => {
       if (act === "up") {
         setRowIdx((prevRow) => {
           const nextRow = (prevRow - 1 + activeRows.length) % activeRows.length;
@@ -267,7 +259,7 @@ export const VirtualKeyboardModal: React.FC<VirtualKeyboardModalProps> = ({
     handleBackspace,
     insertText,
     value.length,
-    handleConfirm,
+    handleConfirm
   ]);
 
   if (!session) return null;
@@ -307,9 +299,7 @@ export const VirtualKeyboardModal: React.FC<VirtualKeyboardModalProps> = ({
             }}
             type={session.isPassword ? "password" : "text"}
             value={value}
-            placeholder={
-              session.placeholder || t("virtualKeyboard.placeholder")
-            }
+            placeholder={session.placeholder || t("virtualKeyboard.placeholder")}
             onChange={(e) => {
               const next = e.target.value;
               applyNewValue(next, e.target.selectionStart ?? next.length);
@@ -339,9 +329,14 @@ export const VirtualKeyboardModal: React.FC<VirtualKeyboardModalProps> = ({
                 const isWide =
                   key === "SPACE"
                     ? "flex-[3]"
-                    : key === "DONE" || key === "BACKSPACE" || key === "SHIFT" || key === "SYMBOLS" || key === "ABC" || key === "CLEAR"
-                    ? "flex-[1.5]"
-                    : "flex-1";
+                    : key === "DONE" ||
+                        key === "BACKSPACE" ||
+                        key === "SHIFT" ||
+                        key === "SYMBOLS" ||
+                        key === "ABC" ||
+                        key === "CLEAR"
+                      ? "flex-[1.5]"
+                      : "flex-1";
 
                 const isDone = key === "DONE";
                 const isShiftActive = key === "SHIFT" && isShifted;
@@ -359,10 +354,10 @@ export const VirtualKeyboardModal: React.FC<VirtualKeyboardModalProps> = ({
                       isFocused
                         ? "theme-accent-bg text-white ring-2 ring-white shadow-[0_0_18px_var(--app-accent-color)] scale-[1.03] z-10"
                         : isDone
-                        ? "theme-accent-subtle-bg theme-accent-text border border-[var(--app-accent-color)]/40 hover:opacity-90"
-                        : isShiftActive
-                        ? "bg-white/20 text-white border border-white/30"
-                        : "bg-white/5 hover:bg-white/10 text-zinc-200 border border-white/10"
+                          ? "theme-accent-subtle-bg theme-accent-text border border-[var(--app-accent-color)]/40 hover:opacity-90"
+                          : isShiftActive
+                            ? "bg-white/20 text-white border border-white/30"
+                            : "bg-white/5 hover:bg-white/10 text-zinc-200 border border-white/10"
                     }`}
                   >
                     {key === "BACKSPACE" ? (
@@ -373,7 +368,9 @@ export const VirtualKeyboardModal: React.FC<VirtualKeyboardModalProps> = ({
                     ) : key === "SPACE" ? (
                       <div className="flex items-center space-x-1.5">
                         <Space className="w-3.5 h-3.5" />
-                        <span className="text-[10px] uppercase tracking-wider">{t("virtualKeyboard.space")}</span>
+                        <span className="text-[10px] uppercase tracking-wider">
+                          {t("virtualKeyboard.space")}
+                        </span>
                       </div>
                     ) : key === "SHIFT" ? (
                       <div className="flex items-center space-x-1">
@@ -388,7 +385,9 @@ export const VirtualKeyboardModal: React.FC<VirtualKeyboardModalProps> = ({
                     ) : key === "DONE" ? (
                       <div className="flex items-center space-x-1">
                         <CornerDownLeft className="w-3.5 h-3.5" />
-                        <span className="text-[10px] uppercase tracking-wider">{t("virtualKeyboard.confirm")}</span>
+                        <span className="text-[10px] uppercase tracking-wider">
+                          {t("virtualKeyboard.confirm")}
+                        </span>
                       </div>
                     ) : key === "SYMBOLS" ? (
                       <span>{t("virtualKeyboard.symbols")}</span>
@@ -412,29 +411,65 @@ export const VirtualKeyboardModal: React.FC<VirtualKeyboardModalProps> = ({
         <div className="pt-2 border-t border-white/10 flex items-center justify-between text-[11px] text-zinc-400 flex-wrap gap-2">
           <div className="flex items-center space-x-3">
             <span className="flex items-center space-x-1">
-              <ControllerGlyph action="confirm" profile={profile} customBindings={customBindings} nintendoSwap={nintendoSwap} size="xs" />
+              <ControllerGlyph
+                action="confirm"
+                profile={profile}
+                customBindings={customBindings}
+                nintendoSwap={nintendoSwap}
+                size="xs"
+              />
               <span>{t("virtualKeyboard.type")}</span>
             </span>
             <span className="flex items-center space-x-1">
-              <ControllerGlyph action="launch" profile={profile} customBindings={customBindings} nintendoSwap={nintendoSwap} size="xs" />
+              <ControllerGlyph
+                action="launch"
+                profile={profile}
+                customBindings={customBindings}
+                nintendoSwap={nintendoSwap}
+                size="xs"
+              />
               <span>{t("virtualKeyboard.backspace")}</span>
             </span>
             <span className="flex items-center space-x-1">
-              <ControllerGlyph action="context_menu" profile={profile} customBindings={customBindings} nintendoSwap={nintendoSwap} size="xs" />
+              <ControllerGlyph
+                action="context_menu"
+                profile={profile}
+                customBindings={customBindings}
+                nintendoSwap={nintendoSwap}
+                size="xs"
+              />
               <span>{t("virtualKeyboard.space")}</span>
             </span>
             <span className="flex items-center space-x-1">
-              <ControllerGlyph action="page_up" profile={profile} customBindings={customBindings} nintendoSwap={nintendoSwap} size="xs" />
+              <ControllerGlyph
+                action="page_up"
+                profile={profile}
+                customBindings={customBindings}
+                nintendoSwap={nintendoSwap}
+                size="xs"
+              />
               <span>{t("virtualKeyboard.shift")}</span>
             </span>
           </div>
           <div className="flex items-center space-x-3">
             <span className="flex items-center space-x-1">
-              <ControllerGlyph action="main_menu" profile={profile} customBindings={customBindings} nintendoSwap={nintendoSwap} size="xs" />
+              <ControllerGlyph
+                action="main_menu"
+                profile={profile}
+                customBindings={customBindings}
+                nintendoSwap={nintendoSwap}
+                size="xs"
+              />
               <span>{t("virtualKeyboard.confirm")}</span>
             </span>
             <span className="flex items-center space-x-1">
-              <ControllerGlyph action="back" profile={profile} customBindings={customBindings} nintendoSwap={nintendoSwap} size="xs" />
+              <ControllerGlyph
+                action="back"
+                profile={profile}
+                customBindings={customBindings}
+                nintendoSwap={nintendoSwap}
+                size="xs"
+              />
               <span>{t("virtualKeyboard.close")}</span>
             </span>
           </div>

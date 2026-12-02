@@ -24,7 +24,8 @@ interface PluginInstance {
 
 class PluginRuntimeManager {
   private registeredActions: RegisteredAction[] = [];
-  private eventListeners: Map<string, Array<{ pluginId: string; handler: EventHandler }>> = new Map();
+  private eventListeners: Map<string, Array<{ pluginId: string; handler: EventHandler }>> =
+    new Map();
   private activeInstances: Map<string, PluginInstance> = new Map();
   private slotSubscribers: Array<() => void> = [];
 
@@ -33,7 +34,7 @@ class PluginRuntimeManager {
       (window as any).OpenPlay = {
         registerPlugin: (pluginId: string, factory: (api: any) => void) => {
           this.executePluginFactory(pluginId, factory);
-        },
+        }
       };
     }
   }
@@ -84,7 +85,7 @@ class PluginRuntimeManager {
         label,
         icon,
         title,
-        onClick,
+        onClick
       }));
   }
 
@@ -121,7 +122,7 @@ class PluginRuntimeManager {
     const instance: PluginInstance = {
       pluginId: plugin.manifest.id,
       unsubscribers: [],
-      intervals: [],
+      intervals: []
     };
     this.activeInstances.set(plugin.manifest.id, instance);
 
@@ -130,7 +131,10 @@ class PluginRuntimeManager {
       const runner = new Function("OpenPlay", plugin.entry_content);
       runner((window as any).OpenPlay);
     } catch (err) {
-      console.error(`Failed to execute plugin "${plugin.manifest.name}" (${plugin.manifest.id}):`, err);
+      console.error(
+        `Failed to execute plugin "${plugin.manifest.name}" (${plugin.manifest.id}):`,
+        err
+      );
     }
   }
 
@@ -173,7 +177,7 @@ class PluginRuntimeManager {
         this.registeredActions.push({
           ...action,
           pluginId,
-          slot,
+          slot
         });
         this.notifySlotSubscribers();
       },
@@ -202,7 +206,7 @@ class PluginRuntimeManager {
       clearInterval: (id: ReturnType<typeof setInterval>) => {
         clearInterval(id);
         instance.intervals = instance.intervals.filter((i) => i !== id);
-      },
+      }
     };
 
     try {

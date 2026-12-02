@@ -15,7 +15,7 @@ import {
   Loader2,
   RefreshCw,
   Power,
-  Puzzle,
+  Puzzle
 } from "lucide-react";
 import { PluginInfo } from "../types/plugins";
 import { resolveImageSrc } from "../utils/image";
@@ -29,7 +29,7 @@ interface PluginsManagerModalProps {
 export const PluginsManagerModal: React.FC<PluginsManagerModalProps> = ({
   isOpen,
   onClose,
-  onPluginsChanged,
+  onPluginsChanged
 }) => {
   const { t } = useTranslation();
   const [plugins, setPlugins] = useState<PluginInfo[]>([]);
@@ -76,11 +76,11 @@ export const PluginsManagerModal: React.FC<PluginsManagerModalProps> = ({
     try {
       await invoke("toggle_plugin", {
         pluginId: plugin.manifest.id,
-        enabled: newState,
+        enabled: newState
       });
       setSuccessMessage(
         t(newState ? "pluginsManager.messages.enabled" : "pluginsManager.messages.disabled", {
-          name: plugin.manifest.name,
+          name: plugin.manifest.name
         })
       );
       setTimeout(() => setSuccessMessage(null), 2500);
@@ -103,7 +103,7 @@ export const PluginsManagerModal: React.FC<PluginsManagerModalProps> = ({
       setSuccessMessage(
         t("pluginsManager.messages.imported", {
           name: imported.manifest.name,
-          version: imported.manifest.version,
+          version: imported.manifest.version
         })
       );
       await loadPlugins();
@@ -160,7 +160,7 @@ export const PluginsManagerModal: React.FC<PluginsManagerModalProps> = ({
       const json = JSON.stringify(configForm);
       await invoke("save_plugin_config", {
         pluginId: editingPlugin.manifest.id,
-        configJson: json,
+        configJson: json
       });
 
       setEditingPlugin(null);
@@ -212,14 +212,14 @@ export const PluginsManagerModal: React.FC<PluginsManagerModalProps> = ({
             </div>
             <div>
               <div className="flex items-center space-x-2">
-                <h2 className="text-base font-bold text-white tracking-wide">{t("pluginsManager.title")}</h2>
+                <h2 className="text-base font-bold text-white tracking-wide">
+                  {t("pluginsManager.title")}
+                </h2>
                 <span className="text-[10px] px-2 py-0.5 rounded-full bg-white/10 text-zinc-300 font-mono">
                   {t("pluginsManager.pluginCount", { count: plugins.length })}
                 </span>
               </div>
-              <p className="text-xs text-zinc-400">
-                {t("pluginsManager.description")}
-              </p>
+              <p className="text-xs text-zinc-400">{t("pluginsManager.description")}</p>
             </div>
           </div>
 
@@ -370,9 +370,7 @@ export const PluginsManagerModal: React.FC<PluginsManagerModalProps> = ({
 
                     <div className="min-w-0 flex-1">
                       <div className="flex items-center space-x-2.5 flex-wrap">
-                        <h4 className="text-sm font-bold text-white">
-                          {plugin.manifest.name}
-                        </h4>
+                        <h4 className="text-sm font-bold text-white">{plugin.manifest.name}</h4>
                         <span className="text-[10px] px-2 py-0.5 rounded-full bg-white/10 font-mono text-zinc-300">
                           v{plugin.manifest.version}
                         </span>
@@ -428,7 +426,11 @@ export const PluginsManagerModal: React.FC<PluginsManagerModalProps> = ({
                       }`}
                     >
                       <Power className="w-3.5 h-3.5" />
-                      <span>{plugin.is_enabled ? t("pluginsManager.enabled") : t("pluginsManager.disabled")}</span>
+                      <span>
+                        {plugin.is_enabled
+                          ? t("pluginsManager.enabled")
+                          : t("pluginsManager.disabled")}
+                      </span>
                     </button>
 
                     {/* Uninstall */}
@@ -451,7 +453,9 @@ export const PluginsManagerModal: React.FC<PluginsManagerModalProps> = ({
               <div className="w-12 h-12 rounded-2xl bg-white/5 border border-white/10 mx-auto flex items-center justify-center text-zinc-500">
                 <Puzzle className="w-6 h-6" />
               </div>
-              <div className="text-sm font-semibold text-zinc-200">{t("pluginsManager.noPlugins")}</div>
+              <div className="text-sm font-semibold text-zinc-200">
+                {t("pluginsManager.noPlugins")}
+              </div>
               <p className="text-xs text-zinc-500 max-w-sm mx-auto">
                 {t("pluginsManager.noPluginsDescription")}
               </p>
@@ -485,7 +489,7 @@ export const PluginsManagerModal: React.FC<PluginsManagerModalProps> = ({
                 <div>
                   <h3 className="text-sm font-bold text-white">
                     {t("pluginsManager.configureTitleWithName", {
-                      name: editingPlugin.manifest.name,
+                      name: editingPlugin.manifest.name
                     })}
                   </h3>
                   <p className="text-[11px] text-zinc-400">
@@ -508,7 +512,10 @@ export const PluginsManagerModal: React.FC<PluginsManagerModalProps> = ({
                 const currentVal = configForm[setting.id];
 
                 return (
-                  <div key={setting.id} className="space-y-1.5 p-3 rounded-xl bg-white/[0.03] border border-white/5">
+                  <div
+                    key={setting.id}
+                    className="space-y-1.5 p-3 rounded-xl bg-white/[0.03] border border-white/5"
+                  >
                     <label className="text-xs font-semibold text-zinc-200 block">
                       {setting.label}
                     </label>
@@ -519,7 +526,7 @@ export const PluginsManagerModal: React.FC<PluginsManagerModalProps> = ({
                         onClick={() =>
                           setConfigForm((prev) => ({
                             ...prev,
-                            [setting.id]: !Boolean(currentVal),
+                            [setting.id]: !Boolean(currentVal)
                           }))
                         }
                         className={`w-full py-2 px-3 rounded-lg border text-xs font-medium flex items-center justify-between transition-colors cursor-pointer ${
@@ -529,9 +536,7 @@ export const PluginsManagerModal: React.FC<PluginsManagerModalProps> = ({
                         }`}
                       >
                         <span>
-                          {currentVal
-                            ? t("pluginsManager.enabled")
-                            : t("pluginsManager.disabled")}
+                          {currentVal ? t("pluginsManager.enabled") : t("pluginsManager.disabled")}
                         </span>
                         {currentVal && <Check className="w-3.5 h-3.5 text-blue-400" />}
                       </button>
@@ -546,7 +551,7 @@ export const PluginsManagerModal: React.FC<PluginsManagerModalProps> = ({
                             onClick={() =>
                               setConfigForm((prev) => ({
                                 ...prev,
-                                [setting.id]: opt,
+                                [setting.id]: opt
                               }))
                             }
                             className={`py-1.5 px-2 rounded-lg border text-[11px] font-medium truncate transition-colors cursor-pointer ${
@@ -569,7 +574,7 @@ export const PluginsManagerModal: React.FC<PluginsManagerModalProps> = ({
                         onChange={(e) =>
                           setConfigForm((prev) => ({
                             ...prev,
-                            [setting.id]: e.target.value,
+                            [setting.id]: e.target.value
                           }))
                         }
                         className="w-full px-3 py-1.5 bg-black/40 border border-white/10 rounded-lg text-xs text-white placeholder-zinc-500 focus:outline-none theme-accent-focus font-mono"
@@ -583,7 +588,7 @@ export const PluginsManagerModal: React.FC<PluginsManagerModalProps> = ({
                         onChange={(e) =>
                           setConfigForm((prev) => ({
                             ...prev,
-                            [setting.id]: Number(e.target.value),
+                            [setting.id]: Number(e.target.value)
                           }))
                         }
                         className="w-full px-3 py-1.5 bg-black/40 border border-white/10 rounded-lg text-xs font-mono text-white focus:outline-none theme-accent-focus"

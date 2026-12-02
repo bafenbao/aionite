@@ -151,7 +151,7 @@ export function applyTheme(theme: ThemeInfo, forcedMode?: ThemeMode): void {
 
     window.dispatchEvent(
       new CustomEvent("openplay-theme-changed", {
-        detail: { themeId: theme.manifest.id, mode, theme },
+        detail: { themeId: theme.manifest.id, mode, theme }
       })
     );
   } catch (err) {

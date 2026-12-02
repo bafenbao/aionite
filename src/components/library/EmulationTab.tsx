@@ -13,7 +13,7 @@ import {
   AlertCircle,
   Loader2,
   Sparkles,
-  ExternalLink,
+  ExternalLink
 } from "lucide-react";
 import { PlatformIcon } from "../icons/PlatformIcons";
 
@@ -24,7 +24,7 @@ interface EmulationTabProps {
 
 export const EmulationTab: React.FC<EmulationTabProps> = ({
   onGameAdded: _onGameAdded,
-  onRefreshGames,
+  onRefreshGames
 }) => {
   const { t } = useTranslation();
   const [consoles, setConsoles] = useState<ConfiguredConsole[]>([]);
@@ -32,7 +32,9 @@ export const EmulationTab: React.FC<EmulationTabProps> = ({
   const [isLoading, setIsLoading] = useState(true);
   const [isWizardOpen, setIsWizardOpen] = useState(false);
   const [scanningConsoleId, setScanningConsoleId] = useState<string | null>(null);
-  const [statusMsg, setStatusMsg] = useState<{ type: "success" | "error"; text: string } | null>(null);
+  const [statusMsg, setStatusMsg] = useState<{ type: "success" | "error"; text: string } | null>(
+    null
+  );
 
   // Load configured consoles and library games
   const loadData = async () => {
@@ -40,7 +42,7 @@ export const EmulationTab: React.FC<EmulationTabProps> = ({
     try {
       const [fetchedConsoles, fetchedGames] = await Promise.all([
         invoke<ConfiguredConsole[]>("get_configured_consoles").catch(() => []),
-        invoke<Game[]>("get_games").catch(() => []),
+        invoke<Game[]>("get_games").catch(() => [])
       ]);
       setConsoles(fetchedConsoles || []);
       setGames(fetchedGames || []);
@@ -62,7 +64,7 @@ export const EmulationTab: React.FC<EmulationTabProps> = ({
 
     try {
       const addedCount = await invoke<number>("scan_and_import_console_roms", {
-        consoleId: conf.id,
+        consoleId: conf.id
       });
 
       await loadData();
@@ -72,14 +74,14 @@ export const EmulationTab: React.FC<EmulationTabProps> = ({
         type: "success",
         text: t("emulationTab.feedback.rescanComplete", {
           console: conf.name,
-          count: addedCount,
-        }),
+          count: addedCount
+        })
       });
     } catch (err: any) {
       console.error("Rescan failed:", err);
       setStatusMsg({
         type: "error",
-        text: typeof err === "string" ? err : err.message || t("emulationTab.errors.rescan"),
+        text: typeof err === "string" ? err : err.message || t("emulationTab.errors.rescan")
       });
     } finally {
       setScanningConsoleId(null);
@@ -88,9 +90,7 @@ export const EmulationTab: React.FC<EmulationTabProps> = ({
 
   // Delete a configured console
   const handleDeleteConsole = async (conf: ConfiguredConsole) => {
-    const confirmDelete = window.confirm(
-      t("emulationTab.confirmDelete", { console: conf.name })
-    );
+    const confirmDelete = window.confirm(t("emulationTab.confirmDelete", { console: conf.name }));
     if (!confirmDelete) return;
 
     try {
@@ -98,7 +98,7 @@ export const EmulationTab: React.FC<EmulationTabProps> = ({
       await loadData();
       setStatusMsg({
         type: "success",
-        text: t("emulationTab.feedback.removed", { console: conf.name }),
+        text: t("emulationTab.feedback.removed", { console: conf.name })
       });
     } catch (err: any) {
       alert(t("emulationTab.errors.delete", { error: err.message || err }));
@@ -121,9 +121,7 @@ export const EmulationTab: React.FC<EmulationTabProps> = ({
             <PlatformIcon platform="emulation" className="w-5 h-5 theme-accent-text" />
             <span>{t("emulationTab.title")}</span>
           </h3>
-          <p className="text-xs text-slate-400 mt-0.5">
-            {t("emulationTab.description")}
-          </p>
+          <p className="text-xs text-slate-400 mt-0.5">{t("emulationTab.description")}</p>
         </div>
 
         <button
@@ -215,9 +213,7 @@ export const EmulationTab: React.FC<EmulationTabProps> = ({
                         <PlatformIcon platform={conf.name} className="w-5 h-5" />
                       </div>
                       <div>
-                        <h4 className="text-sm font-bold text-white leading-tight">
-                          {conf.name}
-                        </h4>
+                        <h4 className="text-sm font-bold text-white leading-tight">{conf.name}</h4>
                         <span className="text-[10px] uppercase font-bold text-zinc-500 tracking-wider">
                           {conf.manufacturer}
                         </span>
@@ -237,8 +233,13 @@ export const EmulationTab: React.FC<EmulationTabProps> = ({
                   {/* Console Details */}
                   <div className="space-y-1.5 pt-1 text-xs">
                     <div className="flex items-center justify-between text-zinc-400">
-                      <span className="text-zinc-500 font-medium">{t("emulationTab.details.emulator")}</span>
-                      <span className="font-semibold text-zinc-200 truncate max-w-[200px]" title={conf.core_name || conf.emulator_name}>
+                      <span className="text-zinc-500 font-medium">
+                        {t("emulationTab.details.emulator")}
+                      </span>
+                      <span
+                        className="font-semibold text-zinc-200 truncate max-w-[200px]"
+                        title={conf.core_name || conf.emulator_name}
+                      >
                         {conf.emulator_name}
                         {conf.core_name
                           ? ` (${conf.core_name.replace(/\\/g, "/").split("/").pop()})`
@@ -247,14 +248,18 @@ export const EmulationTab: React.FC<EmulationTabProps> = ({
                     </div>
 
                     <div className="flex items-center justify-between text-zinc-400">
-                      <span className="text-zinc-500 font-medium">{t("emulationTab.details.titles")}</span>
+                      <span className="text-zinc-500 font-medium">
+                        {t("emulationTab.details.titles")}
+                      </span>
                       <span className="font-mono font-bold text-white bg-white/5 px-2 py-0.5 rounded-md">
                         {romCount}
                       </span>
                     </div>
 
                     <div className="flex items-center justify-between text-zinc-400 pt-1">
-                      <span className="text-zinc-500 font-medium">{t("emulationTab.details.romsDirectory")}</span>
+                      <span className="text-zinc-500 font-medium">
+                        {t("emulationTab.details.romsDirectory")}
+                      </span>
                       <div
                         onClick={() => handleOpenFolder(conf.rom_directory)}
                         title={conf.rom_directory}
@@ -271,7 +276,9 @@ export const EmulationTab: React.FC<EmulationTabProps> = ({
                 {/* Footer Rescan Action */}
                 <div className="pt-3 border-t border-white/5 flex items-center justify-between">
                   <span className="text-[10px] text-zinc-500">
-                    {t("emulationTab.extensions", { extensions: conf.extensions.slice(0, 4).join(", ") })}
+                    {t("emulationTab.extensions", {
+                      extensions: conf.extensions.slice(0, 4).join(", ")
+                    })}
                     {conf.extensions.length > 4 ? "..." : ""}
                   </span>
 
@@ -281,7 +288,9 @@ export const EmulationTab: React.FC<EmulationTabProps> = ({
                     className="px-3.5 py-1.5 bg-white/10 hover:bg-white/20 text-white rounded-xl text-xs font-semibold flex items-center space-x-1.5 transition-colors cursor-pointer active:scale-95 disabled:opacity-50"
                   >
                     <RefreshCw className={`w-3.5 h-3.5 ${isScanning ? "animate-spin" : ""}`} />
-                    <span>{isScanning ? t("emulationTab.scanning") : t("emulationTab.scanFolder")}</span>
+                    <span>
+                      {isScanning ? t("emulationTab.scanning") : t("emulationTab.scanFolder")}
+                    </span>
                   </button>
                 </div>
               </div>
@@ -301,8 +310,8 @@ export const EmulationTab: React.FC<EmulationTabProps> = ({
             type: "success",
             text: t("emulationTab.feedback.added", {
               console: newConsole.name,
-              count,
-            }),
+              count
+            })
           });
         }}
       />

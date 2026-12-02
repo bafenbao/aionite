@@ -11,7 +11,7 @@ import {
   Layers,
   Library,
   CheckCircle2,
-  SlidersHorizontal,
+  SlidersHorizontal
 } from "lucide-react";
 import { SortOption, SortDirection, GroupByOption } from "./TopNav";
 
@@ -51,11 +51,36 @@ const sortOptionsConfig: Array<{
   shortLabelKey: SortShortLabelKey;
   icon: React.ComponentType<{ className?: string }>;
 }> = [
-  { key: "title", labelKey: "sortDropdown.options.title", shortLabelKey: "sortDropdown.shortOptions.title", icon: Type },
-  { key: "playtime", labelKey: "sortDropdown.options.playtime", shortLabelKey: "sortDropdown.shortOptions.playtime", icon: Clock },
-  { key: "last_played", labelKey: "sortDropdown.options.lastPlayed", shortLabelKey: "sortDropdown.shortOptions.lastPlayed", icon: Calendar },
-  { key: "release_date", labelKey: "sortDropdown.options.releaseDate", shortLabelKey: "sortDropdown.shortOptions.releaseDate", icon: Calendar },
-  { key: "rating", labelKey: "sortDropdown.options.rating", shortLabelKey: "sortDropdown.shortOptions.rating", icon: Star },
+  {
+    key: "title",
+    labelKey: "sortDropdown.options.title",
+    shortLabelKey: "sortDropdown.shortOptions.title",
+    icon: Type
+  },
+  {
+    key: "playtime",
+    labelKey: "sortDropdown.options.playtime",
+    shortLabelKey: "sortDropdown.shortOptions.playtime",
+    icon: Clock
+  },
+  {
+    key: "last_played",
+    labelKey: "sortDropdown.options.lastPlayed",
+    shortLabelKey: "sortDropdown.shortOptions.lastPlayed",
+    icon: Calendar
+  },
+  {
+    key: "release_date",
+    labelKey: "sortDropdown.options.releaseDate",
+    shortLabelKey: "sortDropdown.shortOptions.releaseDate",
+    icon: Calendar
+  },
+  {
+    key: "rating",
+    labelKey: "sortDropdown.options.rating",
+    shortLabelKey: "sortDropdown.shortOptions.rating",
+    icon: Star
+  }
 ];
 
 const groupOptionsConfig: Array<{
@@ -67,7 +92,7 @@ const groupOptionsConfig: Array<{
   { key: "source", labelKey: "sortDropdown.groupOptions.source", icon: Library },
   { key: "status", labelKey: "sortDropdown.groupOptions.status", icon: CheckCircle2 },
   { key: "first_letter", labelKey: "sortDropdown.groupOptions.firstLetter", icon: Type },
-  { key: "completion_status", labelKey: "sortDropdown.groupOptions.completionStatus", icon: Layers },
+  { key: "completion_status", labelKey: "sortDropdown.groupOptions.completionStatus", icon: Layers }
 ];
 
 export const SortDropdown: React.FC<SortDropdownProps> = ({
@@ -77,7 +102,7 @@ export const SortDropdown: React.FC<SortDropdownProps> = ({
   onSetSortDirection,
   groupBy,
   onGroupByChange,
-  compact = false,
+  compact = false
 }) => {
   const { t } = useTranslation();
   const [isOpen, setIsOpen] = useState(false);
@@ -112,8 +137,12 @@ export const SortDropdown: React.FC<SortDropdownProps> = ({
         type="button"
         data-gamepad-popover-trigger="true"
         onClick={() => setIsOpen((prev) => !prev)}
-        title={t("sortDropdown.sortTrigger", { label: activeSortLabel ? t(activeSortLabel) : t("sortDropdown.sort") })}
-        aria-label={t("sortDropdown.sortTrigger", { label: activeSortLabel ? t(activeSortLabel) : t("sortDropdown.sort") })}
+        title={t("sortDropdown.sortTrigger", {
+          label: activeSortLabel ? t(activeSortLabel) : t("sortDropdown.sort")
+        })}
+        aria-label={t("sortDropdown.sortTrigger", {
+          label: activeSortLabel ? t(activeSortLabel) : t("sortDropdown.sort")
+        })}
         className={`flex items-center ${compact ? "p-2" : "space-x-2 px-2.5 py-1.5"} rounded-lg border transition-all text-xs cursor-pointer select-none ${
           isOpen
             ? "bg-white/15 text-white border-white/20 shadow-sm"
@@ -124,7 +153,9 @@ export const SortDropdown: React.FC<SortDropdownProps> = ({
         {!compact && (
           <>
             <span className="font-medium text-xs">
-              {t("sortDropdown.sortTrigger", { label: activeSortLabel ? t(activeSortLabel) : t("sortDropdown.sort") })}
+              {t("sortDropdown.sortTrigger", {
+                label: activeSortLabel ? t(activeSortLabel) : t("sortDropdown.sort")
+              })}
             </span>
             {groupBy !== "none" && (
               <span className="px-1.5 py-0.2 bg-white/10 text-zinc-300 rounded text-[10px] font-mono border border-white/10">

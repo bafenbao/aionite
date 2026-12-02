@@ -35,7 +35,7 @@ import {
   Tag,
   Building2,
   ShieldAlert,
-  FolderOpen,
+  FolderOpen
 } from "lucide-react";
 import { Game } from "../../types/game";
 import { ConsoleProfile } from "../../types/config";
@@ -47,7 +47,7 @@ import {
   getStaticFallbackCover,
   isVideoSrc,
   resolveGridCoverSrc,
-  resolveImageSrc,
+  resolveImageSrc
 } from "../../utils/image";
 import { formatLastPlayed, formatReleaseYear, parseLastPlayedMs } from "../../utils/date";
 import { getEffectiveCompletionStatus } from "../../utils/completionStatus";
@@ -60,7 +60,7 @@ import { VideoPlayer } from "../VideoPlayer";
 import {
   canPlayTrailerBackground,
   getPrimaryGameTrailer,
-  scheduleTrailerPlayback,
+  scheduleTrailerPlayback
 } from "../../utils/consoleTrailerPlayback";
 import type { TrailerPlaybackPolicy } from "../../utils/consoleTrailerPlayback";
 import { UltrawideMediaStage } from "./UltrawideMediaStage";
@@ -71,17 +71,12 @@ import {
   playConfirm,
   playLaunch,
   playNavTick,
-  playTabSwitch,
+  playTabSwitch
 } from "../../utils/consoleSounds";
 
 export type ConsoleHomeViewMode = "carousel" | "grid";
 export type ConsoleSortOption =
-  | "recent"
-  | "playtime"
-  | "title"
-  | "release_date"
-  | "date_added"
-  | "rating";
+  "recent" | "playtime" | "title" | "release_date" | "date_added" | "rating";
 
 export interface ConsoleAchievementSummaryLite {
   total_achievements: number;
@@ -127,7 +122,7 @@ const SORT_OPTIONS = [
   { key: "title", labelKey: "consoleHome.sortOptions.title" },
   { key: "release_date", labelKey: "consoleHome.sortOptions.releaseDate" },
   { key: "date_added", labelKey: "consoleHome.sortOptions.dateAdded" },
-  { key: "rating", labelKey: "consoleHome.sortOptions.rating" },
+  { key: "rating", labelKey: "consoleHome.sortOptions.rating" }
 ] as const satisfies ReadonlyArray<{ key: ConsoleSortOption; labelKey: string }>;
 
 function renderStatusIcon(iconName: string, className = "w-3 h-3") {
@@ -154,9 +149,7 @@ function formatHltbShort(hours: number | undefined, t: TFunction): string | null
   const h = Math.floor(hours);
   const m = Math.round((hours - h) * 60);
   const hourText = t("consoleHome.duration.hours", { count: h });
-  return m > 0
-    ? `${hourText} ${t("consoleHome.duration.minutes", { count: m })}`
-    : hourText;
+  return m > 0 ? `${hourText} ${t("consoleHome.duration.minutes", { count: m })}` : hourText;
 }
 
 export const ConsoleHome: React.FC<ConsoleHomeProps> = ({
@@ -188,16 +181,11 @@ export const ConsoleHome: React.FC<ConsoleHomeProps> = ({
   onOpenAchievementHub,
   onRequestHydrateGame,
   isOverlayActive,
-  onTrailerActiveChange,
+  onTrailerActiveChange
 }) => {
   const { t } = useTranslation();
-  const {
-    glyphProfile,
-    isControllerActive,
-    customBindings,
-    nintendoSwap,
-    openVirtualKeyboard,
-  } = useGamepad();
+  const { glyphProfile, isControllerActive, customBindings, nintendoSwap, openVirtualKeyboard } =
+    useGamepad();
 
   const [nowTime, setNowTime] = useState(() => formatClock());
   const [searchBarOpen, setSearchBarOpen] = useState(false);
@@ -207,7 +195,9 @@ export const ConsoleHome: React.FC<ConsoleHomeProps> = ({
   const [isSortModalOpen, setIsSortModalOpen] = useState(false);
   const [filterTab, setFilterTab] = useState<"genres" | "developers" | "sources">("genres");
   const [filterFavoritesOnly, setFilterFavoritesOnly] = useState(false);
-  const [filterInstallState, setFilterInstallState] = useState<"all" | "installed" | "uninstalled">("all");
+  const [filterInstallState, setFilterInstallState] = useState<"all" | "installed" | "uninstalled">(
+    "all"
+  );
   const [selectedGenres, setSelectedGenres] = useState<string[]>([]);
   const [selectedDevelopers, setSelectedDevelopers] = useState<string[]>([]);
   const [selectedSources, setSelectedSources] = useState<string[]>([]);
@@ -305,7 +295,7 @@ export const ConsoleHome: React.FC<ConsoleHomeProps> = ({
     return {
       availableGenres: toSorted(genreMap),
       availableDevelopers: toSorted(devMap),
-      availableSources: toSorted(sourceMap),
+      availableSources: toSorted(sourceMap)
     };
   }, [games]);
 
@@ -329,7 +319,7 @@ export const ConsoleHome: React.FC<ConsoleHomeProps> = ({
     const base = [
       { id: "all", label: t("consoleHome.presets.all") },
       { id: "installed", label: t("consoleHome.presets.installed") },
-      { id: "favorites", label: t("consoleHome.presets.favorites") },
+      { id: "favorites", label: t("consoleHome.presets.favorites") }
     ];
     const sources = new Set<string>();
     for (const g of games) {
@@ -350,17 +340,14 @@ export const ConsoleHome: React.FC<ConsoleHomeProps> = ({
     const q = searchQuery.trim().toLowerCase();
     const list = games.filter((g) => {
       if (g.is_hidden) return false;
-      const hasInstalled =
-        g.is_installed || Boolean(g.sibling_games?.some((s) => s.is_installed));
+      const hasInstalled = g.is_installed || Boolean(g.sibling_games?.some((s) => s.is_installed));
 
       if (activePreset === "installed" && !hasInstalled) return false;
       if (activePreset === "favorites" && !g.is_favorite) return false;
       if (activePreset.startsWith("source:")) {
         const target = activePreset.slice("source:".length).toLowerCase();
         const matchesPrimary = g.source.toLowerCase() === target;
-        const matchesSibling = g.sibling_games?.some(
-          (s) => s.source.toLowerCase() === target
-        );
+        const matchesSibling = g.sibling_games?.some((s) => s.source.toLowerCase() === target);
         if (!matchesPrimary && !matchesSibling) return false;
       }
 
@@ -382,7 +369,8 @@ export const ConsoleHome: React.FC<ConsoleHomeProps> = ({
       }
 
       if (q) {
-        const hay = `${g.title} ${g.developer || ""} ${g.publisher || ""} ${g.source} ${(g.genres || []).join(" ")}`.toLowerCase();
+        const hay =
+          `${g.title} ${g.developer || ""} ${g.publisher || ""} ${g.source} ${(g.genres || []).join(" ")}`.toLowerCase();
         if (!hay.includes(q)) return false;
       }
       return true;
@@ -439,7 +427,7 @@ export const ConsoleHome: React.FC<ConsoleHomeProps> = ({
     filterInstallState,
     selectedGenres,
     selectedDevelopers,
-    selectedSources,
+    selectedSources
   ]);
 
   const selectedIndex = useMemo(() => {
@@ -483,7 +471,7 @@ export const ConsoleHome: React.FC<ConsoleHomeProps> = ({
     trailerPlaybackPolicy.mode,
     trailerPlaybackPolicy.delayMs,
     selectedGame?.id,
-    primaryTrailer,
+    primaryTrailer
   ]);
 
   const showTrailerBackground =
@@ -503,10 +491,7 @@ export const ConsoleHome: React.FC<ConsoleHomeProps> = ({
     [selectedGame, achievementSummaryMap]
   );
   const selectedEffectiveStatus = useMemo(
-    () =>
-      selectedGame
-        ? getEffectiveCompletionStatus(selectedGame, selectedAchSummary)
-        : null,
+    () => (selectedGame ? getEffectiveCompletionStatus(selectedGame, selectedAchSummary) : null),
     [selectedGame, selectedAchSummary]
   );
   const completionStatusLabelKeys = {
@@ -516,7 +501,7 @@ export const ConsoleHome: React.FC<ConsoleHomeProps> = ({
     Hunting: "consoleGameDetails.completion.statuses.Hunting",
     Beaten: "consoleGameDetails.completion.statuses.Beaten",
     Mastered: "consoleGameDetails.completion.statuses.Mastered",
-    Forgotten: "consoleGameDetails.completion.statuses.Forgotten",
+    Forgotten: "consoleGameDetails.completion.statuses.Forgotten"
   } as const satisfies Record<CompletionStatus, string>;
   const selectedEffectiveStatusLabel = selectedEffectiveStatus
     ? t(completionStatusLabelKeys[selectedEffectiveStatus.status])
@@ -569,11 +554,10 @@ export const ConsoleHome: React.FC<ConsoleHomeProps> = ({
     if (viewMode === "carousel") {
       const container = carouselContainerRef.current;
       if (!container) return;
-      const targetLeft =
-        el.offsetLeft - container.clientWidth / 2 + el.clientWidth / 2;
+      const targetLeft = el.offsetLeft - container.clientWidth / 2 + el.clientWidth / 2;
       container.scrollTo({
         left: Math.max(0, targetLeft),
-        behavior: "smooth",
+        behavior: "smooth"
       });
     } else {
       const scrollHost = el.closest<HTMLElement>('[data-console-part="grid"]');
@@ -584,12 +568,12 @@ export const ConsoleHome: React.FC<ConsoleHomeProps> = ({
       if (elRect.top < hostRect.top + pad) {
         scrollHost.scrollBy({
           top: elRect.top - hostRect.top - pad,
-          behavior: "smooth",
+          behavior: "smooth"
         });
       } else if (elRect.bottom > hostRect.bottom - pad) {
         scrollHost.scrollBy({
           top: elRect.bottom - hostRect.bottom + pad,
-          behavior: "smooth",
+          behavior: "smooth"
         });
       }
       if (gridDetailsScrollRef.current) {
@@ -691,7 +675,7 @@ export const ConsoleHome: React.FC<ConsoleHomeProps> = ({
           onSearchQueryChange(val);
           openVirtualKeyboard(null);
         },
-        onCancel: () => openVirtualKeyboard(null),
+        onCancel: () => openVirtualKeyboard(null)
       });
     } else {
       setSearchBarOpen(true);
@@ -778,9 +762,7 @@ export const ConsoleHome: React.FC<ConsoleHomeProps> = ({
       const target = e.target as HTMLElement | null;
       if (
         target &&
-        (target.tagName === "INPUT" ||
-          target.tagName === "TEXTAREA" ||
-          target.isContentEditable)
+        (target.tagName === "INPUT" || target.tagName === "TEXTAREA" || target.isContentEditable)
       ) {
         if (e.key === "Escape") {
           target.blur();
@@ -864,7 +846,7 @@ export const ConsoleHome: React.FC<ConsoleHomeProps> = ({
     runningGameId,
     launchingGameId,
     isControllerActive,
-    t,
+    t
   ]);
 
   // Close local filter/sort modals on Escape
@@ -884,9 +866,7 @@ export const ConsoleHome: React.FC<ConsoleHomeProps> = ({
 
   // Resolve hero backdrop (background_image -> screenshot -> cover fallback)
   const heroBgRaw =
-    selectedGame?.background_image ||
-    selectedGame?.screenshots?.[0] ||
-    selectedGame?.cover_image;
+    selectedGame?.background_image || selectedGame?.screenshots?.[0] || selectedGame?.cover_image;
   const heroBgSrc = resolveImageSrc(heroBgRaw);
   const heroBgIsVideo = isVideoSrc(heroBgRaw);
   const logoSrc = resolveImageSrc(selectedGame?.logo_image);
@@ -897,15 +877,11 @@ export const ConsoleHome: React.FC<ConsoleHomeProps> = ({
   const isSelectedRunning = selectedGame && runningGameId === selectedGame.id;
   const isSelectedLaunching = selectedGame && launchingGameId === selectedGame.id;
   const selectedHasInstalled = selectedGame
-    ? selectedGame.is_installed ||
-      Boolean(selectedGame.sibling_games?.some((s) => s.is_installed))
+    ? selectedGame.is_installed || Boolean(selectedGame.sibling_games?.some((s) => s.is_installed))
     : false;
 
   const selectedReleaseYear = formatReleaseYear(selectedGame?.release_date);
-  const selectedLastPlayed = formatLastPlayed(
-    selectedGame?.last_played,
-    lastPlayedDateFormat
-  );
+  const selectedLastPlayed = formatLastPlayed(selectedGame?.last_played, lastPlayedDateFormat);
   const selectedHltbShort = formatHltbShort(selectedGame?.hltb_main, t);
   const selectedPlatformSources = useMemo(() => {
     if (!selectedGame) return [];
@@ -958,7 +934,7 @@ export const ConsoleHome: React.FC<ConsoleHomeProps> = ({
         }}
         style={{
           width: isCarouselCard ? "var(--console-card-width, 192px)" : undefined,
-          borderRadius: "var(--console-card-radius, 14px)",
+          borderRadius: "var(--console-card-radius, 14px)"
         }}
         className={`relative aspect-[2/3] ${
           isCarouselCard ? "shrink-0" : "w-full"
@@ -974,8 +950,8 @@ export const ConsoleHome: React.FC<ConsoleHomeProps> = ({
               ? "grayscale-[25%] opacity-90"
               : "grayscale-[60%] opacity-50 hover:opacity-80"
             : isSelected
-            ? "opacity-100"
-            : "opacity-85 hover:opacity-100"
+              ? "opacity-100"
+              : "opacity-85 hover:opacity-100"
         }`}
       >
         {coverSrc ? (
@@ -1011,9 +987,7 @@ export const ConsoleHome: React.FC<ConsoleHomeProps> = ({
           )
         ) : (
           <div className="w-full h-full flex flex-col items-center justify-center p-4 bg-gradient-to-br from-slate-800 to-slate-950 text-center">
-            <span className="text-sm font-bold text-white/85 line-clamp-3">
-              {game.title}
-            </span>
+            <span className="text-sm font-bold text-white/85 line-clamp-3">{game.title}</span>
           </div>
         )}
 
@@ -1091,7 +1065,7 @@ export const ConsoleHome: React.FC<ConsoleHomeProps> = ({
           data-console-part="hero-vignette"
           className="absolute inset-0 transition-opacity duration-300"
           style={{
-            backgroundColor: `rgba(5, 7, 13, var(--console-bg-dim, 0.56))`,
+            backgroundColor: `rgba(5, 7, 13, var(--console-bg-dim, 0.56))`
           }}
         />
         <div
@@ -1101,7 +1075,7 @@ export const ConsoleHome: React.FC<ConsoleHomeProps> = ({
             background:
               viewMode === "carousel"
                 ? "linear-gradient(180deg, rgba(6,8,15,0.68) 0%, rgba(6,8,15,0.18) 32%, rgba(6,8,15,0.72) 66%, rgba(6,8,15,0.96) 100%)"
-                : "linear-gradient(180deg, rgba(6,8,15,0.84) 0%, rgba(6,8,15,0.78) 50%, rgba(6,8,15,0.96) 100%)",
+                : "linear-gradient(180deg, rgba(6,8,15,0.84) 0%, rgba(6,8,15,0.78) 50%, rgba(6,8,15,0.96) 100%)"
           }}
         />
         <div
@@ -1109,7 +1083,7 @@ export const ConsoleHome: React.FC<ConsoleHomeProps> = ({
           className="absolute inset-0"
           style={{
             background:
-              "linear-gradient(90deg, rgba(6,8,15,0.78) 0%, rgba(6,8,15,0.22) 48%, rgba(6,8,15,0.65) 100%)",
+              "linear-gradient(90deg, rgba(6,8,15,0.78) 0%, rgba(6,8,15,0.22) 48%, rgba(6,8,15,0.65) 100%)"
           }}
         />
       </div>
@@ -1137,7 +1111,7 @@ export const ConsoleHome: React.FC<ConsoleHomeProps> = ({
             <div
               className="w-8 h-8 rounded-full overflow-hidden flex items-center justify-center border border-white/20 shrink-0"
               style={{
-                backgroundColor: activeProfile?.accent_color || "var(--console-accent, #783efe)",
+                backgroundColor: activeProfile?.accent_color || "var(--console-accent, #783efe)"
               }}
             >
               {profileAvatarSrc ? (
@@ -1523,7 +1497,7 @@ export const ConsoleHome: React.FC<ConsoleHomeProps> = ({
                                       selectedAchSummary.total_achievements) *
                                       100
                                   )
-                                )}%`,
+                                )}%`
                               }}
                             />
                           </div>
@@ -1531,7 +1505,9 @@ export const ConsoleHome: React.FC<ConsoleHomeProps> = ({
                       ) : (
                         <>
                           <div className="text-sm font-bold text-white/45 mt-1">—</div>
-                          <div className="text-[10px] text-white/35 mt-0.5">{t("consoleHome.telemetry.noTrophies")}</div>
+                          <div className="text-[10px] text-white/35 mt-0.5">
+                            {t("consoleHome.telemetry.noTrophies")}
+                          </div>
                         </>
                       )}
                     </div>
@@ -1551,7 +1527,7 @@ export const ConsoleHome: React.FC<ConsoleHomeProps> = ({
                             <span className="text-[10px] text-white/50 truncate ml-2">
                               {formatHltbShort(selectedGame.hltb_extra, t)
                                 ? t("consoleHome.telemetry.extra", {
-                                    duration: formatHltbShort(selectedGame.hltb_extra, t),
+                                    duration: formatHltbShort(selectedGame.hltb_extra, t)
                                   })
                                 : t("consoleHome.telemetry.mainStory")}
                             </span>
@@ -1565,7 +1541,9 @@ export const ConsoleHome: React.FC<ConsoleHomeProps> = ({
                       ) : (
                         <>
                           <div className="text-sm font-bold text-white/45 mt-1">—</div>
-                          <div className="text-[10px] text-white/35 mt-0.5">{t("consoleHome.telemetry.noHltb")}</div>
+                          <div className="text-[10px] text-white/35 mt-0.5">
+                            {t("consoleHome.telemetry.noHltb")}
+                          </div>
                         </>
                       )}
                     </div>
@@ -1583,7 +1561,7 @@ export const ConsoleHome: React.FC<ConsoleHomeProps> = ({
                       backgroundColor: isSelectedRunning
                         ? "#10b981"
                         : "var(--console-accent, #783efe)",
-                      color: "#ffffff",
+                      color: "#ffffff"
                     }}
                   >
                     {selectedHasInstalled ? (
@@ -1595,10 +1573,10 @@ export const ConsoleHome: React.FC<ConsoleHomeProps> = ({
                       {isSelectedRunning
                         ? t("consoleHome.running")
                         : isSelectedLaunching
-                        ? t("consoleHome.launching")
-                        : selectedHasInstalled
-                        ? t("consoleHome.play")
-                        : t("consoleHome.install")}
+                          ? t("consoleHome.launching")
+                          : selectedHasInstalled
+                            ? t("consoleHome.play")
+                            : t("consoleHome.install")}
                     </span>
                   </button>
 
@@ -1640,10 +1618,12 @@ export const ConsoleHome: React.FC<ConsoleHomeProps> = ({
                 </div>
                 <div className="text-xs text-white/50 flex items-center gap-3">
                   <span>
-                    {t("consoleHome.sort.label")}: <strong className="text-white/80">{activeSortLabel}</strong>{" "}
-                    ({sortDirection === "asc"
+                    {t("consoleHome.sort.label")}:{" "}
+                    <strong className="text-white/80">{activeSortLabel}</strong> (
+                    {sortDirection === "asc"
                       ? t("consoleHome.sort.ascShort")
-                      : t("consoleHome.sort.descShort")})
+                      : t("consoleHome.sort.descShort")}
+                    )
                   </span>
                 </div>
               </div>
@@ -1675,16 +1655,12 @@ export const ConsoleHome: React.FC<ConsoleHomeProps> = ({
                 </div>
               </div>
 
-              <div
-                data-console-part="grid"
-                className="flex-1 min-h-0 overflow-y-auto pr-2 pb-6"
-              >
+              <div data-console-part="grid" className="flex-1 min-h-0 overflow-y-auto pr-2 pb-6">
                 <div
                   ref={gridContainerRef}
                   className="grid gap-4 p-2"
                   style={{
-                    gridTemplateColumns:
-                      "repeat(auto-fill, minmax(152px, 1fr))",
+                    gridTemplateColumns: "repeat(auto-fill, minmax(152px, 1fr))"
                   }}
                 >
                   {visibleGames.map((game, idx) => renderAnimatedCard(game, idx, false))}
@@ -1972,9 +1948,7 @@ export const ConsoleHome: React.FC<ConsoleHomeProps> = ({
                   size="xs"
                 />
               ) : (
-                <kbd className="px-1.5 py-0.5 rounded bg-white/15 font-mono text-[10px]">
-                  Space
-                </kbd>
+                <kbd className="px-1.5 py-0.5 rounded bg-white/15 font-mono text-[10px]">Space</kbd>
               )}
               <span>{t("consoleHome.hud.details")}</span>
             </span>
@@ -1989,9 +1963,7 @@ export const ConsoleHome: React.FC<ConsoleHomeProps> = ({
                   size="xs"
                 />
               ) : (
-                <kbd className="px-1.5 py-0.5 rounded bg-white/15 font-mono text-[10px]">
-                  Enter
-                </kbd>
+                <kbd className="px-1.5 py-0.5 rounded bg-white/15 font-mono text-[10px]">Enter</kbd>
               )}
               <span>{selectedHasInstalled ? t("consoleHome.play") : t("consoleHome.install")}</span>
             </span>
@@ -2022,9 +1994,7 @@ export const ConsoleHome: React.FC<ConsoleHomeProps> = ({
                   size="xs"
                 />
               ) : (
-                <kbd className="px-1.5 py-0.5 rounded bg-white/15 font-mono text-[10px]">
-                  F
-                </kbd>
+                <kbd className="px-1.5 py-0.5 rounded bg-white/15 font-mono text-[10px]">F</kbd>
               )}
               <span>{t("consoleHome.hud.filter")}</span>
             </span>
@@ -2038,9 +2008,7 @@ export const ConsoleHome: React.FC<ConsoleHomeProps> = ({
                   size="xs"
                 />
               ) : (
-                <kbd className="px-1.5 py-0.5 rounded bg-white/15 font-mono text-[10px]">
-                  S
-                </kbd>
+                <kbd className="px-1.5 py-0.5 rounded bg-white/15 font-mono text-[10px]">S</kbd>
               )}
               <span>{t("consoleHome.hud.sort")}</span>
             </span>
@@ -2054,11 +2022,13 @@ export const ConsoleHome: React.FC<ConsoleHomeProps> = ({
                   size="xs"
                 />
               ) : (
-                <kbd className="px-1.5 py-0.5 rounded bg-white/15 font-mono text-[10px]">
-                  Tab
-                </kbd>
+                <kbd className="px-1.5 py-0.5 rounded bg-white/15 font-mono text-[10px]">Tab</kbd>
               )}
-              <span>{viewMode === "carousel" ? t("consoleHome.view.grid") : t("consoleHome.view.carousel")}</span>
+              <span>
+                {viewMode === "carousel"
+                  ? t("consoleHome.view.grid")
+                  : t("consoleHome.view.carousel")}
+              </span>
             </span>
 
             {viewMode === "grid" && (
@@ -2089,9 +2059,7 @@ export const ConsoleHome: React.FC<ConsoleHomeProps> = ({
                   size="xs"
                 />
               ) : (
-                <kbd className="px-1.5 py-0.5 rounded bg-white/15 font-mono text-[10px]">
-                  Esc
-                </kbd>
+                <kbd className="px-1.5 py-0.5 rounded bg-white/15 font-mono text-[10px]">Esc</kbd>
               )}
               <span>{t("consoleHome.hud.menu")}</span>
             </span>
@@ -2193,8 +2161,8 @@ export const ConsoleHome: React.FC<ConsoleHomeProps> = ({
                     {st === "all"
                       ? t("consoleHome.filter.allStatuses")
                       : st === "installed"
-                      ? t("consoleHome.installed")
-                      : t("consoleHome.uninstalled")}
+                        ? t("consoleHome.installed")
+                        : t("consoleHome.uninstalled")}
                   </button>
                 ))}
               </div>
@@ -2205,18 +2173,22 @@ export const ConsoleHome: React.FC<ConsoleHomeProps> = ({
                   [
                     {
                       id: "genres",
-                      label: t("consoleHome.filter.facets.genres", { count: availableGenres.length }),
+                      label: t("consoleHome.filter.facets.genres", {
+                        count: availableGenres.length
+                      })
                     },
                     {
                       id: "developers",
                       label: t("consoleHome.filter.facets.developers", {
-                        count: availableDevelopers.length,
-                      }),
+                        count: availableDevelopers.length
+                      })
                     },
                     {
                       id: "sources",
-                      label: t("consoleHome.filter.facets.libraries", { count: availableSources.length }),
-                    },
+                      label: t("consoleHome.filter.facets.libraries", {
+                        count: availableSources.length
+                      })
+                    }
                   ] as const
                 ).map((tab) => (
                   <button
@@ -2243,15 +2215,15 @@ export const ConsoleHome: React.FC<ConsoleHomeProps> = ({
                 {(filterTab === "genres"
                   ? availableGenres
                   : filterTab === "developers"
-                  ? availableDevelopers.slice(0, 60)
-                  : availableSources
+                    ? availableDevelopers.slice(0, 60)
+                    : availableSources
                 ).map((item) => {
                   const selectedList =
                     filterTab === "genres"
                       ? selectedGenres
                       : filterTab === "developers"
-                      ? selectedDevelopers
-                      : selectedSources;
+                        ? selectedDevelopers
+                        : selectedSources;
                   const isActive = selectedList.includes(item.name);
 
                   const toggle = () => {
@@ -2278,9 +2250,7 @@ export const ConsoleHome: React.FC<ConsoleHomeProps> = ({
                       }`}
                     >
                       <span className="truncate">
-                        {filterTab === "sources"
-                          ? getSourceDisplayName(item.name, t)
-                          : item.name}
+                        {filterTab === "sources" ? getSourceDisplayName(item.name, t) : item.name}
                       </span>
                       <span className="text-[10px] font-mono opacity-65 shrink-0">
                         {item.count}

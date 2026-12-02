@@ -3,17 +3,7 @@ import { useTranslation } from "react-i18next";
 import { invoke } from "@tauri-apps/api/core";
 import { Game, GameTrailer } from "../types/game";
 import { VideoPlayer } from "./VideoPlayer";
-import {
-  X,
-  Film,
-  Plus,
-  Trash2,
-  Play,
-  Sparkles,
-  Check,
-  Loader2,
-  Search,
-} from "lucide-react";
+import { X, Film, Plus, Trash2, Play, Sparkles, Check, Loader2, Search } from "lucide-react";
 
 interface TrailerModalProps {
   isOpen: boolean;
@@ -22,11 +12,7 @@ interface TrailerModalProps {
   onSaveTrailers: (trailers: GameTrailer[]) => void;
 }
 
-export function getYouTubeEmbedUrl(
-  url: string,
-  autoPlay = true,
-  muted = true
-): string | null {
+export function getYouTubeEmbedUrl(url: string, autoPlay = true, muted = true): string | null {
   if (!url) return null;
   const regExp =
     /(?:youtube\.com\/(?:[^\/]+\/.+\/|(?:v|e(?:mbed)?|shorts)\/|.*[?&]v=)|youtu\.be\/)([^"&?\/\s]{11})/;
@@ -54,7 +40,7 @@ export const TrailerModal: React.FC<TrailerModalProps> = ({
   isOpen,
   onClose,
   game,
-  onSaveTrailers,
+  onSaveTrailers
 }) => {
   const { t } = useTranslation();
 
@@ -93,7 +79,7 @@ export const TrailerModal: React.FC<TrailerModalProps> = ({
     try {
       const results = await invoke<GameTrailer[]>("get_store_trailers", {
         title: term,
-        appid: term === game.title ? game.source_id : undefined,
+        appid: term === game.title ? game.source_id : undefined
       });
 
       setStoreTrailers(results);
@@ -102,9 +88,7 @@ export const TrailerModal: React.FC<TrailerModalProps> = ({
       }
     } catch (err: any) {
       console.error("Failed to fetch store trailers:", err);
-      setStoreError(
-        typeof err === "string" ? err : t("trailer.errors.fetchStoreTrailers")
-      );
+      setStoreError(typeof err === "string" ? err : t("trailer.errors.fetchStoreTrailers"));
       setStoreTrailers([]);
     } finally {
       setIsFetchingStore(false);
@@ -119,9 +103,7 @@ export const TrailerModal: React.FC<TrailerModalProps> = ({
   };
 
   const handleAddAllStoreTrailers = () => {
-    const newItems = storeTrailers.filter(
-      (st) => !trailers.some((t) => t.url === st.url)
-    );
+    const newItems = storeTrailers.filter((st) => !trailers.some((t) => t.url === st.url));
     if (newItems.length === 0) return;
     const updated = [...trailers, ...newItems];
     setTrailers(updated);
@@ -145,8 +127,8 @@ export const TrailerModal: React.FC<TrailerModalProps> = ({
       {
         name: title,
         url,
-        thumbnail,
-      },
+        thumbnail
+      }
     ];
 
     setTrailers(updated);
@@ -199,9 +181,7 @@ export const TrailerModal: React.FC<TrailerModalProps> = ({
               <h2 className="text-sm font-bold text-white tracking-wide">
                 {t("trailer.title", { game: game.title })}
               </h2>
-              <p className="text-[11px] text-slate-400">
-                {t("trailer.description")}
-              </p>
+              <p className="text-[11px] text-slate-400">{t("trailer.description")}</p>
             </div>
           </div>
           <button
@@ -406,7 +386,9 @@ export const TrailerModal: React.FC<TrailerModalProps> = ({
                     ) : (
                       <Search className="w-3.5 h-3.5" />
                     )}
-                    <span>{isFetchingStore ? t("trailer.searching") : t("trailer.searchStore")}</span>
+                    <span>
+                      {isFetchingStore ? t("trailer.searching") : t("trailer.searchStore")}
+                    </span>
                   </button>
                 </form>
 

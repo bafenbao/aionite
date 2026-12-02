@@ -22,7 +22,7 @@ export default defineConfig(() => ({
       ? {
           protocol: "ws",
           host,
-          port: 3001,
+          port: 3001
         }
       : undefined,
     watch: {
@@ -33,8 +33,8 @@ export default defineConfig(() => ({
         "**/dist/**",
         "**/node_modules/**",
         "**/.git/**",
-        "**/ROADMAP.md",
-      ],
-    },
-  },
+        "**/ROADMAP.md"
+      ]
+    }
+  }
 }));

@@ -9,10 +9,7 @@ interface ConsoleSplashProps {
   onComplete: () => void;
 }
 
-export const ConsoleSplash: React.FC<ConsoleSplashProps> = ({
-  customVideoPath,
-  onComplete,
-}) => {
+export const ConsoleSplash: React.FC<ConsoleSplashProps> = ({ customVideoPath, onComplete }) => {
   const { t } = useTranslation();
   const [videoReady, setVideoReady] = useState(false);
   const [fadingOut, setFadingOut] = useState(false);
@@ -43,12 +40,7 @@ export const ConsoleSplash: React.FC<ConsoleSplashProps> = ({
 
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
-      if (
-        e.key === "Escape" ||
-        e.key === "Enter" ||
-        e.key === " " ||
-        e.key === "Backspace"
-      ) {
+      if (e.key === "Escape" || e.key === "Enter" || e.key === " " || e.key === "Backspace") {
         e.preventDefault();
         finish();
       }
@@ -88,8 +80,7 @@ export const ConsoleSplash: React.FC<ConsoleSplashProps> = ({
       <div
         className="absolute inset-0 pointer-events-none"
         style={{
-          background:
-            "radial-gradient(circle at 50% 50%, transparent 55%, rgba(3,5,10,0.55) 100%)",
+          background: "radial-gradient(circle at 50% 50%, transparent 55%, rgba(3,5,10,0.55) 100%)"
         }}
       />
       <div className="absolute bottom-8 right-10 text-xs text-white/35 tracking-wider uppercase font-medium">

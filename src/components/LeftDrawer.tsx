@@ -14,7 +14,7 @@ import {
   HardDrive,
   Palette,
   Blocks,
-  Tv,
+  Tv
 } from "lucide-react";
 import { ConnectedLibraryItem } from "../types/backup";
 import { PlatformIcon } from "./icons/PlatformIcons";
@@ -53,7 +53,7 @@ export const LeftDrawer: React.FC<LeftDrawerProps> = ({
   onRefreshLibrary,
   isSyncingMetadata = false,
   isScanning = false,
-  isFullRefreshing = false,
+  isFullRefreshing = false
 }) => {
   const { t } = useTranslation();
   const [isRefreshHovered, setIsRefreshHovered] = useState(false);
@@ -267,7 +267,9 @@ export const LeftDrawer: React.FC<LeftDrawerProps> = ({
               </div>
               <ChevronRight
                 className={`w-3.5 h-3.5 text-zinc-500 transition-transform duration-200 ${
-                  isFlyoutVisible ? "rotate-90 sm:rotate-0 sm:translate-x-0.5 text-white" : "group-hover:text-zinc-300"
+                  isFlyoutVisible
+                    ? "rotate-90 sm:rotate-0 sm:translate-x-0.5 text-white"
+                    : "group-hover:text-zinc-300"
                 }`}
               />
             </button>
@@ -297,7 +299,9 @@ export const LeftDrawer: React.FC<LeftDrawerProps> = ({
                   <div>
                     <div className="font-semibold text-xs text-zinc-100 group-hover:text-white flex items-center space-x-1.5">
                       <span>{t("leftDrawer.refreshAll")}</span>
-                      <span className="text-[9px] px-1.5 py-0.2 rounded theme-accent-pill font-mono font-bold">{t("leftDrawer.refreshAllBadge")}</span>
+                      <span className="text-[9px] px-1.5 py-0.2 rounded theme-accent-pill font-mono font-bold">
+                        {t("leftDrawer.refreshAllBadge")}
+                      </span>
                     </div>
                     <div className="text-[10px] text-zinc-400 leading-tight mt-0.5">
                       {t("leftDrawer.refreshAllDescription")}
@@ -418,7 +422,9 @@ export const LeftDrawer: React.FC<LeftDrawerProps> = ({
                         >
                           <div className="flex items-center space-x-2.5">
                             <PlatformIcon
-                              platform={lib.id === "retroachievements" ? "retroachievements" : lib.name}
+                              platform={
+                                lib.id === "retroachievements" ? "retroachievements" : lib.name
+                              }
                               className="w-4 h-4 shrink-0"
                             />
                             <span className="font-medium truncate max-w-[130px]">{lib.name}</span>

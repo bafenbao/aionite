@@ -16,19 +16,14 @@ import {
   Trophy,
   Eye,
   EyeOff,
-  Star,
+  Star
 } from "lucide-react";
 
 export type ViewMode = "split" | "grid" | "list";
 export type SortOption = "title" | "playtime" | "last_played" | "release_date" | "rating";
 export type SortDirection = "asc" | "desc";
 export type StatusFilter = "all" | "installed" | "uninstalled";
-export type GroupByOption =
-  | "none"
-  | "source"
-  | "status"
-  | "first_letter"
-  | "completion_status";
+export type GroupByOption = "none" | "source" | "status" | "first_letter" | "completion_status";
 
 interface TopNavProps {
   onToggleDrawer: () => void;
@@ -115,7 +110,7 @@ export const TopNav: React.FC<TopNavProps> = ({
   hunterScore,
   totalCount,
   installedCount,
-  uninstalledCount,
+  uninstalledCount
 }) => {
   const { t } = useTranslation();
   const [isFilterPopoverOpen, setIsFilterPopoverOpen] = useState(false);
@@ -171,7 +166,9 @@ export const TopNav: React.FC<TopNavProps> = ({
             alt={t("topNav.brandAlt")}
             className="w-4 h-4 invert group-hover:scale-110 transition-transform filter drop-shadow-[0_0_6px_rgba(168,85,247,0.4)]"
           />
-          <span className={`font-bold text-xs tracking-wider uppercase text-white ${density === "compact" ? "hidden" : "hidden sm:inline"}`}>
+          <span
+            className={`font-bold text-xs tracking-wider uppercase text-white ${density === "compact" ? "hidden" : "hidden sm:inline"}`}
+          >
             {t("app.title")}
           </span>
         </button>
@@ -187,7 +184,12 @@ export const TopNav: React.FC<TopNavProps> = ({
                   : "text-slate-400 hover:text-slate-200"
               }`}
             >
-              {t("topNav.all")} <span className={`opacity-70 text-[10px] ${density === "compact" ? "hidden" : "inline"}`}>({totalCount})</span>
+              {t("topNav.all")}{" "}
+              <span
+                className={`opacity-70 text-[10px] ${density === "compact" ? "hidden" : "inline"}`}
+              >
+                ({totalCount})
+              </span>
             </button>
 
             <button
@@ -198,7 +200,12 @@ export const TopNav: React.FC<TopNavProps> = ({
                   : "text-slate-400 hover:text-slate-200"
               }`}
             >
-              {t("topNav.installed")} <span className={`opacity-70 text-[10px] ${density === "compact" ? "hidden" : "inline"}`}>({installedCount})</span>
+              {t("topNav.installed")}{" "}
+              <span
+                className={`opacity-70 text-[10px] ${density === "compact" ? "hidden" : "inline"}`}
+              >
+                ({installedCount})
+              </span>
             </button>
 
             <button
@@ -209,7 +216,12 @@ export const TopNav: React.FC<TopNavProps> = ({
                   : "text-slate-400 hover:text-slate-200"
               }`}
             >
-              {t("topNav.uninstalled")} <span className={`opacity-70 text-[10px] ${density === "compact" ? "hidden" : "inline"}`}>({uninstalledCount})</span>
+              {t("topNav.uninstalled")}{" "}
+              <span
+                className={`opacity-70 text-[10px] ${density === "compact" ? "hidden" : "inline"}`}
+              >
+                ({uninstalledCount})
+              </span>
             </button>
 
             {/* Down Arrow: Advanced Filter Dropdown Access with subtle active indicator */}
@@ -218,7 +230,9 @@ export const TopNav: React.FC<TopNavProps> = ({
               onClick={() => setIsFilterPopoverOpen((prev) => !prev)}
               title={
                 activeFilterCount > 0
-                  ? t(activeFilterCount === 1 ? "topNav.activeFilter" : "topNav.activeFilters", { count: activeFilterCount })
+                  ? t(activeFilterCount === 1 ? "topNav.activeFilter" : "topNav.activeFilters", {
+                      count: activeFilterCount
+                    })
                   : t("topNav.advancedFilters")
               }
               className={`relative px-2 py-1.5 rounded-md transition-all flex items-center justify-center cursor-pointer ${
@@ -261,9 +275,11 @@ export const TopNav: React.FC<TopNavProps> = ({
                 title={t("topNav.hiddenOnlyHint")}
                 className="ml-1 px-2 py-0.5 rounded-md border font-bold text-[10px] tracking-wider uppercase flex items-center space-x-1 cursor-pointer transition-all shadow-sm"
                 style={{
-                  backgroundColor: "color-mix(in srgb, var(--app-accent-color, #783efe) 22%, transparent)",
-                  borderColor: "color-mix(in srgb, var(--app-accent-color, #783efe) 45%, transparent)",
-                  color: "var(--app-accent-color, #783efe)",
+                  backgroundColor:
+                    "color-mix(in srgb, var(--app-accent-color, #783efe) 22%, transparent)",
+                  borderColor:
+                    "color-mix(in srgb, var(--app-accent-color, #783efe) 45%, transparent)",
+                  color: "var(--app-accent-color, #783efe)"
                 }}
               >
                 <EyeOff className="w-3 h-3" />
@@ -276,9 +292,11 @@ export const TopNav: React.FC<TopNavProps> = ({
                 title={t("topNav.hiddenVisibleHint")}
                 className="ml-1 px-2 py-0.5 rounded-md border font-bold text-[10px] tracking-wider uppercase flex items-center space-x-1 cursor-pointer transition-all"
                 style={{
-                  backgroundColor: "color-mix(in srgb, var(--app-accent-color, #783efe) 20%, transparent)",
-                  borderColor: "color-mix(in srgb, var(--app-accent-color, #783efe) 40%, transparent)",
-                  color: "var(--app-accent-color, #783efe)",
+                  backgroundColor:
+                    "color-mix(in srgb, var(--app-accent-color, #783efe) 20%, transparent)",
+                  borderColor:
+                    "color-mix(in srgb, var(--app-accent-color, #783efe) 40%, transparent)",
+                  color: "var(--app-accent-color, #783efe)"
                 }}
               >
                 <Eye className="w-3 h-3" />
@@ -387,10 +405,7 @@ export const TopNav: React.FC<TopNavProps> = ({
       </div>
 
       {/* Draggable Center Window Area */}
-      <div
-        data-tauri-drag-region
-        className="flex-1 h-full min-w-8 cursor-default"
-      />
+      <div data-tauri-drag-region className="flex-1 h-full min-w-8 cursor-default" />
 
       {/* Right: View Mode Toggle, Settings & Windows Controls */}
       <div
@@ -405,13 +420,18 @@ export const TopNav: React.FC<TopNavProps> = ({
             title={t("topNav.updateAvailable", { version: availableUpdate.latest_version })}
             className={`flex items-center justify-center ${density === "compact" ? "p-2" : "space-x-1.5 px-2.5 py-1.5"} rounded-lg border text-xs font-bold cursor-pointer transition-all shadow-xs hover:scale-102 active:scale-98 animate-in fade-in`}
             style={{
-              backgroundColor: "color-mix(in srgb, var(--app-accent-color, #783efe) 18%, transparent)",
+              backgroundColor:
+                "color-mix(in srgb, var(--app-accent-color, #783efe) 18%, transparent)",
               borderColor: "color-mix(in srgb, var(--app-accent-color, #783efe) 45%, transparent)",
-              color: "white",
+              color: "white"
             }}
           >
             <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse shrink-0" />
-            <span className={`text-[11px] font-bold tracking-tight ${density === "compact" ? "hidden" : ""}`}>{t("topNav.updatePill", { version: availableUpdate.latest_version })}</span>
+            <span
+              className={`text-[11px] font-bold tracking-tight ${density === "compact" ? "hidden" : ""}`}
+            >
+              {t("topNav.updatePill", { version: availableUpdate.latest_version })}
+            </span>
           </button>
         )}
 
@@ -423,8 +443,14 @@ export const TopNav: React.FC<TopNavProps> = ({
             className={`flex items-center ${density === "compact" ? "p-2" : "space-x-1.5 px-2.5 py-1.5"} rounded-lg bg-amber-400/10 hover:bg-amber-400/20 text-amber-300 border border-amber-400/30 transition-all cursor-pointer text-xs font-bold shadow-xs group`}
           >
             <Trophy className="w-3.5 h-3.5 text-amber-400 group-hover:scale-110 transition-transform shrink-0" />
-            <span className={`leading-none flex items-center ${density === "compact" ? "hidden" : ""}`}>{t("topNav.level", { level: hunterLevel || 1 })}</span>
-            <span className={`text-[10px] text-amber-200/70 font-mono font-normal leading-none flex items-center pt-[1.5px] ${density === "compact" ? "hidden" : ""}`}>
+            <span
+              className={`leading-none flex items-center ${density === "compact" ? "hidden" : ""}`}
+            >
+              {t("topNav.level", { level: hunterLevel || 1 })}
+            </span>
+            <span
+              className={`text-[10px] text-amber-200/70 font-mono font-normal leading-none flex items-center pt-[1.5px] ${density === "compact" ? "hidden" : ""}`}
+            >
               {t("topNav.points", { points: hunterScore ? hunterScore.toLocaleString() : 0 })}
             </span>
           </button>

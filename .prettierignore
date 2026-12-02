@@ -1,0 +1,14 @@
+node_modules/
+dist/
+build/
+coverage/
+package-lock.json
+src-tauri/
+installer/
+resources/
+docs/
+public/
+**/*.rs
+**/*.png
+**/*.jpg
+**/*.svg

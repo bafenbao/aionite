@@ -1,10 +1,7 @@
 import React from "react";
 import { useTranslation } from "react-i18next";
 import type { TFunction } from "i18next";
-import {
-  HudPromptItem,
-  ResolvedGlyphProfile,
-} from "../../types/gamepad";
+import { HudPromptItem, ResolvedGlyphProfile } from "../../types/gamepad";
 import { ControllerGlyph } from "./ControllerGlyph";
 import { Gamepad2 } from "lucide-react";
 
@@ -56,7 +53,7 @@ const HUD_TEXT_KEYS = {
   Filter: "controllerHud.prompts.filter",
   "Back to Library": "controllerHud.prompts.backToLibrary",
   "Search / Hold: Zoom": "controllerHud.prompts.searchHoldZoom",
-  "Scroll Details": "controllerHud.prompts.scrollDetails",
+  "Scroll Details": "controllerHud.prompts.scrollDetails"
 } as const;
 
 const translateHudText = (text: string, t: TFunction): string => {
@@ -68,21 +65,21 @@ const translateHudToast = (message: string, t: TFunction): string => {
   const connectedPrefix = "Controller Connected: ";
   if (message.startsWith(connectedPrefix)) {
     return t("controllerHud.toasts.controllerConnected", {
-      controller: message.slice(connectedPrefix.length),
+      controller: message.slice(connectedPrefix.length)
     });
   }
 
   const splitWidthPrefix = "Split Grid Width: ";
   if (message.startsWith(splitWidthPrefix)) {
     return t("controllerHud.toasts.splitGridWidth", {
-      width: message.slice(splitWidthPrefix.length),
+      width: message.slice(splitWidthPrefix.length)
     });
   }
 
   const posterSizePrefix = "Poster Size: ";
   if (message.startsWith(posterSizePrefix)) {
     return t("controllerHud.toasts.posterSize", {
-      size: message.slice(posterSizePrefix.length),
+      size: message.slice(posterSizePrefix.length)
     });
   }
 
@@ -102,7 +99,7 @@ export const ControllerHud: React.FC<ControllerHudProps> = ({
   zoneLabel,
   toastMessage,
   centerLeftPercent = 50,
-  maxWidthPercent,
+  maxWidthPercent
 }) => {
   const { t } = useTranslation();
   if (!visible && !toastMessage) return null;
@@ -112,9 +109,7 @@ export const ControllerHud: React.FC<ControllerHudProps> = ({
       data-gamepad-ignore-subtree="true"
       style={{
         left: `${centerLeftPercent}%`,
-        maxWidth: maxWidthPercent
-          ? `calc(${maxWidthPercent}% - 24px)`
-          : "94vw",
+        maxWidth: maxWidthPercent ? `calc(${maxWidthPercent}% - 24px)` : "94vw"
       }}
       className="fixed bottom-3.5 -translate-x-1/2 z-[140] pointer-events-none flex flex-col items-center space-y-2 select-none transition-[left,max-width] duration-200 ease-out"
     >
@@ -130,8 +125,7 @@ export const ControllerHud: React.FC<ControllerHudProps> = ({
       {visible && prompts.length > 0 && (
         <div
           style={{
-            boxShadow:
-              "0 12px 35px -5px rgba(0, 0, 0, 0.85), 0 0 0 1px rgba(255, 255, 255, 0.12)",
+            boxShadow: "0 12px 35px -5px rgba(0, 0, 0, 0.85), 0 0 0 1px rgba(255, 255, 255, 0.12)"
           }}
           className="px-4 py-1.5 rounded-full bg-[#0a0c14]/90 backdrop-blur-2xl flex items-center space-x-3.5 text-[11px] text-slate-200 transition-all duration-200"
         >
@@ -149,10 +143,7 @@ export const ControllerHud: React.FC<ControllerHudProps> = ({
 
           <div className="flex items-center space-x-3.5 flex-wrap justify-center">
             {prompts.map((item) => (
-              <div
-                key={item.id}
-                className="flex items-center space-x-1.5 whitespace-nowrap"
-              >
+              <div key={item.id} className="flex items-center space-x-1.5 whitespace-nowrap">
                 <ControllerGlyph
                   action={item.action}
                   button={item.glyph}

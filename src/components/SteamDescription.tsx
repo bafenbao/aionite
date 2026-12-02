@@ -1,5 +1,6 @@
 import React, { useMemo } from "react";
 import { useTranslation } from "react-i18next";
+import { sanitizeHtml } from "../utils/sanitizeHtml";
 
 interface SteamDescriptionProps {
   html?: string;
@@ -49,17 +50,20 @@ export const SteamDescription: React.FC<SteamDescriptionProps> = ({ html, fallba
     );
 
     // Defer offscreen image decoding and heavy embedded store video buffering during details scroll
-    processed = processed.replace(/<img\b(?![^>]*\bloading=)/gi, '<img loading="lazy" decoding="async"');
+    processed = processed.replace(
+      /<img\b(?![^>]*\bloading=)/gi,
+      '<img loading="lazy" decoding="async"'
+    );
     processed = processed.replace(/<video\b(?![^>]*\bpreload=)/gi, '<video preload="metadata"');
 
-    return processed;
+    // Third-party store HTML goes through an allowlist sanitizer (no on* handlers, no
+    // javascript:/data:text URLs) because it is injected with dangerouslySetInnerHTML.
+    return sanitizeHtml(processed);
   }, [html]);
 
   if (!cleanedHtml && !fallbackText) {
     return (
-      <div className="text-slate-500 text-xs italic py-4">
-        {t("steamDescription.unavailable")}
-      </div>
+      <div className="text-slate-500 text-xs italic py-4">{t("steamDescription.unavailable")}</div>
     );
   }
 

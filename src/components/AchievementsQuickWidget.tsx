@@ -16,7 +16,7 @@ interface AchievementsQuickWidgetProps {
 
 export const AchievementsQuickWidget: React.FC<AchievementsQuickWidgetProps> = ({
   game,
-  onOpenFullAchievements,
+  onOpenFullAchievements
 }) => {
   const { t } = useTranslation();
   const [summary, setSummary] = useState<GameAchievementSummary | null>(null);
@@ -39,10 +39,9 @@ export const AchievementsQuickWidget: React.FC<AchievementsQuickWidgetProps> = (
     const loadSummary = async () => {
       try {
         setIsLoading(true);
-        let res = await invoke<GameAchievementSummary>(
-          "get_game_achievement_summary",
-          { gameId: game.id }
-        );
+        let res = await invoke<GameAchievementSummary>("get_game_achievement_summary", {
+          gameId: game.id
+        });
         // If 0 achievements cached and it's a Steam or Epic game not yet checked this session, auto-sync once
         if (
           res.total_achievements === 0 &&
@@ -52,10 +51,9 @@ export const AchievementsQuickWidget: React.FC<AchievementsQuickWidgetProps> = (
           sessionCheckedGames.add(game.id);
           try {
             await invoke("sync_game_achievements", { gameId: game.id });
-            res = await invoke<GameAchievementSummary>(
-              "get_game_achievement_summary",
-              { gameId: game.id }
-            );
+            res = await invoke<GameAchievementSummary>("get_game_achievement_summary", {
+              gameId: game.id
+            });
           } catch {}
         }
         if (isMounted) {
@@ -73,7 +71,7 @@ export const AchievementsQuickWidget: React.FC<AchievementsQuickWidgetProps> = (
     const unlisten = listen<string>("achievements-updated", (event) => {
       if (event.payload === game.id && isMounted) {
         invoke<GameAchievementSummary>("get_game_achievement_summary", {
-          gameId: game.id,
+          gameId: game.id
         })
           .then((res) => {
             if (isMounted) setSummary(res);
@@ -108,16 +106,15 @@ export const AchievementsQuickWidget: React.FC<AchievementsQuickWidgetProps> = (
     completion_percentage,
     latest_unlocked,
     recent_unlocked,
-    upcoming_locked,
+    upcoming_locked
   } = summary;
 
   const remainingLockedCount = Math.max(
     0,
     total_achievements - unlocked_achievements - upcoming_locked.length
   );
-  const lockedCountSuffix = remainingLockedCount > 0
-    ? `/${total_achievements - unlocked_achievements}`
-    : "";
+  const lockedCountSuffix =
+    remainingLockedCount > 0 ? `/${total_achievements - unlocked_achievements}` : "";
 
   const getRarityBadgeColor = (pct: number) => {
     if (pct < 10.0) return "bg-amber-400/20 text-amber-300 border-amber-400/40"; // Ultra Rare
@@ -208,7 +205,7 @@ export const AchievementsQuickWidget: React.FC<AchievementsQuickWidgetProps> = (
               className="flex flex-col items-center shrink-0"
               title={t("achievementsQuickWidget.achievementRarityTitle", {
                 name: ach.display_name,
-                rarity: ach.rarity_percentage,
+                rarity: ach.rarity_percentage
               })}
             >
               <div className="w-9 h-9 rounded-md bg-black/50 border border-white/10 overflow-hidden">
@@ -247,7 +244,7 @@ export const AchievementsQuickWidget: React.FC<AchievementsQuickWidgetProps> = (
             <span>
               {t("achievementsQuickWidget.lockedAchievements", {
                 count: upcoming_locked.length,
-                suffix: lockedCountSuffix,
+                suffix: lockedCountSuffix
               })}
             </span>
           </div>
@@ -261,20 +258,22 @@ export const AchievementsQuickWidget: React.FC<AchievementsQuickWidgetProps> = (
                 <div
                   key={ach.api_name}
                   className="flex flex-col items-center shrink-0 relative group/icon"
-                  title={ach.is_secret
-                    ? t("achievementsQuickWidget.hiddenAchievement")
-                    : t("achievementsQuickWidget.achievementRarityTitle", {
-                        name: ach.display_name,
-                        rarity: ach.rarity_percentage,
-                      })}
+                  title={
+                    ach.is_secret
+                      ? t("achievementsQuickWidget.hiddenAchievement")
+                      : t("achievementsQuickWidget.achievementRarityTitle", {
+                          name: ach.display_name,
+                          rarity: ach.rarity_percentage
+                        })
+                  }
                 >
                   <div
                     className={`w-9 h-9 rounded-md bg-black/70 border overflow-hidden relative ${
                       isUltraRare
                         ? "border-amber-400/50 shadow-[0_0_8px_rgba(251,191,36,0.3)]"
                         : isRare
-                        ? "border-purple-500/50 shadow-[0_0_8px_rgba(168,85,247,0.3)]"
-                        : "border-white/10"
+                          ? "border-purple-500/50 shadow-[0_0_8px_rgba(168,85,247,0.3)]"
+                          : "border-white/10"
                     }`}
                   >
                     <img
@@ -300,8 +299,8 @@ export const AchievementsQuickWidget: React.FC<AchievementsQuickWidgetProps> = (
                       isUltraRare
                         ? "bg-amber-400/20 text-amber-300 border-amber-400/40"
                         : isRare
-                        ? "bg-purple-500/20 text-purple-300 border-purple-500/40"
-                        : "bg-zinc-800 text-zinc-400 border-zinc-700"
+                          ? "bg-purple-500/20 text-purple-300 border-purple-500/40"
+                          : "bg-zinc-800 text-zinc-400 border-zinc-700"
                     }`}
                   >
                     {ach.rarity_percentage > 0 ? `${ach.rarity_percentage}%` : "--"}
@@ -314,7 +313,7 @@ export const AchievementsQuickWidget: React.FC<AchievementsQuickWidgetProps> = (
               <div
                 className="w-9 h-9 rounded-md bg-white/[0.03] border border-white/10 flex items-center justify-center shrink-0 text-[11px] font-bold text-zinc-400 hover:text-white transition-colors"
                 title={t("achievementsQuickWidget.moreLockedAchievements", {
-                  count: remainingLockedCount,
+                  count: remainingLockedCount
                 })}
               >
                 +{remainingLockedCount}

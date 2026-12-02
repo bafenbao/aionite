@@ -1,14 +1,11 @@
-import {
-  convertFileSrc as tauriConvertFileSrc,
-  invoke as tauriInvoke,
-} from "@tauri-apps/api/core";
+import { convertFileSrc as tauriConvertFileSrc, invoke as tauriInvoke } from "@tauri-apps/api/core";
 import { listen as tauriListen } from "@tauri-apps/api/event";
 import {
   availableMonitors,
   getCurrentWindow as getTauriWindow,
   PhysicalPosition,
   PhysicalSize,
-  primaryMonitor,
+  primaryMonitor
 } from "@tauri-apps/api/window";
 
 export interface DisplayInfo {
@@ -55,10 +52,7 @@ declare global {
   }
 }
 
-export type FilePickerCommand =
-  | "select_file"
-  | "select_directory"
-  | "select_multiple_files";
+export type FilePickerCommand = "select_file" | "select_directory" | "select_multiple_files";
 
 type FilePickerInterceptorFn = (
   command: FilePickerCommand,
@@ -78,9 +72,7 @@ interface WindowSnapshot {
 let fullscreenSnapshot: WindowSnapshot | null = null;
 let fullscreenBeforeMinimize = false;
 
-export function setControllerFilePickerInterceptor(
-  fn: FilePickerInterceptorFn | null
-) {
+export function setControllerFilePickerInterceptor(fn: FilePickerInterceptorFn | null) {
   filePickerInterceptor = fn;
 }
 
@@ -88,10 +80,7 @@ function hasTauriRuntime(): boolean {
   return typeof window !== "undefined" && Boolean(window.__TAURI_INTERNALS__);
 }
 
-export async function invoke<T = any>(
-  command: string,
-  args?: Record<string, any>
-): Promise<T> {
+export async function invoke<T = any>(command: string, args?: Record<string, any>): Promise<T> {
   if (
     filePickerInterceptor &&
     (command === "select_file" ||
@@ -151,7 +140,7 @@ function monitorKey(monitor: {
     monitor.position.x,
     monitor.position.y,
     monitor.size.width,
-    monitor.size.height,
+    monitor.size.height
   ].join(":");
 }
 
@@ -161,14 +150,14 @@ async function captureWindowSnapshot(): Promise<WindowSnapshot | null> {
     const [position, size, maximized] = await Promise.all([
       appWindow.outerPosition(),
       appWindow.outerSize(),
-      appWindow.isMaximized(),
+      appWindow.isMaximized()
     ]);
     return {
       x: position.x,
       y: position.y,
       width: size.width,
       height: size.height,
-      maximized,
+      maximized
     };
   } catch {
     return null;
@@ -218,7 +207,9 @@ export function getCurrentWindow(): WindowControls {
     },
     isMaximized: async () => {
       return hasTauriRuntime()
-        ? getTauriWindow().isMaximized().catch(() => false)
+        ? getTauriWindow()
+            .isMaximized()
+            .catch(() => false)
         : false;
     },
     setFullscreen: async (enabled: boolean, displayId?: string) => {
@@ -260,15 +251,14 @@ export function getCurrentWindow(): WindowControls {
     },
     isFullscreen: async () => {
       return hasTauriRuntime()
-        ? getTauriWindow().isFullscreen().catch(() => false)
+        ? getTauriWindow()
+            .isFullscreen()
+            .catch(() => false)
         : false;
     },
     getDisplays: async () => {
       if (!hasTauriRuntime()) return [];
-      const [monitors, primary] = await Promise.all([
-        availableMonitors(),
-        primaryMonitor(),
-      ]);
+      const [monitors, primary] = await Promise.all([availableMonitors(), primaryMonitor()]);
       return monitors.map((monitor, index) => {
         const scaleFactor = monitor.scaleFactor || 1;
         const name = monitor.name || undefined;
@@ -284,7 +274,7 @@ export function getCurrentWindow(): WindowControls {
           x: monitor.position.x,
           y: monitor.position.y,
           isPrimary: primary ? monitorKey(primary) === monitorKey(monitor) : index === 0,
-          isDisabled: false,
+          isDisabled: false
         };
       });
     },
@@ -315,7 +305,7 @@ export function getCurrentWindow(): WindowControls {
       if (hasTauriRuntime()) {
         await getTauriWindow().startDragging();
       }
-    },
+    }
   };
 }
 

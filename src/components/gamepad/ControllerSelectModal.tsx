@@ -3,7 +3,7 @@ import { useTranslation } from "react-i18next";
 import {
   LogicalControllerAction,
   NavigationDirection,
-  ResolvedGlyphProfile,
+  ResolvedGlyphProfile
 } from "../../types/gamepad";
 import { ControllerGlyph } from "./ControllerGlyph";
 import { Check, ChevronDown, X } from "lucide-react";
@@ -28,9 +28,7 @@ interface ControllerSelectModalProps {
   customBindings?: Record<string, string>;
   nintendoSwap?: boolean;
   registerActionHandler?: (
-    handler: ((
-      action: LogicalControllerAction | NavigationDirection
-    ) => boolean) | null
+    handler: ((action: LogicalControllerAction | NavigationDirection) => boolean) | null
   ) => void;
 }
 
@@ -39,25 +37,21 @@ export const ControllerSelectModal: React.FC<ControllerSelectModalProps> = ({
   profile,
   customBindings,
   nintendoSwap = false,
-  registerActionHandler,
+  registerActionHandler
 }) => {
   const { t } = useTranslation();
   const [selectedIdx, setSelectedIdx] = useState(0);
 
   useEffect(() => {
     if (!session) return;
-    const found = session.options.findIndex(
-      (o) => o.value === session.currentValue
-    );
+    const found = session.options.findIndex((o) => o.value === session.currentValue);
     setSelectedIdx(found >= 0 ? found : 0);
   }, [session]);
 
   useEffect(() => {
     if (!session || !registerActionHandler) return;
 
-    const handler = (
-      act: LogicalControllerAction | NavigationDirection
-    ): boolean => {
+    const handler = (act: LogicalControllerAction | NavigationDirection): boolean => {
       const len = session.options.length;
       if (len === 0) {
         if (act === "back") {
@@ -94,9 +88,7 @@ export const ControllerSelectModal: React.FC<ControllerSelectModalProps> = ({
   }, [session, registerActionHandler, selectedIdx]);
 
   useEffect(() => {
-    const el = document.querySelector<HTMLElement>(
-      '[data-select-option-focused="true"]'
-    );
+    const el = document.querySelector<HTMLElement>('[data-select-option-focused="true"]');
     if (el) {
       el.scrollIntoView({ block: "nearest", behavior: "smooth" });
     }
@@ -147,8 +139,8 @@ export const ControllerSelectModal: React.FC<ControllerSelectModalProps> = ({
                   isFocused
                     ? "theme-accent-bg text-white ring-2 ring-white shadow-lg"
                     : isCurrent
-                    ? "bg-white/15 text-white"
-                    : "text-zinc-300 hover:bg-white/5"
+                      ? "bg-white/15 text-white"
+                      : "text-zinc-300 hover:bg-white/5"
                 } ${opt.disabled ? "opacity-40 cursor-not-allowed" : ""}`}
               >
                 <span className="truncate">{opt.label}</span>

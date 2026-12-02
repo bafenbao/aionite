@@ -9,7 +9,7 @@ import {
   formatFileSize,
   resolveGridCoverSrc,
   isVideoSrc,
-  getStaticFallbackCover,
+  getStaticFallbackCover
 } from "../utils/image";
 import { PlatformIcon } from "./icons/PlatformIcons";
 import {
@@ -29,7 +29,7 @@ import {
   HardDrive,
   Laptop,
   ShieldCheck,
-  Loader2,
+  Loader2
 } from "lucide-react";
 
 interface SaveManagerModalProps {
@@ -81,7 +81,7 @@ export const SaveManagerModal: React.FC<SaveManagerModalProps> = ({
   onClose,
   onOpenCloudSettings,
   onGameUpdated,
-  onSaveStateChanged,
+  onSaveStateChanged
 }) => {
   const { t } = useTranslation();
   const [saveState, setSaveState] = useState<GameSaveState | null>(null);
@@ -89,7 +89,9 @@ export const SaveManagerModal: React.FC<SaveManagerModalProps> = ({
   const [isRefreshingDetect, setIsRefreshingDetect] = useState(false);
   const [isPushing, setIsPushing] = useState(false);
   const [restoringId, setRestoringId] = useState<string | null>(null);
-  const [confirmRestoreSnapshot, setConfirmRestoreSnapshot] = useState<CloudSaveSnapshot | null>(null);
+  const [confirmRestoreSnapshot, setConfirmRestoreSnapshot] = useState<CloudSaveSnapshot | null>(
+    null
+  );
   const [oversizedConfirmBytes, setOversizedConfirmBytes] = useState<number | null>(null);
   const [manualSaveInput, setManualSaveInput] = useState("");
   const [manualConfigInput, setManualConfigInput] = useState("");
@@ -115,18 +117,20 @@ export const SaveManagerModal: React.FC<SaveManagerModalProps> = ({
       try {
         const res = await invoke<GameSaveState>("get_game_save_state", {
           gameId: game.id,
-          forceRefreshDetection: forceRefresh,
+          forceRefreshDetection: forceRefresh
         });
         setSaveState(res);
         setRetentionInput(
-          res.cloud_save_retention_override !== null && res.cloud_save_retention_override !== undefined
+          res.cloud_save_retention_override !== null &&
+            res.cloud_save_retention_override !== undefined
             ? String(res.cloud_save_retention_override)
             : ""
         );
       } catch (err: any) {
         setFeedback({
           type: "error",
-          text: typeof err === "string" ? err : err?.message || t("saveManager.errors.loadLocations"),
+          text:
+            typeof err === "string" ? err : err?.message || t("saveManager.errors.loadLocations")
         });
       } finally {
         setIsLoading(false);
@@ -166,13 +170,15 @@ export const SaveManagerModal: React.FC<SaveManagerModalProps> = ({
     } catch (err: any) {
       setFeedback({
         type: "error",
-        text: typeof err === "string" ? err : t("saveManager.errors.openFolder"),
+        text: typeof err === "string" ? err : t("saveManager.errors.openFolder")
       });
     }
   };
 
   const handleAddCustomPath = async (kind: "save" | "config", pathOverride?: string) => {
-    const candidate = (pathOverride ?? (kind === "save" ? manualSaveInput : manualConfigInput)).trim();
+    const candidate = (
+      pathOverride ?? (kind === "save" ? manualSaveInput : manualConfigInput)
+    ).trim();
     if (!candidate || !saveState) return;
     const nextSaves =
       kind === "save" ? [...saveState.custom_save_paths, candidate] : saveState.custom_save_paths;
@@ -185,7 +191,7 @@ export const SaveManagerModal: React.FC<SaveManagerModalProps> = ({
       const updated = await invoke<GameSaveState>("save_custom_save_paths", {
         gameId: game.id,
         savePaths: nextSaves,
-        configPaths: nextConfigs,
+        configPaths: nextConfigs
       });
       setSaveState(updated);
       if (kind === "save") setManualSaveInput("");
@@ -194,7 +200,7 @@ export const SaveManagerModal: React.FC<SaveManagerModalProps> = ({
     } catch (err: any) {
       setFeedback({
         type: "error",
-        text: typeof err === "string" ? err : t("saveManager.errors.saveCustomPath"),
+        text: typeof err === "string" ? err : t("saveManager.errors.saveCustomPath")
       });
     }
   };
@@ -224,7 +230,7 @@ export const SaveManagerModal: React.FC<SaveManagerModalProps> = ({
       const updated = await invoke<GameSaveState>("save_custom_save_paths", {
         gameId: game.id,
         savePaths: nextSaves,
-        configPaths: nextConfigs,
+        configPaths: nextConfigs
       });
       setSaveState(updated);
       onSaveStateChanged?.();
@@ -241,7 +247,7 @@ export const SaveManagerModal: React.FC<SaveManagerModalProps> = ({
       const updated = await invoke<GameSaveState>("save_custom_save_paths", {
         gameId: game.id,
         savePaths: nextSaves,
-        configPaths: nextConfigs,
+        configPaths: nextConfigs
       });
       setSaveState(updated);
       onSaveStateChanged?.();
@@ -250,21 +256,18 @@ export const SaveManagerModal: React.FC<SaveManagerModalProps> = ({
     }
   };
 
-  const handleUpdateCloudSettings = async (
-    enabled: boolean,
-    retentionOverride: number | null
-  ) => {
+  const handleUpdateCloudSettings = async (enabled: boolean, retentionOverride: number | null) => {
     try {
       const updated = await invoke<GameSaveState>("set_game_cloud_save_settings", {
         gameId: game.id,
         enabled,
-        retentionOverride,
+        retentionOverride
       });
       setSaveState(updated);
       onGameUpdated?.({
         ...game,
         cloud_save_enabled: updated.cloud_save_enabled,
-        cloud_save_retention_override: updated.cloud_save_retention_override ?? undefined,
+        cloud_save_retention_override: updated.cloud_save_retention_override ?? undefined
       });
       onSaveStateChanged?.();
     } catch (err: any) {
@@ -287,17 +290,18 @@ export const SaveManagerModal: React.FC<SaveManagerModalProps> = ({
       const res = await invoke<any>("force_push_cloud_save", {
         gameId: game.id,
         note: snapshotNote.trim() || null,
-        allowOversized,
+        allowOversized
       });
       setSaveState(res.state);
       if (!res.skipped) setSnapshotNote("");
       setFeedback({
         type: res.skipped ? "info" : "success",
-        text: res.message,
+        text: res.message
       });
       onSaveStateChanged?.();
     } catch (err: any) {
-      const msg = typeof err === "string" ? err : err?.message || t("saveManager.errors.pushCloudSave");
+      const msg =
+        typeof err === "string" ? err : err?.message || t("saveManager.errors.pushCloudSave");
       if (msg.startsWith("OVERSIZED:")) {
         const bytes = Number(msg.split(":")[1] || 0);
         setOversizedConfirmBytes(bytes);
@@ -316,7 +320,7 @@ export const SaveManagerModal: React.FC<SaveManagerModalProps> = ({
     try {
       const res = await invoke<any>("restore_cloud_save_snapshot", {
         gameId: game.id,
-        snapshotId: snap.id,
+        snapshotId: snap.id
       });
       setSaveState(res.state);
       setFeedback({ type: "success", text: res.message });
@@ -324,7 +328,8 @@ export const SaveManagerModal: React.FC<SaveManagerModalProps> = ({
     } catch (err: any) {
       setFeedback({
         type: "error",
-        text: typeof err === "string" ? err : err?.message || t("saveManager.errors.restoreCloudSave"),
+        text:
+          typeof err === "string" ? err : err?.message || t("saveManager.errors.restoreCloudSave")
       });
     } finally {
       setRestoringId(null);
@@ -335,7 +340,7 @@ export const SaveManagerModal: React.FC<SaveManagerModalProps> = ({
     try {
       const updated = await invoke<GameSaveState>("delete_cloud_save_snapshot", {
         gameId: game.id,
-        snapshotId,
+        snapshotId
       });
       setSaveState(updated);
       onSaveStateChanged?.();
@@ -350,12 +355,12 @@ export const SaveManagerModal: React.FC<SaveManagerModalProps> = ({
     try {
       const updated = await invoke<GameSaveState>("restore_local_safety_backup", {
         gameId: game.id,
-        backupId: backup.id,
+        backupId: backup.id
       });
       setSaveState(updated);
       setFeedback({
         type: "success",
-        text: t("saveManager.restoredSafetyBackup"),
+        text: t("saveManager.restoredSafetyBackup")
       });
       onSaveStateChanged?.();
     } catch (err: any) {
@@ -371,7 +376,7 @@ export const SaveManagerModal: React.FC<SaveManagerModalProps> = ({
         month: "short",
         day: "numeric",
         hour: "2-digit",
-        minute: "2-digit",
+        minute: "2-digit"
       });
     } catch {
       return iso;
@@ -459,7 +464,10 @@ export const SaveManagerModal: React.FC<SaveManagerModalProps> = ({
                   />
                 )
               ) : (
-                <PlatformIcon platform={game.platforms?.[0] || game.source} className="w-4 h-4 text-zinc-400" />
+                <PlatformIcon
+                  platform={game.platforms?.[0] || game.source}
+                  className="w-4 h-4 text-zinc-400"
+                />
               )}
             </div>
             <div className="min-w-0">
@@ -489,8 +497,8 @@ export const SaveManagerModal: React.FC<SaveManagerModalProps> = ({
                 feedback.type === "success"
                   ? "bg-emerald-500/10 text-emerald-300 border border-emerald-500/20"
                   : feedback.type === "error"
-                  ? "bg-rose-500/10 text-rose-300 border border-rose-500/20"
-                  : "bg-sky-500/10 text-sky-300 border border-sky-500/20"
+                    ? "bg-rose-500/10 text-rose-300 border border-rose-500/20"
+                    : "bg-sky-500/10 text-sky-300 border border-sky-500/20"
               }`}
             >
               {feedback.type === "success" ? (
@@ -540,7 +548,9 @@ export const SaveManagerModal: React.FC<SaveManagerModalProps> = ({
                 <div className="flex items-center justify-between gap-2">
                   <div className="flex items-center gap-2">
                     <HardDrive className="w-4 h-4 text-zinc-400" />
-                    <span className="text-xs font-semibold text-white">{t("saveManager.saveLocation")}</span>
+                    <span className="text-xs font-semibold text-white">
+                      {t("saveManager.saveLocation")}
+                    </span>
                     {saveState.has_custom_save_paths && (
                       <button
                         type="button"
@@ -559,7 +569,9 @@ export const SaveManagerModal: React.FC<SaveManagerModalProps> = ({
                       disabled={isRefreshingDetect}
                       className="px-2.5 py-1 rounded-lg bg-white/5 hover:bg-white/10 border border-white/10 text-[11px] text-zinc-300 hover:text-white flex items-center gap-1.5 transition-colors cursor-pointer disabled:opacity-50"
                     >
-                      <RefreshCw className={`w-3 h-3 ${isRefreshingDetect ? "animate-spin" : ""}`} />
+                      <RefreshCw
+                        className={`w-3 h-3 ${isRefreshingDetect ? "animate-spin" : ""}`}
+                      />
                       <span>{t("saveManager.autoDetect")}</span>
                     </button>
                     <button
@@ -588,12 +600,20 @@ export const SaveManagerModal: React.FC<SaveManagerModalProps> = ({
                           type="button"
                           onClick={() => sp.exists && handleOpenFolder(sp.path)}
                           disabled={!sp.exists}
-                          title={sp.exists ? t("saveManager.openInExplorer") : t("saveManager.folderNotCreated")}
+                          title={
+                            sp.exists
+                              ? t("saveManager.openInExplorer")
+                              : t("saveManager.folderNotCreated")
+                          }
                           className={`min-w-0 text-left flex-1 ${
-                            sp.exists ? "hover:text-white cursor-pointer" : "opacity-60 cursor-default"
+                            sp.exists
+                              ? "hover:text-white cursor-pointer"
+                              : "opacity-60 cursor-default"
                           }`}
                         >
-                          <div className="font-mono text-[11px] text-zinc-200 truncate">{sp.path}</div>
+                          <div className="font-mono text-[11px] text-zinc-200 truncate">
+                            {sp.path}
+                          </div>
                           <div className="text-[10px] text-zinc-500 flex items-center gap-2 mt-0.5">
                             <span>{originLabel(sp.origin, t)}</span>
                             <span>·</span>
@@ -659,7 +679,9 @@ export const SaveManagerModal: React.FC<SaveManagerModalProps> = ({
                     ) : (
                       <ChevronRight className="w-3.5 h-3.5" />
                     )}
-                    <span>{t("saveManager.configLocations", { count: saveState.config_paths.length })}</span>
+                    <span>
+                      {t("saveManager.configLocations", { count: saveState.config_paths.length })}
+                    </span>
                     <span className="text-[10px] text-zinc-500">{t("saveManager.localOnly")}</span>
                   </button>
 
@@ -675,7 +697,9 @@ export const SaveManagerModal: React.FC<SaveManagerModalProps> = ({
                             onClick={() => cp.exists && handleOpenFolder(cp.path)}
                             disabled={!cp.exists}
                             className={`min-w-0 text-left flex-1 font-mono text-[10px] truncate ${
-                              cp.exists ? "text-zinc-300 hover:text-white cursor-pointer" : "text-zinc-500"
+                              cp.exists
+                                ? "text-zinc-300 hover:text-white cursor-pointer"
+                                : "text-zinc-500"
                             }`}
                           >
                             {cp.path}
@@ -729,8 +753,12 @@ export const SaveManagerModal: React.FC<SaveManagerModalProps> = ({
                   <div className="flex items-center gap-2">
                     <Cloud className="w-4 h-4 theme-accent-text" />
                     <div>
-                      <div className="text-xs font-semibold text-white">{t("saveManager.cloudGameSaves")}</div>
-                      <div className={`text-[10px] font-medium ${statusText(saveState.sync_status).cls}`}>
+                      <div className="text-xs font-semibold text-white">
+                        {t("saveManager.cloudGameSaves")}
+                      </div>
+                      <div
+                        className={`text-[10px] font-medium ${statusText(saveState.sync_status).cls}`}
+                      >
                         {statusText(saveState.sync_status).label}
                       </div>
                     </div>
@@ -739,7 +767,9 @@ export const SaveManagerModal: React.FC<SaveManagerModalProps> = ({
                   {saveState.cloud_sync_enabled && saveState.cloud_sync_folder_valid && (
                     <label className="flex items-center gap-2 cursor-pointer">
                       <span className="text-[11px] text-zinc-400">
-                        {saveState.cloud_save_enabled ? t("saveManager.autoSyncOn") : t("saveManager.autoSyncOff")}
+                        {saveState.cloud_save_enabled
+                          ? t("saveManager.autoSyncOn")
+                          : t("saveManager.autoSyncOff")}
                       </span>
                       <input
                         type="checkbox"
@@ -757,7 +787,7 @@ export const SaveManagerModal: React.FC<SaveManagerModalProps> = ({
                         style={{
                           backgroundColor: saveState.cloud_save_enabled
                             ? "var(--app-accent-color, #0ea5e9)"
-                            : undefined,
+                            : undefined
                         }}
                       />
                     </label>
@@ -804,7 +834,9 @@ export const SaveManagerModal: React.FC<SaveManagerModalProps> = ({
                         <span className="text-zinc-400">
                           {t("saveManager.saves")}
                           {saveState.cloud_save_retention_override == null &&
-                            t("saveManager.defaultRetention", { count: saveState.global_retention_count })}
+                            t("saveManager.defaultRetention", {
+                              count: saveState.global_retention_count
+                            })}
                         </span>
                       </div>
 
@@ -828,7 +860,11 @@ export const SaveManagerModal: React.FC<SaveManagerModalProps> = ({
                           ) : (
                             <Upload className="w-3.5 h-3.5" />
                           )}
-                          <span>{isPushing ? t("saveManager.saving") : t("saveManager.forceSaveToCloud")}</span>
+                          <span>
+                            {isPushing
+                              ? t("saveManager.saving")
+                              : t("saveManager.forceSaveToCloud")}
+                          </span>
                         </button>
                       </div>
                     </div>
@@ -841,7 +877,7 @@ export const SaveManagerModal: React.FC<SaveManagerModalProps> = ({
                             i18nKey="saveManager.restoreConfirm"
                             values={{
                               device: confirmRestoreSnapshot.device_name,
-                              time: formatTimestamp(confirmRestoreSnapshot.created_at),
+                              time: formatTimestamp(confirmRestoreSnapshot.created_at)
                             }}
                             components={{ device: <span className="font-bold" /> }}
                           />
@@ -871,11 +907,13 @@ export const SaveManagerModal: React.FC<SaveManagerModalProps> = ({
                         <span>
                           {t("saveManager.cloudSnapshots", {
                             current: saveState.snapshots.length,
-                            retention: saveState.effective_retention_count,
+                            retention: saveState.effective_retention_count
                           })}
                         </span>
                         {saveState.is_game_running && (
-                          <span className="text-amber-400">{t("saveManager.closeGameBeforeLoading")}</span>
+                          <span className="text-amber-400">
+                            {t("saveManager.closeGameBeforeLoading")}
+                          </span>
                         )}
                       </div>
 
@@ -914,7 +952,8 @@ export const SaveManagerModal: React.FC<SaveManagerModalProps> = ({
                                       )}
                                     </div>
                                     <div className="text-[10px] text-zinc-400 font-mono mt-0.5 truncate">
-                                      {formatTimestamp(snap.created_at)} · {triggerLabel(snap.trigger, t)} ·{" "}
+                                      {formatTimestamp(snap.created_at)} ·{" "}
+                                      {triggerLabel(snap.trigger, t)} ·{" "}
                                       {t("saveManager.fileCount", { count: snap.file_count })} ·{" "}
                                       {formatFileSize(snap.size_bytes)}
                                       {snap.note ? ` · "${snap.note}"` : ""}
@@ -925,9 +964,7 @@ export const SaveManagerModal: React.FC<SaveManagerModalProps> = ({
                                 <div className="flex items-center gap-1.5 shrink-0">
                                   <button
                                     type="button"
-                                    disabled={
-                                      saveState.is_game_running || restoringId === snap.id
-                                    }
+                                    disabled={saveState.is_game_running || restoringId === snap.id}
                                     onClick={() => setConfirmRestoreSnapshot(snap)}
                                     className="px-2.5 py-1.5 rounded-lg bg-white/10 hover:bg-white/20 text-white text-[11px] font-semibold flex items-center gap-1 transition-colors cursor-pointer disabled:opacity-40"
                                   >
@@ -964,7 +1001,11 @@ export const SaveManagerModal: React.FC<SaveManagerModalProps> = ({
                           className="flex items-center gap-1.5 text-[11px] text-zinc-400 hover:text-white transition-colors cursor-pointer"
                         >
                           <ShieldCheck className="w-3.5 h-3.5 text-emerald-400" />
-                          <span>{t("saveManager.safetyBackups", { count: saveState.safety_backups.length })}</span>
+                          <span>
+                            {t("saveManager.safetyBackups", {
+                              count: saveState.safety_backups.length
+                            })}
+                          </span>
                           {showSafetyBackups ? (
                             <ChevronDown className="w-3 h-3" />
                           ) : (
@@ -982,7 +1023,8 @@ export const SaveManagerModal: React.FC<SaveManagerModalProps> = ({
                                 <div className="min-w-0">
                                   <div className="text-zinc-200 truncate">{bk.reason}</div>
                                   <div className="text-[10px] text-zinc-500 font-mono">
-                                    {formatTimestamp(bk.created_at)} · {t("saveManager.fileCount", { count: bk.file_count })} ·{" "}
+                                    {formatTimestamp(bk.created_at)} ·{" "}
+                                    {t("saveManager.fileCount", { count: bk.file_count })} ·{" "}
                                     {formatFileSize(bk.size_bytes)}
                                   </div>
                                 </div>

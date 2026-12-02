@@ -3,6 +3,7 @@ import { useTranslation } from "react-i18next";
 import { X, ExternalLink, Calendar, User } from "lucide-react";
 import { openUrl } from "@tauri-apps/plugin-opener";
 import { getNewsCategoryLabel } from "../utils/news";
+import { renderSteamNewsHtml } from "../utils/sanitizeHtml";
 
 export interface SteamNewsItem {
   gid: string;
@@ -23,57 +24,15 @@ interface NewsArticleModalProps {
   onClose: () => void;
 }
 
-// Convert Steam BBCode to clean formatted HTML/text
-function renderFormattedBBCode(text: string) {
-  if (!text) return "";
-
-  let formatted = text;
-
-  // Convert Steam Clan Image tags
-  formatted = formatted.replace(
-    /\{STEAM_CLAN_IMAGE\}\/([^\s\]'"]+)/gi,
-    "https://clan.akamai.steamstatic.com/images/$1"
-  );
-
-  // Convert [img]...[/img] tags
-  formatted = formatted.replace(
-    /\[img\]([^\[]+)\[\/img\]/gi,
-    '<div class="my-3 overflow-hidden rounded-xl border border-white/10 shadow-lg"><img src="$1" alt="" class="w-full max-h-[420px] object-cover" loading="lazy" /></div>'
-  );
-
-  // Convert Headers
-  formatted = formatted.replace(/\[h1\](.*?)\[\/h1\]/gi, '<h1 class="text-xl font-bold text-white mt-4 mb-2">$1</h1>');
-  formatted = formatted.replace(/\[h2\](.*?)\[\/h2\]/gi, '<h2 class="text-lg font-bold text-slate-100 mt-3 mb-1.5">$1</h2>');
-  formatted = formatted.replace(/\[h3\](.*?)\[\/h3\]/gi, '<h3 class="text-sm font-bold text-slate-200 mt-2 mb-1">$1</h3>');
-
-  // Bold & Italic
-  formatted = formatted.replace(/\[b\](.*?)\[\/b\]/gi, '<strong class="font-bold text-white">$1</strong>');
-  formatted = formatted.replace(/\[i\](.*?)\[\/i\]/gi, '<em class="italic text-slate-300">$1</em>');
-
-  // Links
-  formatted = formatted.replace(
-    /\[url=([^\]]+)\](.*?)\[\/url\]/gi,
-    '<a href="$1" target="_blank" rel="noopener noreferrer" class="theme-accent-text underline font-medium hover:opacity-80">$2</a>'
-  );
-
-  // Lists
-  formatted = formatted.replace(/\[list\]/gi, '<ul class="list-disc list-inside space-y-1 my-2 text-slate-200">');
-  formatted = formatted.replace(/\[\/list\]/gi, "</ul>");
-  formatted = formatted.replace(/\[\*\](.*?)(?=(\[\*\]|\[\/list\]|$))/gi, '<li class="text-xs leading-relaxed">$1</li>');
-
-  // Strip remaining unknown brackets but preserve content
-  formatted = formatted.replace(/\[\/?(spoiler|quote|code|table|tr|th|td)[^\]]*\]/gi, "");
-
-  // Convert newlines to breaks
-  formatted = formatted.replace(/\n\n+/g, '<br /><br />').replace(/\n/g, '<br />');
-
-  return formatted;
-}
+// Steam BBCode → HTML. Escaping, tag/attribute filtering and URL scheme checks all live in
+// utils/sanitizeHtml: the article body comes from Steam's news feed and is rendered with
+// dangerouslySetInnerHTML inside a Tauri webview that exposes privileged IPC commands.
+const renderFormattedBBCode = renderSteamNewsHtml;
 
 export const NewsArticleModal: React.FC<NewsArticleModalProps> = ({
   article,
   gameTitle,
-  onClose,
+  onClose
 }) => {
   const { t } = useTranslation();
 
@@ -90,7 +49,7 @@ export const NewsArticleModal: React.FC<NewsArticleModalProps> = ({
   const formattedDate = new Date(article.date * 1000).toLocaleDateString(undefined, {
     year: "numeric",
     month: "long",
-    day: "numeric",
+    day: "numeric"
   });
 
   const isPatchCategory = article.title.toLowerCase().includes("patch");
@@ -117,8 +76,8 @@ export const NewsArticleModal: React.FC<NewsArticleModalProps> = ({
                 categoryKey === "MAJOR UPDATE"
                   ? "theme-accent-pill"
                   : categoryKey === "PATCH NOTES"
-                  ? "bg-emerald-500/20 text-emerald-300 border-emerald-500/30"
-                  : "bg-white/10 text-zinc-300 border-white/15"
+                    ? "bg-emerald-500/20 text-emerald-300 border-emerald-500/30"
+                    : "bg-white/10 text-zinc-300 border-white/15"
               }`}
             >
               {category}
@@ -172,25 +131,21 @@ export const NewsArticleModal: React.FC<NewsArticleModalProps> = ({
               <User className="w-3 h-3 text-zinc-500" />
               <span>{t("newsArticle.byAuthor", { author: article.author })}</span>
             </span>
-            {article.feedlabel && (
-              <span>{t("newsArticle.feed", { feed: article.feedlabel })}</span>
-            )}
+            {article.feedlabel && <span>{t("newsArticle.feed", { feed: article.feedlabel })}</span>}
           </div>
 
           {/* Formatted Article Content */}
           <div
             className="text-xs text-zinc-300 leading-relaxed space-y-2 prose-invert"
             dangerouslySetInnerHTML={{
-              __html: renderFormattedBBCode(article.contents),
+              __html: renderFormattedBBCode(article.contents)
             }}
           />
         </div>
 
         {/* Footer Actions */}
         <div className="px-6 py-3.5 border-t border-white/10 bg-white/[0.02] flex items-center justify-between shrink-0">
-          <span className="text-[11px] text-zinc-500">
-            {t("newsArticle.source")}
-          </span>
+          <span className="text-[11px] text-zinc-500">{t("newsArticle.source")}</span>
 
           <div className="flex items-center space-x-3">
             {article.url && (

@@ -31,7 +31,11 @@
 
   /* Dynamic Theme Classes driven by user config */
   .theme-panel-surface {
-    background-color: color-mix(in srgb, var(--app-panel-tint, #0e0e11) 92%, transparent) !important;
+    background-color: color-mix(
+      in srgb,
+      var(--app-panel-tint, #0e0e11) 92%,
+      transparent
+    ) !important;
   }
 
   .theme-panel-solid {
@@ -39,13 +43,21 @@
   }
 
   .theme-modal-backdrop {
-    background-color: color-mix(in srgb, #000000 var(--modal-backdrop-opacity, 45%), transparent) !important;
+    background-color: color-mix(
+      in srgb,
+      #000000 var(--modal-backdrop-opacity, 45%),
+      transparent
+    ) !important;
     backdrop-filter: blur(var(--modal-backdrop-blur, 8px)) !important;
     -webkit-backdrop-filter: blur(var(--modal-backdrop-blur, 8px)) !important;
   }
 
   .theme-modal-container {
-    background-color: color-mix(in srgb, var(--app-panel-tint, #0e0e11) 97%, transparent) !important;
+    background-color: color-mix(
+      in srgb,
+      var(--app-panel-tint, #0e0e11) 97%,
+      transparent
+    ) !important;
     border: 1px solid var(--theme-border-color, rgba(255, 255, 255, 0.1)) !important;
     box-shadow: 0 20px 60px rgba(0, 0, 0, 0.85) !important;
   }
@@ -89,7 +101,11 @@
   }
 
   .theme-accent-subtle-bg {
-    background-color: color-mix(in srgb, var(--app-accent-color, #783efe) 16%, transparent) !important;
+    background-color: color-mix(
+      in srgb,
+      var(--app-accent-color, #783efe) 16%,
+      transparent
+    ) !important;
   }
 
   .theme-accent-subtle-border {
@@ -97,7 +113,11 @@
   }
 
   .theme-accent-pill {
-    background-color: color-mix(in srgb, var(--app-accent-color, #783efe) 18%, transparent) !important;
+    background-color: color-mix(
+      in srgb,
+      var(--app-accent-color, #783efe) 18%,
+      transparent
+    ) !important;
     border-color: color-mix(in srgb, var(--app-accent-color, #783efe) 35%, transparent) !important;
     color: var(--app-accent-color, #783efe) !important;
   }
@@ -125,7 +145,11 @@
   }
 
   .theme-accent-ring {
-    --tw-ring-color: color-mix(in srgb, var(--app-accent-color, #783efe) 50%, transparent) !important;
+    --tw-ring-color: color-mix(
+      in srgb,
+      var(--app-accent-color, #783efe) 50%,
+      transparent
+    ) !important;
   }
 
   .theme-accent-glow {
@@ -135,7 +159,12 @@
   body {
     background-color: var(--bg-primary);
     color: var(--text-primary);
-    font-family: 'Roboto', -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    font-family:
+      "Roboto",
+      -apple-system,
+      BlinkMacSystemFont,
+      "Segoe UI",
+      sans-serif;
     user-select: none;
     overflow: hidden;
     margin: 0;
@@ -475,7 +504,9 @@ section:hover::-webkit-scrollbar-thumb,
   transform: translate3d(100%, 100%, 0);
   opacity: 1;
   /* Sword shine easing: gentle buildup at start, dynamic glide through blade, crisp glint off tip */
-  transition: transform 1.55s cubic-bezier(0.35, 0, 0.15, 1), opacity 0.5s ease;
+  transition:
+    transform 1.55s cubic-bezier(0.35, 0, 0.15, 1),
+    opacity 0.5s ease;
 }
 
 /* Suppress accidental hover shine cascades while actively wheel-scrolling the grid */
@@ -492,7 +523,9 @@ section:hover::-webkit-scrollbar-thumb,
 }
 
 .play-btn-glow:hover {
-  box-shadow: 0 0 25px rgba(255, 255, 255, 0.65), 0 0 50px rgba(255, 255, 255, 0.25);
+  box-shadow:
+    0 0 25px rgba(255, 255, 255, 0.65),
+    0 0 50px rgba(255, 255, 255, 0.25);
   transform: scale(1.02);
 }
 
@@ -501,7 +534,9 @@ section:hover::-webkit-scrollbar-thumb,
 }
 
 .launching-pulse {
-  box-shadow: 0 0 30px rgba(255, 255, 255, 0.6), inset 0 0 15px rgba(255, 255, 255, 0.3);
+  box-shadow:
+    0 0 30px rgba(255, 255, 255, 0.6),
+    inset 0 0 15px rgba(255, 255, 255, 0.3);
   animation: pulse 1.8s cubic-bezier(0.4, 0, 0.6, 1) infinite;
 }
 
@@ -596,7 +631,8 @@ html[data-controller-mode="true"] .poster-zoom-slider {
 }
 
 @keyframes controllerFocusPulse {
-  0%, 100% {
+  0%,
+  100% {
     box-shadow:
       0 0 0 2px #ffffff,
       0 0 0 4px var(--app-accent-color, #783efe),
@@ -628,7 +664,9 @@ html[data-controller-mode="true"] [data-gamepad-card-focused="true"] .card-shine
   will-change: transform, opacity;
   transform: translate3d(100%, 100%, 0);
   opacity: 1;
-  transition: transform 1.4s cubic-bezier(0.35, 0, 0.15, 1), opacity 0.4s ease;
+  transition:
+    transform 1.4s cubic-bezier(0.35, 0, 0.15, 1),
+    opacity 0.4s ease;
 }
 
 /* Zero-GPU In-Game Hibernate: pause all animations and heavy blur passes while a game is running */
@@ -671,7 +709,11 @@ html[data-console-hide-cursor="true"] *::after {
 
 .console-ambient-mesh {
   background:
-    radial-gradient(circle at 22% 28%, color-mix(in srgb, var(--console-accent, #38bdf8) 26%, transparent) 0%, transparent 48%),
+    radial-gradient(
+      circle at 22% 28%,
+      color-mix(in srgb, var(--console-accent, #38bdf8) 26%, transparent) 0%,
+      transparent 48%
+    ),
     radial-gradient(circle at 78% 70%, rgba(129, 140, 248, 0.22) 0%, transparent 52%),
     radial-gradient(circle at 52% 15%, rgba(56, 189, 248, 0.14) 0%, transparent 45%),
     linear-gradient(135deg, #05070e 0%, #090e1c 50%, #060812 100%);
@@ -728,7 +770,8 @@ html[data-console-hide-cursor="true"] *::after {
 
 .console-diagonal-surface,
 html[data-theme-mode="console"] .isolated-widget {
-  background-image: linear-gradient(
+  background-image:
+    linear-gradient(
       145deg,
       rgba(255, 255, 255, 0.03) 0%,
       transparent 48%,
@@ -771,7 +814,3 @@ html[data-theme-mode="console"] .isolated-widget {
     );
   }
 }
-
-
-
-

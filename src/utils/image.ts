@@ -3,7 +3,7 @@ import { convertFileSrc } from "@tauri-apps/api/core";
 const KNOWN_SGDB_APNG_GRID_HASHES = new Set([
   "5164b46830eb9b286b4e6dd514d84d8c",
   "1bb6ff4f6f52891ba537ccb13cab09af",
-  "02b293533a7ab5cb9362b406c8e402fd",
+  "02b293533a7ab5cb9362b406c8e402fd"
 ]);
 
 export function isVideoSrc(pathOrUrl?: string): boolean {
@@ -72,9 +72,7 @@ export function resolveImageSrc(pathOrUrl?: string): string | undefined {
   if (pathOrUrl.startsWith("/videos/") || pathOrUrl.startsWith("./videos/")) {
     const cleanRel = pathOrUrl.startsWith("./") ? pathOrUrl.slice(1) : pathOrUrl;
     const prefix =
-      typeof window !== "undefined" && window.location?.protocol === "file:"
-        ? "."
-        : "";
+      typeof window !== "undefined" && window.location?.protocol === "file:" ? "." : "";
     return encodeURI(`${prefix}${cleanRel}`);
   }
   // Ignore unresolvable custom:// or Windows drive paths on Linux/POSIX
@@ -103,17 +101,11 @@ export function resolveImageSrc(pathOrUrl?: string): string | undefined {
  * Uses CDN server-side resizing on raw multi-megabyte storefront portrait assets
  * (e.g., Epic Games 1200x1600+ PNGs/JPGs) so raster decoding stays instant during scroll.
  */
-export function resolveGridCoverSrc(
-  pathOrUrl?: string,
-  targetHeight = 540
-): string | undefined {
+export function resolveGridCoverSrc(pathOrUrl?: string, targetHeight = 540): string | undefined {
   const resolved = resolveImageSrc(pathOrUrl);
   if (!resolved) return undefined;
 
-  if (
-    resolved.startsWith("https://cdn1.epicgames.com/") &&
-    !resolved.includes("resize=1")
-  ) {
+  if (resolved.startsWith("https://cdn1.epicgames.com/") && !resolved.includes("resize=1")) {
     const sep = resolved.includes("?") ? "&" : "?";
     return `${resolved}${sep}h=${targetHeight}&resize=1`;
   }

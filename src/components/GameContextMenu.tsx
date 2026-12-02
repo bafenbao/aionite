@@ -16,7 +16,7 @@ import {
   Eye,
   EyeOff,
   Layers,
-  Cloud,
+  Cloud
 } from "lucide-react";
 
 export interface GameContextMenuProps {
@@ -65,7 +65,7 @@ export const GameContextMenu: React.FC<GameContextMenuProps> = ({
   onToggleHide,
   onUnmerge,
   onMerge,
-  mergeCandidate,
+  mergeCandidate
 }) => {
   const { t } = useTranslation();
   const menuRef = useRef<HTMLDivElement>(null);
@@ -191,7 +191,9 @@ export const GameContextMenu: React.FC<GameContextMenuProps> = ({
             className="w-full flex items-center space-x-2.5 px-3 py-2 rounded-xl text-left text-emerald-300 hover:text-white hover:bg-emerald-500/20 transition-colors cursor-pointer disabled:opacity-50"
           >
             <Play className="w-4 h-4 text-emerald-400 fill-emerald-400 shrink-0" />
-            <span className="font-bold">{isLaunching ? t("gameContextMenu.launching") : t("gameContextMenu.play")}</span>
+            <span className="font-bold">
+              {isLaunching ? t("gameContextMenu.launching") : t("gameContextMenu.play")}
+            </span>
           </button>
 
           {/* Play Actions Submenu */}
@@ -289,7 +291,11 @@ export const GameContextMenu: React.FC<GameContextMenuProps> = ({
         className="w-full flex items-center space-x-2.5 px-3 py-2 rounded-xl text-left text-zinc-200 hover:text-white hover:bg-white/[0.08] transition-colors cursor-pointer"
       >
         <Film className="w-4 h-4 theme-accent-text shrink-0" />
-        <span>{trailers.length > 0 ? t("gameContextMenu.manageTrailers") : t("gameContextMenu.addTrailer")}</span>
+        <span>
+          {trailers.length > 0
+            ? t("gameContextMenu.manageTrailers")
+            : t("gameContextMenu.addTrailer")}
+        </span>
       </button>
 
       {/* Favorites Toggle */}
@@ -306,7 +312,11 @@ export const GameContextMenu: React.FC<GameContextMenuProps> = ({
             game.is_favorite ? "fill-amber-400 text-amber-400" : "text-zinc-400"
           }`}
         />
-        <span>{game.is_favorite ? t("gameContextMenu.removeFavorite") : t("gameContextMenu.addFavorite")}</span>
+        <span>
+          {game.is_favorite
+            ? t("gameContextMenu.removeFavorite")
+            : t("gameContextMenu.addFavorite")}
+        </span>
       </button>
 
       {/* Refresh Live Data (HLTB, Achievements, Store Playtime & Stats) */}
@@ -322,11 +332,11 @@ export const GameContextMenu: React.FC<GameContextMenuProps> = ({
           className="w-full flex items-center space-x-2.5 px-3 py-2 rounded-xl text-left text-zinc-200 hover:text-white hover:bg-white/[0.08] transition-colors cursor-pointer disabled:opacity-50"
         >
           <RefreshCw
-            className={`w-4 h-4 text-emerald-400 shrink-0 ${
-              isRefreshing ? "animate-spin" : ""
-            }`}
+            className={`w-4 h-4 text-emerald-400 shrink-0 ${isRefreshing ? "animate-spin" : ""}`}
           />
-          <span>{isRefreshing ? t("gameContextMenu.refreshing") : t("gameContextMenu.refresh")}</span>
+          <span>
+            {isRefreshing ? t("gameContextMenu.refreshing") : t("gameContextMenu.refresh")}
+          </span>
         </button>
       )}
 

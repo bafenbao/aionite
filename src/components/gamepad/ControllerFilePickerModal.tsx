@@ -4,7 +4,7 @@ import { invoke } from "@tauri-apps/api/core";
 import {
   LogicalControllerAction,
   NavigationDirection,
-  ResolvedGlyphProfile,
+  ResolvedGlyphProfile
 } from "../../types/gamepad";
 import { ControllerGlyph } from "./ControllerGlyph";
 import { formatFileSize } from "../../utils/image";
@@ -18,7 +18,7 @@ import {
   X,
   Eye,
   EyeOff,
-  FolderCheck,
+  FolderCheck
 } from "lucide-react";
 
 export interface FsRootEntry {
@@ -57,9 +57,7 @@ interface ControllerFilePickerModalProps {
   customBindings?: Record<string, string>;
   nintendoSwap?: boolean;
   registerActionHandler?: (
-    handler: ((
-      action: LogicalControllerAction | NavigationDirection
-    ) => boolean) | null
+    handler: ((action: LogicalControllerAction | NavigationDirection) => boolean) | null
   ) => void;
 }
 
@@ -68,7 +66,7 @@ export const ControllerFilePickerModal: React.FC<ControllerFilePickerModalProps>
   profile,
   customBindings,
   nintendoSwap = false,
-  registerActionHandler,
+  registerActionHandler
 }) => {
   const { t } = useTranslation();
   const [roots, setRoots] = useState<FsRootEntry[]>([]);
@@ -89,7 +87,7 @@ export const ControllerFilePickerModal: React.FC<ControllerFilePickerModalProps>
           path: targetPath || null,
           includeFiles: request.mode !== "directory",
           filter: request.filter || null,
-          showHidden: hidden,
+          showHidden: hidden
         });
         setListing(res);
         setEntryIdx(0);
@@ -137,9 +135,7 @@ export const ControllerFilePickerModal: React.FC<ControllerFilePickerModalProps>
         request.onResolve(entry.path);
       } else if (request.mode === "multiple_files") {
         setSelectedMultiPaths((prev) =>
-          prev.includes(entry.path)
-            ? prev.filter((p) => p !== entry.path)
-            : [...prev, entry.path]
+          prev.includes(entry.path) ? prev.filter((p) => p !== entry.path) : [...prev, entry.path]
         );
       }
     },
@@ -165,9 +161,7 @@ export const ControllerFilePickerModal: React.FC<ControllerFilePickerModalProps>
   useEffect(() => {
     if (!request || !registerActionHandler) return;
 
-    const handler = (
-      act: LogicalControllerAction | NavigationDirection
-    ): boolean => {
+    const handler = (act: LogicalControllerAction | NavigationDirection): boolean => {
       if (act === "left") {
         setActivePane("roots");
         return true;
@@ -257,13 +251,11 @@ export const ControllerFilePickerModal: React.FC<ControllerFilePickerModalProps>
     showHidden,
     loadDirectory,
     handleActivateEntry,
-    handleConfirmCurrentSelection,
+    handleConfirmCurrentSelection
   ]);
 
   useEffect(() => {
-    const activeEl = document.querySelector<HTMLElement>(
-      '[data-file-picker-focused="true"]'
-    );
+    const activeEl = document.querySelector<HTMLElement>('[data-file-picker-focused="true"]');
     if (activeEl) {
       activeEl.scrollIntoView({ block: "nearest", behavior: "smooth" });
     }
@@ -276,16 +268,14 @@ export const ControllerFilePickerModal: React.FC<ControllerFilePickerModalProps>
     (request.mode === "directory"
       ? t("controllerFilePicker.titleDirectory")
       : request.mode === "multiple_files"
-      ? t("controllerFilePicker.titleFiles")
-      : t("controllerFilePicker.titleFile"));
+        ? t("controllerFilePicker.titleFiles")
+        : t("controllerFilePicker.titleFile"));
 
   return (
     <div
       data-gamepad-zone="file-picker"
       className="fixed inset-0 z-[125] flex items-center justify-center p-6 bg-black/65 backdrop-blur-md animate-in fade-in duration-150 select-none"
-      onClick={() =>
-        request.onResolve(request.mode === "multiple_files" ? [] : null)
-      }
+      onClick={() => request.onResolve(request.mode === "multiple_files" ? [] : null)}
     >
       <div
         onClick={(e) => e.stopPropagation()}
@@ -295,9 +285,7 @@ export const ControllerFilePickerModal: React.FC<ControllerFilePickerModalProps>
         <div className="px-5 py-3.5 border-b border-white/10 flex items-center justify-between bg-black/30">
           <div className="flex items-center space-x-2.5 min-w-0">
             <Folder className="w-4 h-4 theme-accent-text shrink-0" />
-            <h3 className="text-sm font-bold text-white truncate">
-              {headerTitle}
-            </h3>
+            <h3 className="text-sm font-bold text-white truncate">{headerTitle}</h3>
             {request.filter && (
               <span className="px-2 py-0.5 rounded-md bg-white/10 text-[10px] font-mono text-zinc-300 border border-white/10">
                 {request.filter}
@@ -319,18 +307,12 @@ export const ControllerFilePickerModal: React.FC<ControllerFilePickerModalProps>
                   : "bg-white/5 text-zinc-400 border-white/10 hover:text-white"
               }`}
             >
-              {showHidden ? (
-                <Eye className="w-3.5 h-3.5" />
-              ) : (
-                <EyeOff className="w-3.5 h-3.5" />
-              )}
+              {showHidden ? <Eye className="w-3.5 h-3.5" /> : <EyeOff className="w-3.5 h-3.5" />}
               <span>{t("controllerFilePicker.hiddenFiles")}</span>
             </button>
             <button
               type="button"
-              onClick={() =>
-                request.onResolve(request.mode === "multiple_files" ? [] : null)
-              }
+              onClick={() => request.onResolve(request.mode === "multiple_files" ? [] : null)}
               aria-label={t("controllerFilePicker.close")}
               className="p-1.5 rounded-lg text-zinc-400 hover:text-white hover:bg-white/10 transition-colors cursor-pointer"
             >
@@ -367,7 +349,7 @@ export const ControllerFilePickerModal: React.FC<ControllerFilePickerModalProps>
               <Check className="w-3.5 h-3.5" />
               <span>
                 {t("controllerFilePicker.confirmSelection", {
-                  count: selectedMultiPaths.length,
+                  count: selectedMultiPaths.length
                 })}
               </span>
             </button>
@@ -398,8 +380,8 @@ export const ControllerFilePickerModal: React.FC<ControllerFilePickerModalProps>
                     isFocused
                       ? "theme-accent-bg text-white ring-2 ring-white shadow-lg"
                       : isCurrent
-                      ? "bg-white/15 text-white font-bold"
-                      : "text-zinc-300 hover:bg-white/5"
+                        ? "bg-white/15 text-white font-bold"
+                        : "text-zinc-300 hover:bg-white/5"
                   }`}
                 >
                   {root.kind === "drive" ? (
@@ -443,8 +425,7 @@ export const ControllerFilePickerModal: React.FC<ControllerFilePickerModalProps>
 
             {listing?.entries.map((entry, idx) => {
               const rowNumber = hasParentRow ? idx + 1 : idx;
-              const isFocused =
-                activePane === "entries" && entryIdx === rowNumber;
+              const isFocused = activePane === "entries" && entryIdx === rowNumber;
               const isMultiSelected = selectedMultiPaths.includes(entry.path);
 
               return (
@@ -461,8 +442,8 @@ export const ControllerFilePickerModal: React.FC<ControllerFilePickerModalProps>
                     isFocused
                       ? "theme-accent-bg text-white ring-2 ring-white shadow-lg"
                       : isMultiSelected
-                      ? "theme-accent-subtle-bg theme-accent-text border border-[var(--app-accent-color)]/40"
-                      : "hover:bg-white/5 text-zinc-200"
+                        ? "theme-accent-subtle-bg theme-accent-text border border-[var(--app-accent-color)]/40"
+                        : "hover:bg-white/5 text-zinc-200"
                   }`}
                 >
                   <div className="flex items-center space-x-2.5 min-w-0">
@@ -541,10 +522,10 @@ export const ControllerFilePickerModal: React.FC<ControllerFilePickerModalProps>
                   size="xs"
                 />
                 <span>
-                {t("controllerFilePicker.confirmSelection", {
-                  count: selectedMultiPaths.length,
-                })}
-              </span>
+                  {t("controllerFilePicker.confirmSelection", {
+                    count: selectedMultiPaths.length
+                  })}
+                </span>
               </span>
             )}
             <span className="flex items-center space-x-1">

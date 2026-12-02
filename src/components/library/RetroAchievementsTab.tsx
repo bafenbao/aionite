@@ -13,7 +13,7 @@ import {
   AlertCircle,
   Clock,
   KeyRound,
-  Trash2,
+  Trash2
 } from "lucide-react";
 import { PlatformIcon } from "../icons/PlatformIcons";
 
@@ -28,7 +28,7 @@ export const RetroAchievementsTab: React.FC<RetroAchievementsTabProps> = ({
   config,
   onSaveConfig,
   onSync,
-  isSyncing,
+  isSyncing
 }) => {
   const { t } = useTranslation();
   const [username, setUsername] = useState(config.retroachievements_username || "");
@@ -45,7 +45,7 @@ export const RetroAchievementsTab: React.FC<RetroAchievementsTabProps> = ({
     const updated = {
       ...config,
       retroachievements_username: username.trim(),
-      retroachievements_api_key: apiKey.trim(),
+      retroachievements_api_key: apiKey.trim()
     };
     onSaveConfig(updated);
     setIsSavedNotice(true);
@@ -58,7 +58,7 @@ export const RetroAchievementsTab: React.FC<RetroAchievementsTabProps> = ({
     const updated = {
       ...config,
       retroachievements_username: "",
-      retroachievements_api_key: "",
+      retroachievements_api_key: ""
     };
     onSaveConfig(updated);
   };
@@ -281,9 +281,7 @@ export const RetroAchievementsTab: React.FC<RetroAchievementsTabProps> = ({
         >
           <RefreshCw className={`w-4 h-4 ${isSyncing ? "animate-spin" : ""}`} />
           <span>
-            {isSyncing
-              ? t("retroAchievementsTab.syncing")
-              : t("retroAchievementsTab.syncLibrary")}
+            {isSyncing ? t("retroAchievementsTab.syncing") : t("retroAchievementsTab.syncLibrary")}
           </span>
         </button>
       </div>

@@ -13,7 +13,7 @@ export const PosterZoomSlider: React.FC<PosterZoomSliderProps> = ({
   cardWidth,
   minWidth = 80,
   maxWidth = 360,
-  onChange,
+  onChange
 }) => {
   const { t } = useTranslation();
   return (

@@ -35,7 +35,7 @@ export const StoryBeatenModal: React.FC<StoryBeatenModalProps> = ({
   onClose,
   onConfirmBeaten,
   onSnooze,
-  onDisablePrompts,
+  onDisablePrompts
 }) => {
   const { t } = useTranslation();
 
@@ -82,7 +82,10 @@ export const StoryBeatenModal: React.FC<StoryBeatenModalProps> = ({
             {coverSrc ? (
               <img src={coverSrc} alt={game.title} className="w-full h-full object-cover" />
             ) : (
-              <PlatformIcon platform={game.platforms?.[0] || game.source} className="w-6 h-6 text-zinc-500" />
+              <PlatformIcon
+                platform={game.platforms?.[0] || game.source}
+                className="w-6 h-6 text-zinc-500"
+              />
             )}
           </div>
           <div className="min-w-0 pr-6">
@@ -102,7 +105,9 @@ export const StoryBeatenModal: React.FC<StoryBeatenModalProps> = ({
               {hasHltb && (
                 <>
                   <span>·</span>
-                  <span className="text-zinc-300">{t("storyBeaten.storyEstimate", { hours: game.hltb_main })}</span>
+                  <span className="text-zinc-300">
+                    {t("storyBeaten.storyEstimate", { hours: game.hltb_main })}
+                  </span>
                 </>
               )}
             </div>

@@ -154,4 +154,3 @@ export function parseLastPlayedMs(raw?: string | null): number {
   const parsed = Date.parse(normalized);
   return Number.isNaN(parsed) ? 0 : parsed;
 }
-

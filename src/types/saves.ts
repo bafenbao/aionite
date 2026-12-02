@@ -42,12 +42,7 @@ export interface LocalSafetyBackup {
 }
 
 export type SaveSyncStatus =
-  | "in_sync"
-  | "local_ahead"
-  | "peer_ahead"
-  | "not_synced"
-  | "no_save_path"
-  | "cloud_disabled";
+  "in_sync" | "local_ahead" | "peer_ahead" | "not_synced" | "no_save_path" | "cloud_disabled";
 
 export interface GameSaveState {
   game_id: string;

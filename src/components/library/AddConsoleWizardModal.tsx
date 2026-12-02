@@ -6,7 +6,7 @@ import {
   ConsolePreset,
   ConsoleEmulatorOption,
   InstalledEmulatorApp,
-  ResolvedEmulatorTarget,
+  ResolvedEmulatorTarget
 } from "../../types/emulator";
 import { CONSOLE_PRESETS, getMergedConsolePresets } from "../../data/consoles";
 import {
@@ -25,7 +25,7 @@ import {
   FileCode,
   Loader2,
   Sparkles,
-  AppWindow,
+  AppWindow
 } from "lucide-react";
 import { PlatformIcon } from "../icons/PlatformIcons";
 
@@ -65,7 +65,7 @@ function getDefaultArgsForOs(emu: ConsoleEmulatorOption, isLinux: boolean): stri
 export const AddConsoleWizardModal: React.FC<AddConsoleWizardModalProps> = ({
   isOpen,
   onClose,
-  onConsoleAdded,
+  onConsoleAdded
 }) => {
   const { t } = useTranslation();
   const [currentStep, setCurrentStep] = useState<WizardStep>("console");
@@ -186,7 +186,7 @@ export const AddConsoleWizardModal: React.FC<AddConsoleWizardModalProps> = ({
         if (isLinux && selected.toLowerCase().endsWith(".desktop")) {
           try {
             const resolved = await invoke<ResolvedEmulatorTarget>("resolve_linux_emulator_target", {
-              path: selected,
+              path: selected
             });
             if (resolved?.command) {
               finalCommand = resolved.command;
@@ -209,7 +209,7 @@ export const AddConsoleWizardModal: React.FC<AddConsoleWizardModalProps> = ({
             setSelectedEmulator({
               name: t("addConsoleWizard.standaloneName", { name: stem }),
               emulator_type: "standalone",
-              default_args: customArgs || '"{rom_path}"',
+              default_args: customArgs || '"{rom_path}"'
             });
           }
         }
@@ -231,11 +231,12 @@ export const AddConsoleWizardModal: React.FC<AddConsoleWizardModalProps> = ({
         setInstalledLinuxApps(apps || []);
       } catch (err: any) {
         console.warn("Failed to list installed Linux emulators:", err);
-        const msg = typeof err === "string" ? err : err?.message || t("addConsoleWizard.errors.queryInstalledApps");
+        const msg =
+          typeof err === "string"
+            ? err
+            : err?.message || t("addConsoleWizard.errors.queryInstalledApps");
         setLinuxAppsError(
-          msg.includes("not recognized")
-            ? t("addConsoleWizard.errors.rebuildDiscovery")
-            : msg
+          msg.includes("not recognized") ? t("addConsoleWizard.errors.rebuildDiscovery") : msg
         );
       } finally {
         setIsLoadingLinuxApps(false);
@@ -254,7 +255,7 @@ export const AddConsoleWizardModal: React.FC<AddConsoleWizardModalProps> = ({
       setSelectedEmulator({
         name: `${app.name} (${app.source})`,
         emulator_type: isRa ? "retroarch" : "standalone",
-        default_args: isRa ? '-L "{core}" "{rom_path}"' : customArgs || '"{rom_path}"',
+        default_args: isRa ? '-L "{core}" "{rom_path}"' : customArgs || '"{rom_path}"'
       });
       if (isRa) {
         setCustomArgs('-L "{core}" "{rom_path}"');
@@ -299,11 +300,9 @@ export const AddConsoleWizardModal: React.FC<AddConsoleWizardModalProps> = ({
     if (emuKeyword && emuKeyword !== "custom") {
       list.sort((a, b) => {
         const aMatch =
-          a.name.toLowerCase().includes(emuKeyword) ||
-          a.command.toLowerCase().includes(emuKeyword);
+          a.name.toLowerCase().includes(emuKeyword) || a.command.toLowerCase().includes(emuKeyword);
         const bMatch =
-          b.name.toLowerCase().includes(emuKeyword) ||
-          b.command.toLowerCase().includes(emuKeyword);
+          b.name.toLowerCase().includes(emuKeyword) || b.command.toLowerCase().includes(emuKeyword);
         if (aMatch !== bMatch) return aMatch ? -1 : 1;
         return a.name.localeCompare(b.name);
       });
@@ -380,7 +379,7 @@ export const AddConsoleWizardModal: React.FC<AddConsoleWizardModalProps> = ({
         rom_directory: romDirectory.trim(),
         arguments_template: customArgs.trim() || getDefaultArgsForOs(selectedEmulator, isLinux),
         extensions: selectedConsole.extensions,
-        created_at: new Date().toISOString(),
+        created_at: new Date().toISOString()
       };
 
       // 1. Save configured console in SQLite
@@ -389,7 +388,7 @@ export const AddConsoleWizardModal: React.FC<AddConsoleWizardModalProps> = ({
       // 2. Scan and import ROMs into database
       setStatusMessage(t("addConsoleWizard.status.scanning"));
       const importedCount = await invoke<number>("scan_and_import_console_roms", {
-        consoleId: consolePayload.id,
+        consoleId: consolePayload.id
       });
 
       onConsoleAdded(consolePayload, importedCount);
@@ -418,7 +417,9 @@ export const AddConsoleWizardModal: React.FC<AddConsoleWizardModalProps> = ({
         <div className="flex items-center justify-between px-6 py-4 theme-modal-header shrink-0">
           <div className="flex items-center space-x-2.5">
             <PlatformIcon platform="emulation" className="w-5 h-5 theme-accent-text" />
-            <h2 className="text-base font-bold text-white tracking-wide">{t("addConsoleWizard.title")}</h2>
+            <h2 className="text-base font-bold text-white tracking-wide">
+              {t("addConsoleWizard.title")}
+            </h2>
           </div>
           <button
             onClick={onClose}
@@ -442,8 +443,8 @@ export const AddConsoleWizardModal: React.FC<AddConsoleWizardModalProps> = ({
                   currentStep === "console"
                     ? "theme-accent-subtle-bg theme-accent-text border theme-accent-subtle-border font-semibold shadow-sm"
                     : isStep1Valid
-                    ? "text-zinc-300 hover:bg-white/5"
-                    : "text-zinc-500 hover:bg-white/5"
+                      ? "text-zinc-300 hover:bg-white/5"
+                      : "text-zinc-500 hover:bg-white/5"
                 }`}
               >
                 <PlatformIcon
@@ -452,9 +453,13 @@ export const AddConsoleWizardModal: React.FC<AddConsoleWizardModalProps> = ({
                   active={currentStep === "console"}
                 />
                 <div className="truncate">
-                  <div className="text-sm font-bold leading-tight">{t("addConsoleWizard.steps.console")}</div>
+                  <div className="text-sm font-bold leading-tight">
+                    {t("addConsoleWizard.steps.console")}
+                  </div>
                   <div className="text-[11px] opacity-70 truncate mt-0.5">
-                    {selectedConsole ? selectedConsole.name : t("addConsoleWizard.steps.chooseConsole")}
+                    {selectedConsole
+                      ? selectedConsole.name
+                      : t("addConsoleWizard.steps.chooseConsole")}
                   </div>
                 </div>
               </button>
@@ -467,15 +472,19 @@ export const AddConsoleWizardModal: React.FC<AddConsoleWizardModalProps> = ({
                   !isStep1Valid
                     ? "opacity-40 cursor-not-allowed text-zinc-600"
                     : currentStep === "emulator"
-                    ? "theme-accent-subtle-bg theme-accent-text border theme-accent-subtle-border font-semibold shadow-sm cursor-pointer"
-                    : "text-zinc-300 hover:bg-white/5 cursor-pointer"
+                      ? "theme-accent-subtle-bg theme-accent-text border theme-accent-subtle-border font-semibold shadow-sm cursor-pointer"
+                      : "text-zinc-300 hover:bg-white/5 cursor-pointer"
                 }`}
               >
                 <Cpu className="w-5 h-5 mt-0.5 shrink-0" />
                 <div className="truncate">
-                  <div className="text-sm font-bold leading-tight">{t("addConsoleWizard.steps.emulator")}</div>
+                  <div className="text-sm font-bold leading-tight">
+                    {t("addConsoleWizard.steps.emulator")}
+                  </div>
                   <div className="text-[11px] opacity-70 truncate mt-0.5">
-                    {selectedEmulator ? selectedEmulator.name : t("addConsoleWizard.steps.selectEmulator")}
+                    {selectedEmulator
+                      ? selectedEmulator.name
+                      : t("addConsoleWizard.steps.selectEmulator")}
                   </div>
                 </div>
               </button>
@@ -488,15 +497,19 @@ export const AddConsoleWizardModal: React.FC<AddConsoleWizardModalProps> = ({
                   !isStep2Valid
                     ? "opacity-40 cursor-not-allowed text-zinc-600"
                     : currentStep === "customize"
-                    ? "theme-accent-subtle-bg theme-accent-text border theme-accent-subtle-border font-semibold shadow-sm cursor-pointer"
-                    : "text-zinc-300 hover:bg-white/5 cursor-pointer"
+                      ? "theme-accent-subtle-bg theme-accent-text border theme-accent-subtle-border font-semibold shadow-sm cursor-pointer"
+                      : "text-zinc-300 hover:bg-white/5 cursor-pointer"
                 }`}
               >
                 <Sliders className="w-5 h-5 mt-0.5 shrink-0" />
                 <div className="truncate">
-                  <div className="text-sm font-bold leading-tight">{t("addConsoleWizard.steps.customize")}</div>
+                  <div className="text-sm font-bold leading-tight">
+                    {t("addConsoleWizard.steps.customize")}
+                  </div>
                   <div className="text-[11px] opacity-70 truncate mt-0.5">
-                    {romDirectory ? t("addConsoleWizard.steps.romsDirectorySet") : t("addConsoleWizard.steps.folderAndOptions")}
+                    {romDirectory
+                      ? t("addConsoleWizard.steps.romsDirectorySet")
+                      : t("addConsoleWizard.steps.folderAndOptions")}
                   </div>
                 </div>
               </button>
@@ -648,7 +661,9 @@ export const AddConsoleWizardModal: React.FC<AddConsoleWizardModalProps> = ({
                           </div>
                         </div>
 
-                        <ChevronRight className={`w-4 h-4 ${isSelected ? "theme-accent-text" : "text-zinc-500"}`} />
+                        <ChevronRight
+                          className={`w-4 h-4 ${isSelected ? "theme-accent-text" : "text-zinc-500"}`}
+                        />
                       </div>
                     );
                   })}
@@ -690,13 +705,18 @@ export const AddConsoleWizardModal: React.FC<AddConsoleWizardModalProps> = ({
                     <div className="flex items-center space-x-3">
                       <Cpu className="w-5 h-5 theme-accent-text" />
                       <div>
-                        <div className="text-xs font-bold text-white">{t("addConsoleWizard.chooseEmulator")}</div>
+                        <div className="text-xs font-bold text-white">
+                          {t("addConsoleWizard.chooseEmulator")}
+                        </div>
                         <div className="text-[11px] text-zinc-400">
-                          {selectedEmulator?.name || t("addConsoleWizard.selectEmulatorPlaceholder")}
+                          {selectedEmulator?.name ||
+                            t("addConsoleWizard.selectEmulatorPlaceholder")}
                         </div>
                       </div>
                     </div>
-                    <ChevronRight className={`w-4 h-4 text-zinc-400 transition-transform ${isEmulatorPickerOpen ? "rotate-90" : ""}`} />
+                    <ChevronRight
+                      className={`w-4 h-4 text-zinc-400 transition-transform ${isEmulatorPickerOpen ? "rotate-90" : ""}`}
+                    />
                   </div>
 
                   {isEmulatorPickerOpen && (
@@ -734,7 +754,9 @@ export const AddConsoleWizardModal: React.FC<AddConsoleWizardModalProps> = ({
                       <FileCode className="w-5 h-5 text-indigo-400 shrink-0" />
                       <div className="min-w-0">
                         <div className="text-xs font-bold text-white">
-                          {isLinux ? t("addConsoleWizard.executableCommand") : t("addConsoleWizard.executableFile")}
+                          {isLinux
+                            ? t("addConsoleWizard.executableCommand")
+                            : t("addConsoleWizard.executableFile")}
                         </div>
                         <div className="text-[11px] text-zinc-400 truncate">
                           {isLinux
@@ -854,7 +876,9 @@ export const AddConsoleWizardModal: React.FC<AddConsoleWizardModalProps> = ({
                       <div className="flex items-center space-x-3 min-w-0">
                         <Layers className="w-5 h-5 text-emerald-400 shrink-0" />
                         <div className="min-w-0">
-                          <div className="text-xs font-bold text-white">{t("addConsoleWizard.chooseLibretroCore")}</div>
+                          <div className="text-xs font-bold text-white">
+                            {t("addConsoleWizard.chooseLibretroCore")}
+                          </div>
                           <div className="text-[11px] text-zinc-400 truncate">
                             {selectedCore || t("addConsoleWizard.defaultCore")}
                           </div>
@@ -882,14 +906,22 @@ export const AddConsoleWizardModal: React.FC<AddConsoleWizardModalProps> = ({
                             type="text"
                             value={selectedCore}
                             onChange={(e) => setSelectedCore(e.target.value)}
-                            placeholder={isLinux ? t("addConsoleWizard.corePlaceholderLinux") : t("addConsoleWizard.corePlaceholderWindows")}
+                            placeholder={
+                              isLinux
+                                ? t("addConsoleWizard.corePlaceholderLinux")
+                                : t("addConsoleWizard.corePlaceholderWindows")
+                            }
                             className="bg-[#111420] border border-white/10 text-white font-mono text-[11px] rounded-xl px-3 py-1.5 focus:outline-none focus:border-[var(--app-accent-color)] w-48 truncate"
                           />
                         )}
                         <button
                           type="button"
                           onClick={handleBrowseCore}
-                          title={isLinux ? t("addConsoleWizard.browseCoreTitleLinux") : t("addConsoleWizard.browseCoreTitleWindows")}
+                          title={
+                            isLinux
+                              ? t("addConsoleWizard.browseCoreTitleLinux")
+                              : t("addConsoleWizard.browseCoreTitleWindows")
+                          }
                           className="px-2.5 py-1.5 bg-white/10 hover:bg-white/20 text-white rounded-xl text-[11px] font-semibold cursor-pointer transition-colors border border-white/10"
                         >
                           {t("addConsoleWizard.browse")}
@@ -914,13 +946,17 @@ export const AddConsoleWizardModal: React.FC<AddConsoleWizardModalProps> = ({
                     <div className="flex items-center space-x-3">
                       <Terminal className="w-5 h-5 text-amber-400" />
                       <div>
-                        <div className="text-xs font-bold text-white">{t("addConsoleWizard.customLaunchCommand")}</div>
+                        <div className="text-xs font-bold text-white">
+                          {t("addConsoleWizard.customLaunchCommand")}
+                        </div>
                         <div className="text-[11px] font-mono text-zinc-400 truncate max-w-md">
                           {customArgs}
                         </div>
                       </div>
                     </div>
-                    <ChevronRight className={`w-4 h-4 text-zinc-400 transition-transform ${isEditingArgs ? "rotate-90" : ""}`} />
+                    <ChevronRight
+                      className={`w-4 h-4 text-zinc-400 transition-transform ${isEditingArgs ? "rotate-90" : ""}`}
+                    />
                   </div>
 
                   {isEditingArgs && (
@@ -929,7 +965,9 @@ export const AddConsoleWizardModal: React.FC<AddConsoleWizardModalProps> = ({
                         type="text"
                         value={customArgs}
                         onChange={(e) => setCustomArgs(e.target.value)}
-                        placeholder={isLinux ? '-L "{core}" "{rom_path}"' : '-L "cores/{core}" "{rom_path}"'}
+                        placeholder={
+                          isLinux ? '-L "{core}" "{rom_path}"' : '-L "cores/{core}" "{rom_path}"'
+                        }
                         className="w-full bg-[#111420] border border-white/10 text-white font-mono text-[11px] rounded-xl px-3 py-2 focus:outline-none focus:border-[var(--app-accent-color)]"
                       />
                       <span className="text-[10px] text-zinc-500">
@@ -962,7 +1000,9 @@ export const AddConsoleWizardModal: React.FC<AddConsoleWizardModalProps> = ({
             {currentStep === "customize" && selectedConsole && (
               <div className="space-y-5 animate-in fade-in duration-150">
                 <div className="border-b border-white/10 pb-2">
-                  <h3 className="text-sm font-bold text-white">{t("addConsoleWizard.customizeTitle")}</h3>
+                  <h3 className="text-sm font-bold text-white">
+                    {t("addConsoleWizard.customizeTitle")}
+                  </h3>
                   <p className="text-[11px] text-zinc-400 mt-0.5">
                     {t("addConsoleWizard.customizeDescription")}
                   </p>
@@ -970,7 +1010,9 @@ export const AddConsoleWizardModal: React.FC<AddConsoleWizardModalProps> = ({
 
                 {/* Tab Name */}
                 <div className="space-y-1.5">
-                  <label className="text-xs font-semibold text-zinc-300">{t("addConsoleWizard.displayName")}</label>
+                  <label className="text-xs font-semibold text-zinc-300">
+                    {t("addConsoleWizard.displayName")}
+                  </label>
                   <input
                     type="text"
                     value={tabName}
@@ -986,7 +1028,9 @@ export const AddConsoleWizardModal: React.FC<AddConsoleWizardModalProps> = ({
                     <div className="flex items-center space-x-3">
                       <FolderOpen className="w-5 h-5 theme-accent-text" />
                       <div>
-                        <div className="text-xs font-bold text-white">{t("addConsoleWizard.romsDirectory")}</div>
+                        <div className="text-xs font-bold text-white">
+                          {t("addConsoleWizard.romsDirectory")}
+                        </div>
                         <div className="text-[11px] text-zinc-400 font-mono truncate max-w-md">
                           {romDirectory || t("addConsoleWizard.noneConfigured")}
                         </div>
@@ -1016,7 +1060,7 @@ export const AddConsoleWizardModal: React.FC<AddConsoleWizardModalProps> = ({
                         button: t("addConsoleWizard.addAndScan"),
                         usaTag: "(USA)",
                         cleanTag: "[!]",
-                        binExtension: ".bin",
+                        binExtension: ".bin"
                       }}
                       components={{ strong: <strong />, code: <code /> }}
                     />
