@@ -47,7 +47,7 @@ import {
 import { useGamepad } from "../contexts/GamepadContext";
 import { ControllerGlyph } from "./gamepad/ControllerGlyph";
 import { PlayniteBackupTab } from "./library/PlayniteBackupTab";
-import { OpenPlayBackupTab } from "./library/OpenPlayBackupTab";
+import { AioNiteBackupTab } from "./library/AioNiteBackupTab";
 import { CloudSyncSettingsCard } from "./library/CloudSyncSettingsCard";
 import { formatFileSize } from "../utils/image";
 import { UpdateCheckResult, UpdateProgressPayload } from "../types/update";
@@ -164,7 +164,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
     percentage: 0
   });
   const [installerPath, setInstallerPath] = useState<string | null>(null);
-  const [backupSubTab, setBackupSubTab] = useState<"cloud" | "openplay" | "playnite">("cloud");
+  const [backupSubTab, setBackupSubTab] = useState<"cloud" | "aionite" | "playnite">("cloud");
 
   // Feedback section state
   const [feedbackType, setFeedbackType] = useState<"bug" | "feature">("bug");
@@ -446,10 +446,10 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
 
   return (
     <div
-      id="openplay-settings-modal"
+      id="aionite-settings-modal"
       onClick={onClose}
       data-theme-part="settings-modal"
-      className="openplay-system-modal fixed inset-0 z-50 theme-modal-backdrop flex items-center justify-center p-4 select-none animate-in fade-in duration-150"
+      className="aionite-system-modal fixed inset-0 z-50 theme-modal-backdrop flex items-center justify-center p-4 select-none animate-in fade-in duration-150"
     >
       <div
         onClick={(e) => e.stopPropagation()}
@@ -2142,9 +2142,9 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                     {t("settings.backup.cloud")}
                   </button>
                   <button
-                    onClick={() => setBackupSubTab("openplay")}
+                    onClick={() => setBackupSubTab("aionite")}
                     className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-all cursor-pointer ${
-                      backupSubTab === "openplay"
+                      backupSubTab === "aionite"
                         ? "bg-white/15 text-white shadow-sm border border-white/10"
                         : "text-zinc-400 hover:text-white"
                     }`}
@@ -2174,8 +2174,8 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                   />
                 )}
 
-                {backupSubTab === "openplay" && (
-                  <OpenPlayBackupTab
+                {backupSubTab === "aionite" && (
+                  <AioNiteBackupTab
                     config={formConfig}
                     onSaveConfig={onSaveConfig}
                     onReloadGames={onReloadGames}
@@ -2204,7 +2204,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                     <div className="flex items-center space-x-3">
                       <div className="w-11 h-11 rounded-xl bg-white/5 border border-white/10 flex items-center justify-center p-2">
                         <img
-                          src="/OpenPlayIcon.svg"
+                          src="/AioNiteIcon.svg"
                           alt="aioNite"
                           className="w-full h-full invert filter drop-shadow-[0_0_8px_rgba(168,85,247,0.4)]"
                         />

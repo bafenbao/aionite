@@ -58,7 +58,7 @@ impl SteamGridDBClient {
         let resp = client
             .get(&url)
             .header("Authorization", format!("Bearer {}", api_key))
-            .header("User-Agent", "OpenPlay/0.1.0")
+            .header("User-Agent", "aioNite/0.1.0")
             .send()
             .await
             .map_err(|e| e.to_string())?;
@@ -115,7 +115,7 @@ impl SteamGridDBClient {
             let resp = client
                 .get(&url)
                 .header("Authorization", format!("Bearer {}", api_key))
-                .header("User-Agent", "OpenPlay/0.1.0")
+                .header("User-Agent", "aioNite/0.1.0")
                 .send()
                 .await
                 .map_err(|e| e.to_string())?;
@@ -237,7 +237,7 @@ impl SteamGridDBClient {
         let resp = client
             .get(&url)
             .header("Authorization", format!("Bearer {}", api_key))
-            .header("User-Agent", "OpenPlay/0.1.0")
+            .header("User-Agent", "aioNite/0.1.0")
             .send()
             .await
             .map_err(|e| e.to_string())?;

@@ -48,7 +48,7 @@ pub async fn export_portable_backup_core(
         .compression_method(zip::CompressionMethod::Deflated);
 
     let manifest = serde_json::json!({
-        "app": "OpenPlay",
+        "app": "aioNite",
         "version": "0.1.2",
         "export_date": chrono::Local::now().format("%Y-%m-%d %H:%M:%S").to_string(),
         "game_count": all_games.len(),
@@ -79,10 +79,7 @@ pub async fn export_portable_backup_core(
     std::io::Write::write_all(&mut zip, serde_json::to_string_pretty(&achievements).unwrap().as_bytes())
         .map_err(|e| e.to_string())?;
 
-    let local_art_dir = dirs::data_dir()
-        .unwrap_or_else(|| std::path::PathBuf::from("."))
-        .join("OpenPlay")
-        .join("artwork");
+    let local_art_dir = crate::paths::data_path("artwork");
     if local_art_dir.exists() {
         let mut count = 0;
         if let Ok(entries) = std::fs::read_dir(&local_art_dir) {
@@ -133,10 +130,7 @@ pub async fn import_portable_backup_core(
     let imported_games: Vec<Game> = serde_json::from_reader(games_entry)
         .map_err(|e| format!("Failed to parse games from backup: {}", e))?;
 
-    let artwork_dest = dirs::data_dir()
-        .unwrap_or_else(|| std::path::PathBuf::from("."))
-        .join("OpenPlay")
-        .join("artwork");
+    let artwork_dest = crate::paths::data_path("artwork");
     let _ = std::fs::create_dir_all(&artwork_dest);
 
     for i in 0..archive.len() {

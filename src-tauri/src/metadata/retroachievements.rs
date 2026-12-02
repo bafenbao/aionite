@@ -5,7 +5,7 @@ use std::time::Duration;
 use crate::models::Achievement;
 
 const RA_API_BASE: &str = "https://retroachievements.org/API";
-const USER_AGENT_STR: &str = "OpenPlay/0.1.1";
+const USER_AGENT_STR: &str = "aioNite/0.1.1";
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct RaGameProgress {
@@ -345,7 +345,7 @@ impl RetroAchievementsClient {
         }
     }
 
-    /// Extracts achievements from `RaGameDetail` into OpenPlay's standard `Achievement` models.
+    /// Extracts achievements from `RaGameDetail` into aioNite's standard `Achievement` models.
     pub fn extract_achievements(game_id: &str, detail: &RaGameDetail) -> Vec<Achievement> {
         let players = detail.num_distinct_players.unwrap_or(0).max(1) as f64;
         let mut result = Vec::new();

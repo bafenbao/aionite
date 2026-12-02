@@ -1,7 +1,7 @@
 [package]
-name = "openplay-installer"
+name = "aionite-installer"
 version = "1.0.1"
-description = "OpenPlay Custom Installer Wizard"
+description = "aioNite Custom Installer Wizard"
 authors = ["ScreamyCat"]
 edition = "2021"
 

@@ -121,7 +121,7 @@ pub async fn open_epic_login_window(app_handle: AppHandle) -> Result<(), String>
                         const parsed = JSON.parse(text);
                         const code = parsed.authorizationCode || parsed.exchangeCode;
                         if (code && typeof code === 'string' && code.length >= 20) {
-                            window.location.href = "https://localhost/openplay_auth?code=" + encodeURIComponent(code);
+                            window.location.href = "https://localhost/aionite_auth?code=" + encodeURIComponent(code);
                         }
                     }
                 } catch (e) {}
@@ -620,12 +620,12 @@ pub async fn open_xbox_login_window(app_handle: AppHandle) -> Result<(), String>
                     if (combined.includes("code=")) {
                         const match = combined.match(/[?&]code=([^&]+)/);
                         if (match && match[1]) {
-                            window.location.href = "https://localhost/openplay_xbox_auth?code=" + match[1];
+                            window.location.href = "https://localhost/aionite_xbox_auth?code=" + match[1];
                         }
                     } else if (combined.includes("access_token=")) {
                         const match = combined.match(/access_token=([^&]+)/);
                         if (match && match[1]) {
-                            window.location.href = "https://localhost/openplay_xbox_auth?access_token=" + match[1];
+                            window.location.href = "https://localhost/aionite_xbox_auth?access_token=" + match[1];
                         }
                     }
                 } catch (e) {}
@@ -782,7 +782,7 @@ pub async fn open_battlenet_login_window(app_handle: AppHandle) -> Result<(), St
                             gameAccounts: gamesAndSubs.gameAccounts,
                             classicGames: classicGames
                         });
-                        window.location.href = "https://localhost/openplay_bnet_auth?payload=" + encodeURIComponent(payload);
+                        window.location.href = "https://localhost/aionite_bnet_auth?payload=" + encodeURIComponent(payload);
                     }
                 } catch (e) {}
             }
@@ -803,7 +803,7 @@ pub async fn open_battlenet_login_window(app_handle: AppHandle) -> Result<(), St
     .initialization_script(init_script)
     .on_navigation(move |nav_url| {
         let url_str = nav_url.as_str();
-        if url_str.contains("openplay_bnet_auth?payload=") {
+        if url_str.contains("aionite_bnet_auth?payload=") {
             if let Some(pos) = url_str.find("payload=") {
                 let raw = &url_str[pos + "payload=".len()..];
                 let encoded = raw.split('&').next().unwrap_or("");
@@ -879,7 +879,7 @@ pub async fn open_ea_login_window(app_handle: AppHandle) -> Result<(), String> {
                         const m = href.match(/access_token=([^&]+)/);
                         if (m && m[1]) {
                             captured = true;
-                            window.location.href = "https://localhost/openplay_ea_auth?access_token=" + m[1];
+                            window.location.href = "https://localhost/aionite_ea_auth?access_token=" + m[1];
                             return;
                         }
                     }
@@ -892,7 +892,7 @@ pub async fn open_ea_login_window(app_handle: AppHandle) -> Result<(), String> {
                             const j = await r.json();
                             if (j && j.access_token) {
                                 captured = true;
-                                window.location.href = "https://localhost/openplay_ea_auth?access_token=" + encodeURIComponent(j.access_token);
+                                window.location.href = "https://localhost/aionite_ea_auth?access_token=" + encodeURIComponent(j.access_token);
                             }
                         }
                     }
@@ -1001,7 +1001,7 @@ pub async fn open_ubisoft_login_window(app_handle: AppHandle) -> Result<(), Stri
                     userId: userId || "ubisoft_user",
                     name: name || "Ubisoft User"
                 });
-                window.location.href = "https://localhost/openplay_ubi_auth?payload=" + encodeURIComponent(payload);
+                window.location.href = "https://localhost/aionite_ubi_auth?payload=" + encodeURIComponent(payload);
             }
 
             function checkStorage() {
@@ -1097,7 +1097,7 @@ pub async fn open_ubisoft_login_window(app_handle: AppHandle) -> Result<(), Stri
         let url_str = nav_url.as_str();
 
         // 1. Intercepted via local redirect scheme from init_script
-        if url_str.contains("openplay_ubi_auth?payload=") {
+        if url_str.contains("aionite_ubi_auth?payload=") {
             if let Some(pos) = url_str.find("payload=") {
                 let raw = &url_str[pos + "payload=".len()..];
                 let encoded = raw.split('&').next().unwrap_or("");
@@ -1762,7 +1762,7 @@ pub async fn sync_all_libraries_core(
     db: &Arc<Database>,
     playtime_only: bool,
 ) -> Result<ScanResult, String> {
-    // 1. Gaming-aware guard: if any game launched via OpenPlay is running, pause/defer immediately
+    // 1. Gaming-aware guard: if any game launched via aioNite is running, pause/defer immediately
     let sink = app_handle.map(|a| crate::launcher::LauncherEventSink::Tauri(a.clone()));
     let running = GameLauncher::get_running_games(sink.as_ref(), Some(db));
     if !running.is_empty() {

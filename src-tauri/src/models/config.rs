@@ -180,7 +180,7 @@ impl Default for AppConfig {
             controller_bindings: None,
             start_in_console_mode: Some(false),
             console_boot_splash_enabled: Some(true),
-            console_boot_video_path: Some("/videos/splash boot/OpenPlay_Console_2K.mp4".to_string()),
+            console_boot_video_path: Some("/videos/splash boot/aioNite_Console_2K.mp4".to_string()),
             console_auto_sign_in: Some(false),
             console_login_bg_video_path: Some("/videos/login loop/50632-464085910_medium.mp4".to_string()),
             console_ui_sounds: Some(true),

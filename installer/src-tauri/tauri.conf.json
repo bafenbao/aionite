@@ -1,8 +1,8 @@
 {
   "$schema": "https://schema.tauri.app/config/2",
-  "productName": "OpenPlay Setup",
+  "productName": "aioNite Setup",
   "version": "1.0.1",
-  "identifier": "com.openplay.installer",
+  "identifier": "com.aionite.installer",
   "build": {
     "frontendDist": "../ui"
   },
@@ -11,7 +11,7 @@
     "windows": [
       {
         "label": "main",
-        "title": "OpenPlay Setup",
+        "title": "aioNite Setup",
         "width": 760,
         "height": 540,
         "minWidth": 760,

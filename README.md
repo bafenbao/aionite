@@ -3,9 +3,9 @@
 # aioNite
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="./public/OpenPlayTitleOutline.svg" />
-  <source media="(prefers-color-scheme: light)" srcset="./public/OpenPlayTitle.svg" />
-  <img src="./public/OpenPlayTitleOutline.svg" alt="aioNite" width="440" />
+  <source media="(prefers-color-scheme: dark)" srcset="./public/AioNiteTitleOutline.svg" />
+  <source media="(prefers-color-scheme: light)" srcset="./public/AioNiteTitle.svg" />
+  <img src="./public/AioNiteTitleOutline.svg" alt="aioNite" width="440" />
 </picture>
 
 ### _新一代开源游戏启动器与游戏库管理器_
@@ -19,7 +19,7 @@
 [![React 19](https://img.shields.io/badge/Frontend-React_19-61DAFB&logo=react&logoColor=black)](https://react.dev)
 [![支持平台](https://img.shields.io/badge/Platforms-Windows_%7C_Linux-555555?logo=linux&logoColor=white)](#跨平台与-linux-优势)
 
-> **上游致谢**：本项目基于 [ScreamyCat/OpenPlay](https://github.com/Screamycat/OpenPlay) 修改而来，遵循 [GPL v3](LICENSE) 协议分发；上游版权归其原作者所有，本仓库的修改部分同样以 GPL v3 授权。
+> **上游致谢**：本项目基于 [ScreamyCat/OpenPlay](https://github.com/ScreamyCat/OpenPlay) 修改而来，遵循 [GPL v3](LICENSE) 协议分发；上游版权归其原作者所有，本仓库的修改部分同样以 GPL v3 授权。
 
 ---
 
@@ -132,7 +132,7 @@ _通过 Tauri v2 为 Windows 和 Linux 生成安装包或便携包，使用系�
 | **原生模拟器与 ROM 扫描**         |                         ✅ **内置（RetroArch 与独立模拟器）**                          |       🔌 内置 / 插件       |       👑 运行器引擎       |          ❌ _不支持_          |
 | **跨商店重复游戏合并**            |                            ✅ **内置（交互式平台标签页）**                             |        🔌 需要插件         |        ❌ 条目独立        |           ❌ 不适用           |
 | **Playnite 备份导入（.zip）**     |                                ✅ **内置（一键迁移）**                                 |        ✅ 原生导出         |         ❌ 不适用         |           ❌ 不适用           |
-| **零停机快照与备份**              |                    ✅ **内置（自动轮换与便携 `.openplaybackup`）**                     |       🔌 扩展 / 手动       |      ❌ 手动复制文件      |           ❌ 不适用           |
+| **零停机快照与备份**              |                     ✅ **内置（自动轮换与便携 `.aionitebackup`）**                     |       🔌 扩展 / 手动       |      ❌ 手动复制文件      |           ❌ 不适用           |
 | **跨设备云同步（文件夹同步）**    |                     ✅ **内置（Multi-Leader CRDT 与 PN-Counter）**                     |       🔌 第三方脚本        |       ❌ 手动 rsync       |           ❌ 不适用           |
 | **存档位置发现与云存档版本**      |                 ✅ **内置（跨系统自动检测、手动路由与最新 X 版快照）**                 | 🔌 第三方（Ludusavi 插件） |          ❌ 手动          |     ✅ 内置（商店云存档）     |
 | **直接商店下载与云存档**          |                                 ⚠️ 跳转商店 / 原生启动                                 |     ⚠️ 跳转商店客户端      |       🔧 自定义脚本       | 👑 **内置（Legendary/Nile）** |
@@ -209,7 +209,7 @@ aioNite 从设计之初就重视用户数据主权和隐私：
 ### 🛡️ 实时快照与便携备份包
 
 - **实时 `VACUUM INTO` 快照**：创建一致的零停机数据库快照，支持配置轮换周期和保留数量。
-- **便携 `.openplaybackup` 备份包**：将整个游戏收藏（包括自定义配置和成就历史）导出或导入为单个便携 zip 归档。
+- **便携 `.aionitebackup` 备份包**：将整个游戏收藏（包括自定义配置和成就历史）导出或导入为单个便携 zip 归档。
 
 ---
 

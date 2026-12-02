@@ -485,7 +485,7 @@ impl EpicScanner {
 
         let resp = client.post(url)
             .header("Authorization", EPIC_BASIC_AUTH)
-            .header("User-Agent", "OpenPlay/0.1.0")
+            .header("User-Agent", "aioNite/0.1.0")
             .form(&params)
             .send()
             .await
@@ -503,7 +503,7 @@ impl EpicScanner {
 
         let resp2 = client.post(url)
             .header("Authorization", EPIC_BASIC_AUTH)
-            .header("User-Agent", "OpenPlay/0.1.0")
+            .header("User-Agent", "aioNite/0.1.0")
             .form(&exchange_params)
             .send()
             .await
@@ -530,7 +530,7 @@ impl EpicScanner {
 
         let resp = client.post(url)
             .header("Authorization", EPIC_BASIC_AUTH)
-            .header("User-Agent", "OpenPlay/0.1.0")
+            .header("User-Agent", "aioNite/0.1.0")
             .form(&params)
             .send()
             .await
@@ -560,7 +560,7 @@ impl EpicScanner {
 
             let resp = client.get(&url)
                 .header("Authorization", format!("bearer {}", access_token))
-                .header("User-Agent", "OpenPlay/0.1.0")
+                .header("User-Agent", "aioNite/0.1.0")
                 .send()
                 .await
                 .map_err(|e| e.to_string())?;
@@ -619,7 +619,7 @@ impl EpicScanner {
             );
             if let Ok(c_resp) = client.get(&bulk_url)
                 .header("Authorization", format!("bearer {}", access_token))
-                .header("User-Agent", "OpenPlay/0.1.0")
+                .header("User-Agent", "aioNite/0.1.0")
                 .send()
                 .await
             {
@@ -790,7 +790,7 @@ impl EpicScanner {
 
         let resp = client.get(&url)
             .header("Authorization", format!("bearer {}", access_token))
-            .header("User-Agent", "OpenPlay/0.1.0")
+            .header("User-Agent", "aioNite/0.1.0")
             .send()
             .await
             .map_err(|e| e.to_string())?;

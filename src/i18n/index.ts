@@ -2,6 +2,7 @@ import i18n, { type TFunction } from "i18next";
 import { initReactI18next } from "react-i18next";
 import en from "./locales/en.json";
 import zhCN from "./locales/zh-CN.json";
+import { readSetting, writeSetting } from "../utils/legacyStorage";
 
 export const defaultLanguage = "zh-CN" as const;
 type SupportedLanguage = typeof defaultLanguage | "en";
@@ -12,7 +13,7 @@ const isSupportedLanguage = (language: string | null): language is SupportedLang
 const getInitialLanguage = (): SupportedLanguage => {
   if (typeof window === "undefined") return defaultLanguage;
   try {
-    const storedLanguage = window.localStorage.getItem("aionite_language");
+    const storedLanguage = readSetting("aionite_language");
     return isSupportedLanguage(storedLanguage) ? storedLanguage : defaultLanguage;
   } catch {
     return defaultLanguage;
@@ -39,7 +40,7 @@ if (typeof window !== "undefined") {
   i18n.on("languageChanged", (language) => {
     if (isSupportedLanguage(language)) {
       try {
-        window.localStorage.setItem("aionite_language", language);
+        writeSetting("aionite_language", language);
       } catch {}
     }
   });

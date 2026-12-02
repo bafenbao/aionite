@@ -210,8 +210,8 @@ export const ConsoleModeRoot: React.FC<ConsoleModeRootProps> = ({
         setSystemMenuOpen(true);
       }
     };
-    window.addEventListener("openplay-console-action", onConsoleAction);
-    return () => window.removeEventListener("openplay-console-action", onConsoleAction);
+    window.addEventListener("aionite-console-action", onConsoleAction);
+    return () => window.removeEventListener("aionite-console-action", onConsoleAction);
   }, [stage, systemMenuOpen, isExternalModalOpen]);
 
   const activeProfile = useMemo(() => {
@@ -463,7 +463,7 @@ export const ConsoleModeRoot: React.FC<ConsoleModeRootProps> = ({
                     <span>{getSourceDisplayName(activeSessionGame.source, t)}</span>
                   </div>
 
-                  {/* If user switches back to OpenPlay while the game is still running, allow returning to library */}
+                  {/* If user switches back to aioNite while the game is still running, allow returning to library */}
                   {isHibernatingBehindGame && isWindowFocused && (
                     <button
                       type="button"

@@ -1,7 +1,7 @@
 import { ThemeInfo, ThemeMode } from "../types/themes";
 
-const STYLE_TAG_ID = "openplay-active-theme";
-const CONFIG_STYLE_TAG_ID = "openplay-theme-config-vars";
+const STYLE_TAG_ID = "aionite-active-theme";
+const CONFIG_STYLE_TAG_ID = "aionite-theme-config-vars";
 
 /**
  * Injects custom CSS rules and CSS variables for the active theme
@@ -150,7 +150,7 @@ export function applyTheme(theme: ThemeInfo, forcedMode?: ThemeMode): void {
     configStyleTag.textContent = `:root {\n${cssVars.join("\n")}\n}`;
 
     window.dispatchEvent(
-      new CustomEvent("openplay-theme-changed", {
+      new CustomEvent("aionite-theme-changed", {
         detail: { themeId: theme.manifest.id, mode, theme }
       })
     );

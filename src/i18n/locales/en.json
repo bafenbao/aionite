@@ -1700,9 +1700,9 @@
       "importSelected": "Import Selected Games"
     }
   },
-  "openPlayBackupTab": {
+  "aioNiteBackupTab": {
     "title": "aioNite Database Backups & Snapshots",
-    "description": "Create point-in-time database snapshots or export portable <code>.openplaybackup</code> bundles for other devices.",
+    "description": "Create point-in-time database snapshots or export portable <code>.aionitebackup</code> bundles for other devices.",
     "policyTitle": "Periodic Auto-Backup Schedule",
     "policyDescription": "Zero-downtime background SQLite snapshots taken automatically",
     "createSnapshot": "Create Snapshot Now",
@@ -1716,7 +1716,7 @@
     "retention": "Retention Limit (Auto-Prune)",
     "keepSnapshots_one": "Keep last {{count}} snapshot",
     "keepSnapshots_other": "Keep last {{count}} snapshots",
-    "portableTitle": "Portable Cross-Device Bundle (.openplaybackup)",
+    "portableTitle": "Portable Cross-Device Bundle (.aionitebackup)",
     "portableDescription": "Exports full metadata, categories, tags, playtime, and custom artwork stripped of sensitive auth tokens",
     "exportPortable": "Export Portable Backup",
     "importPortable": "Import Portable Backup",

@@ -1700,9 +1700,9 @@
       "importSelected": "导入所选游戏"
     }
   },
-  "openPlayBackupTab": {
+  "aioNiteBackupTab": {
     "title": "aioNite 数据库备份与快照",
-    "description": "创建指定时间点的数据库快照，或导出便携式 <code>.openplaybackup</code> 捆绑包，以便在其他设备上使用。",
+    "description": "创建指定时间点的数据库快照，或导出便携式 <code>.aionitebackup</code> 捆绑包，以便在其他设备上使用。",
     "policyTitle": "定期自动备份计划",
     "policyDescription": "自动在后台创建无停机时间的 SQLite 快照",
     "createSnapshot": "立即创建快照",
@@ -1716,7 +1716,7 @@
     "retention": "保留数量上限（自动清理）",
     "keepSnapshots_one": "保留最近 {{count}} 个快照",
     "keepSnapshots_other": "保留最近 {{count}} 个快照",
-    "portableTitle": "便携式跨设备捆绑包（.openplaybackup）",
+    "portableTitle": "便携式跨设备捆绑包（.aionitebackup）",
     "portableDescription": "导出完整元数据、分类、标签、游玩时长和自定义美术素材，并移除敏感的身份验证令牌",
     "exportPortable": "导出便携式备份",
     "importPortable": "导入便携式备份",

@@ -1,6 +1,6 @@
 这是 **aioNite** 的一次易用性与 Linux 模拟器更新，为主机模式加入显示器 / 音频切换、Flatpak / Snap 模拟器发现，并完善合并游戏的一致性体验。
 
-> 版本说明：v1.0.1 发布时项目名称仍为 OpenPlay，因此下文附件文件名和仓库链接保留历史名称。
+> 版本说明：v1.0.1 发布时项目名称仍为 aioNite，因此下文附件文件名和仓库链接保留历史名称。
 
 ## 自 `v1.0.0` 以来的变化
 
@@ -18,11 +18,11 @@
 
 ## 下载
 
-| 平台               | 推荐安装包                           | 其他格式                                                                                                     |
-| :----------------- | :----------------------------------- | :----------------------------------------------------------------------------------------------------------- |
-| **Windows（x64）** | `OpenPlay-Setup-1.0.1-win-x64.exe`   | `OpenPlay-Update-1.0.1-win-x64.zip` _（便携版 / 更新器）_                                                    |
-| **Linux（x64）**   | `OpenPlay-Setup-1.0.1-linux-x64.bin` | `OpenPlay-1.0.1-linux-x64.AppImage` · `OpenPlay-1.0.1-linux-x64.deb` · `OpenPlay-Update-1.0.1-linux-x64.zip` |
+| 平台               | 推荐安装包                          | 其他格式                                                                                                  |
+| :----------------- | :---------------------------------- | :-------------------------------------------------------------------------------------------------------- |
+| **Windows（x64）** | `aioNite-Setup-1.0.1-win-x64.exe`   | `aioNite-Update-1.0.1-win-x64.zip` _（便携版 / 更新器）_                                                  |
+| **Linux（x64）**   | `aioNite-Setup-1.0.1-linux-x64.bin` | `aioNite-1.0.1-linux-x64.AppImage` · `aioNite-1.0.1-linux-x64.deb` · `aioNite-Update-1.0.1-linux-x64.zip` |
 
-> **Linux `.bin` 快速开始：** `chmod +x OpenPlay-Setup-1.0.1-linux-x64.bin && ./OpenPlay-Setup-1.0.1-linux-x64.bin`
+> **Linux `.bin` 快速开始：** `chmod +x aioNite-Setup-1.0.1-linux-x64.bin && ./aioNite-Setup-1.0.1-linux-x64.bin`
 
-**完整变更记录**：https://github.com/Screamycat/OpenPlay/compare/v1.0.0...v1.0.1
+**完整变更记录**：https://github.com/bafenbao/aionite/releases

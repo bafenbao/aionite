@@ -114,16 +114,16 @@ my-plugin/
 
 ## 5. 插件入口（`index.js`）与插件 API
 
-aioNite 加载插件时，会通过 `OpenPlay.registerPlugin` 执行入口脚本：
+aioNite 加载插件时，会通过 `aioNite.registerPlugin` 执行入口脚本：
 
 ```javascript
 /**
  * aioNite 插件入口示例
  */
 (function () {
-  if (typeof OpenPlay === 'undefined') return;
+  if (typeof aioNite === 'undefined') return;
 
-  OpenPlay.registerPlugin("my-plugin", (api) => {
+  aioNite.registerPlugin("my-plugin", (api) => {
     console.log("[MyPlugin] 已初始化！");
 
     // 1. 向 UI 插槽添加操作，例如 'edit-game:identifiers'
@@ -154,7 +154,7 @@ aioNite 加载插件时，会通过 `OpenPlay.registerPlugin` 执行入口脚本
 })();
 ```
 
-> `OpenPlay` 是插件 API 的全局对象名称，属于兼容性技术标识，不随产品显示名称变化。
+> `aioNite` 是插件 API 的全局对象名称，属于兼容性技术标识，不随产品显示名称变化。
 
 ### 可用 `api` 方法：
 - `api.registerAction(slotName, actionDefinition)`：向 aioNite UI 插槽添加动态按钮，例如 `"edit-game:identifiers"`。禁用插件时，已添加的操作会实时卸载。
@@ -175,7 +175,7 @@ aioNite 加载插件时，会通过 `OpenPlay.registerPlugin` 执行入口脚本
    - 打开 **侧边栏**。
    - 点击 **插件**（位于主题下方）。
    - 点击 **导入插件（.zip）**，选择归档文件。
-   - aioNite 会将插件解压到 `%APPDATA%/OpenPlay/plugins/<id>/`，完成校验后立即启用。
+   - aioNite 会将插件解压到 `%APPDATA%/aioNite/plugins/<id>/`，完成校验后立即启用。
 
 ---
 
@@ -185,11 +185,11 @@ aioNite 使用 React Error Boundary 包裹插件执行过程。即使插件抛�
 
 ---
 
-## 8. 内置原生插件：本地 Steam 成就监视器（`openplay-local-achievements`）
+## 8. 内置原生插件：本地 Steam 成就监视器（`aionite-local-achievements`）
 
 aioNite 默认预装并启用 **本地 Steam 成就监视器**：
 
-- **标识符**：`openplay-local-achievements`
+- **标识符**：`aionite-local-achievements`
 - **用途**：让未通过商店客户端安装的游戏（无 DRM 版本、本地独立安装，以及 Goldberg、CODEX、Rune、SmartSteamEmu 等场景模拟器）也能记录真实 Steam 成就。
 - **功能**：
   - **非侵入式文件监视**：监视本地模拟器存档文件（例如 `%APPDATA%/Goldberg SteamEmu Saves/`、`%PUBLIC%/Documents/Steam/CODEX/`），不注入内存，也不会触发杀毒软件告警。

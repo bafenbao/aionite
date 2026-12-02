@@ -315,10 +315,10 @@ export const ThemesManagerModal: React.FC<ThemesManagerModalProps> = ({
 
   return (
     <div
-      id="openplay-themes-modal"
+      id="aionite-themes-modal"
       onClick={onClose}
       data-theme-part="themes-modal"
-      className="openplay-system-modal fixed inset-0 z-50 theme-modal-backdrop flex items-center justify-center p-4 sm:p-6 md:p-8 select-none animate-in fade-in duration-150"
+      className="aionite-system-modal fixed inset-0 z-50 theme-modal-backdrop flex items-center justify-center p-4 sm:p-6 md:p-8 select-none animate-in fade-in duration-150"
     >
       {/* Main Container */}
       <div

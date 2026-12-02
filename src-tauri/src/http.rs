@@ -15,9 +15,9 @@ pub fn client() -> &'static reqwest::Client {
     SHARED_HTTP_CLIENT.get_or_init(|| {
         reqwest::Client::builder()
             .user_agent(concat!(
-                "OpenPlay/",
+                "aioNite/",
                 env!("CARGO_PKG_VERSION"),
-                " (https://github.com/Screamycat/OpenPlay)"
+                " (https://github.com/bafenbao/aionite)"
             ))
             .pool_max_idle_per_host(4)
             .pool_idle_timeout(Duration::from_secs(30))
@@ -48,7 +48,7 @@ pub fn no_redirect_client() -> &'static reqwest::Client {
     NO_REDIRECT_HTTP_CLIENT.get_or_init(|| {
         reqwest::Client::builder()
             .redirect(reqwest::redirect::Policy::none())
-            .user_agent("OpenPlay/0.1.4 (https://github.com/Screamycat/OpenPlay)")
+            .user_agent("aioNite/0.1.4 (https://github.com/bafenbao/aionite)")
             .pool_max_idle_per_host(2)
             .pool_idle_timeout(Duration::from_secs(30))
             .connect_timeout(Duration::from_secs(8))

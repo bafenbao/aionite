@@ -122,7 +122,7 @@ export function convertFileSrc(filePath: string): string {
     filePath.startsWith("data:") ||
     filePath.startsWith("blob:") ||
     filePath.startsWith("asset:") ||
-    filePath.startsWith("openplay://")
+    filePath.startsWith("aionite://")
   ) {
     return filePath;
   }

@@ -49,7 +49,7 @@ impl ScoreEnrichmentEngine {
         let resp = client
             .get("https://api.opencritic.com/api/game/search")
             .query(&[("criteria", title.trim())])
-            .header("User-Agent", "OpenPlay/0.1.2")
+            .header("User-Agent", "aioNite/0.1.2")
             .timeout(Duration::from_secs(6))
             .send()
             .await
@@ -79,7 +79,7 @@ impl ScoreEnrichmentEngine {
         let detail_url = format!("https://api.opencritic.com/api/game/{}", game_id);
         let detail_resp = client
             .get(&detail_url)
-            .header("User-Agent", "OpenPlay/0.1.2")
+            .header("User-Agent", "aioNite/0.1.2")
             .timeout(Duration::from_secs(6))
             .send()
             .await
@@ -108,7 +108,7 @@ impl ScoreEnrichmentEngine {
 
         let resp = client
             .get(&url)
-            .header("User-Agent", "OpenPlay/0.1.2")
+            .header("User-Agent", "aioNite/0.1.2")
             .timeout(Duration::from_secs(6))
             .send()
             .await
@@ -141,7 +141,7 @@ impl ScoreEnrichmentEngine {
 
         let resp = client
             .get(&url)
-            .header("User-Agent", "OpenPlay/0.1.2")
+            .header("User-Agent", "aioNite/0.1.2")
             .timeout(Duration::from_secs(6))
             .send()
             .await
@@ -176,7 +176,7 @@ impl ScoreEnrichmentEngine {
         let resp = client
             .get("https://store.steampowered.com/api/storesearch/")
             .query(&[("term", cleaned.as_str()), ("l", "english"), ("cc", "US")])
-            .header("User-Agent", "OpenPlay/0.1.2")
+            .header("User-Agent", "aioNite/0.1.2")
             .timeout(Duration::from_secs(6))
             .send()
             .await

@@ -723,7 +723,7 @@ mod tests {
     #[test]
     fn test_list_directory_entries_core_filters_and_sorts() {
         let temp_dir = std::env::temp_dir().join(format!(
-            "openplay_test_file_picker_{}",
+            "aionite_test_file_picker_{}",
             uuid::Uuid::new_v4()
         ));
         std::fs::create_dir_all(temp_dir.join("BetaFolder")).unwrap();

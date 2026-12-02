@@ -22,6 +22,8 @@ pub fn is_excluded_save_entry(path: &Path, name: &str) -> bool {
         || lower == "desktop.ini"
         || lower.ends_with(".tmp")
         || lower.ends_with(".log")
+        || lower.ends_with(".bak_aionite")
+        // Safety backups written before the rename carry the old suffix; keep excluding them.
         || lower.ends_with(".bak_openplay")
     {
         return true;

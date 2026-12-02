@@ -31,11 +31,14 @@ class PluginRuntimeManager {
 
   constructor() {
     if (typeof window !== "undefined") {
-      (window as any).OpenPlay = {
+      const pluginApi = {
         registerPlugin: (pluginId: string, factory: (api: any) => void) => {
           this.executePluginFactory(pluginId, factory);
         }
       };
+      (window as any).aioNite = pluginApi;
+      // Legacy alias: plugins authored for the previous build still call `OpenPlay.registerPlugin`.
+      (window as any).OpenPlay = pluginApi;
     }
   }
 
@@ -127,9 +130,10 @@ class PluginRuntimeManager {
     this.activeInstances.set(plugin.manifest.id, instance);
 
     try {
-      // Evaluate entrypoint script in isolated function context
-      const runner = new Function("OpenPlay", plugin.entry_content);
-      runner((window as any).OpenPlay);
+      // Evaluate entrypoint script in isolated function context. `OpenPlay` is passed as an
+      // alias so entry scripts written against the previous global keep working.
+      const runner = new Function("aioNite", "OpenPlay", plugin.entry_content);
+      runner((window as any).aioNite, (window as any).OpenPlay);
     } catch (err) {
       console.error(
         `Failed to execute plugin "${plugin.manifest.name}" (${plugin.manifest.id}):`,

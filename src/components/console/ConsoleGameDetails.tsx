@@ -377,10 +377,10 @@ export const ConsoleGameDetails: React.FC<ConsoleGameDetailsProps> = ({
       }
     };
 
-    window.addEventListener("openplay-console-action", handleConsoleAction);
+    window.addEventListener("aionite-console-action", handleConsoleAction);
     window.addEventListener("keydown", handleKeyDown);
     return () => {
-      window.removeEventListener("openplay-console-action", handleConsoleAction);
+      window.removeEventListener("aionite-console-action", handleConsoleAction);
       window.removeEventListener("keydown", handleKeyDown);
     };
   }, [isOverlayActive, selectedArticle, activeTab, game, isRunning, isLaunching]);

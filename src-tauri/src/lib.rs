@@ -10,6 +10,7 @@ pub mod http;
 pub mod launcher;
 pub mod metadata;
 pub mod models;
+pub mod paths;
 pub mod plugins;
 pub mod saves;
 pub mod scanner;
@@ -73,7 +74,7 @@ pub fn run() {
         }
     }
 
-    let database = Arc::new(Database::new().expect("Failed to initialize OpenPlay SQLite database"));
+    let database = Arc::new(Database::new().expect("Failed to initialize aioNite SQLite database"));
     let db_for_setup = database.clone();
     let native_gamepad = Arc::new(std::sync::Mutex::new(NativeGamepadSnapshot::default()));
     let gamepad_for_setup = native_gamepad.clone();
@@ -487,7 +488,7 @@ mod tests {
     #[test]
     fn test_save_game_core_relinks_uninstalled_entry_without_data_loss() {
         let temp_db_path = std::env::temp_dir().join(format!(
-            "openplay_test_relink_save_{}.db",
+            "aionite_test_relink_save_{}.db",
             uuid::Uuid::new_v4()
         ));
         let db = Database::new_at_path(&temp_db_path).expect("create temp db");
@@ -564,7 +565,7 @@ mod tests {
     #[test]
     fn test_add_local_games_core_relinks_uninstalled_and_roms() {
         let temp_db_path = std::env::temp_dir().join(format!(
-            "openplay_test_relink_batch_{}.db",
+            "aionite_test_relink_batch_{}.db",
             uuid::Uuid::new_v4()
         ));
         let db = Database::new_at_path(&temp_db_path).expect("create temp db");
@@ -614,7 +615,7 @@ mod tests {
     #[test]
     fn test_install_uninstalled_game_does_not_alter_last_played() {
         let temp_db_path = std::env::temp_dir().join(format!(
-            "openplay_test_install_last_played_{}.db",
+            "aionite_test_install_last_played_{}.db",
             uuid::Uuid::new_v4()
         ));
         let db = Database::new_at_path(&temp_db_path).expect("create temp db");
@@ -684,7 +685,7 @@ mod tests {
     #[test]
     fn test_other_device_detection_and_clear() {
         let temp_db_path = std::env::temp_dir().join(format!(
-            "openplay_test_other_device_{}.db",
+            "aionite_test_other_device_{}.db",
             uuid::Uuid::new_v4()
         ));
         let db = Database::new_at_path(&temp_db_path).expect("create temp db");
@@ -713,7 +714,7 @@ mod tests {
         assert_eq!(uninstalled_steam.last_played_device_id.as_deref(), Some("external"));
         db.save_game_exact(&uninstalled_steam).expect("save uninstalled");
 
-        // 2. Installed PC game advancing without OpenPlay launch -> NOT flagged
+        // 2. Installed PC game advancing without aioNite launch -> NOT flagged
         let mut installed_steam = Game {
             id: "steam_400".to_string(),
             title: "Portal".to_string(),
@@ -768,7 +769,7 @@ mod tests {
 
     #[test]
     fn test_paginated_lean_games_and_detail_preservation() {
-        let temp_db_path = std::env::temp_dir().join(format!("openplay_test_page_{}.db", uuid::Uuid::new_v4()));
+        let temp_db_path = std::env::temp_dir().join(format!("aionite_test_page_{}.db", uuid::Uuid::new_v4()));
         let db = Database::new_at_path(&temp_db_path).expect("init temp db");
 
         for i in 0..5 {

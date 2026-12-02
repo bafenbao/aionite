@@ -151,11 +151,11 @@ try {
     ["en", enEntries]
   ]) {
     for (const [key, value] of entries) {
-      // The legacy backup extension is a compatibility filename, not a brand label.
+      // Backup file extensions, current and legacy, are compatibility filenames and not brand labels.
       const brandText =
-        typeof value === "string" ? value.replace(/\.openplaybackup\b/gi, "") : value;
+        typeof value === "string" ? value.replace(/\.(?:openplay|aionite)backup\b/gi, "") : value;
       if (typeof brandText === "string" && /OpenPlay/i.test(brandText)) {
-        errors.push(`${locale}: "${key}" contains the legacy brand OpenPlay`);
+        errors.push(`${locale}: "${key}" contains the legacy brand name`);
       }
     }
   }

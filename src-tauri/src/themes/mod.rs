@@ -61,10 +61,7 @@ pub struct ThemeInfo {
 }
 
 pub fn get_themes_dir() -> PathBuf {
-    dirs::data_dir()
-        .unwrap_or_else(|| PathBuf::from("."))
-        .join("OpenPlay")
-        .join("themes")
+    crate::paths::data_path("themes")
 }
 
 pub fn resolve_bundled_theme_dir(resource_dir: Option<&Path>, folder_name: &str) -> Option<PathBuf> {
@@ -912,7 +909,7 @@ mod tests {
 
         // 2. Verify seed_default_theme_to copies every asset from resource_dir and removes legacy screenshot files
         let temp_root = std::env::temp_dir().join(format!(
-            "openplay_theme_seed_test_{}",
+            "aionite_theme_seed_test_{}",
             uuid::Uuid::new_v4()
         ));
         let mock_res_dir = temp_root.join("res");
@@ -923,7 +920,7 @@ mod tests {
         fs::create_dir_all(&mock_bundled).unwrap();
         fs::create_dir_all(&target_default_dir).unwrap();
 
-        // Pre-populate stale screenshots from older OpenPlay installs
+        // Pre-populate stale screenshots from older aioNite installs
         fs::write(target_default_dir.join("screenshot_1.gif"), b"legacy").unwrap();
         fs::write(target_default_dir.join("screenshot_2.jpg"), b"legacy").unwrap();
         fs::write(target_default_dir.join("screenshot_3.png"), b"legacy").unwrap();
@@ -992,7 +989,7 @@ mod tests {
         }
 
         let temp_root = std::env::temp_dir().join(format!(
-            "openplay_console_theme_test_{}",
+            "aionite_console_theme_test_{}",
             uuid::Uuid::new_v4()
         ));
         let db = Database::new_at_path(&temp_root.join("test.db")).unwrap();

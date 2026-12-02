@@ -1,5 +1,5 @@
 /**
- * Date formatting helpers for OpenPlay
+ * Date formatting helpers for aioNite
  */
 
 /**

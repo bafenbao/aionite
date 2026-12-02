@@ -125,17 +125,17 @@ fn default_install_directory() -> PathBuf {
     #[cfg(target_os = "windows")]
     {
         if let Some(local) = dirs::data_local_dir() {
-            return local.join("Programs").join("OpenPlay");
+            return local.join("Programs").join("aioNite");
         }
-        PathBuf::from(r"C:\Program Files\OpenPlay")
+        PathBuf::from(r"C:\Program Files\aioNite")
     }
     #[cfg(not(target_os = "windows"))]
     {
-        // Keep app binaries separate from ~/.local/share/OpenPlay (where openplay.db lives)
+        // Keep app binaries separate from ~/.local/share/aioNite (where aionite.db lives)
         if let Some(home) = dirs::home_dir() {
-            return home.join(".local").join("opt").join("OpenPlay");
+            return home.join(".local").join("opt").join("aioNite");
         }
-        PathBuf::from("/opt/OpenPlay")
+        PathBuf::from("/opt/aioNite")
     }
 }
 
@@ -162,16 +162,16 @@ fn emit_progress(app: Option<&AppHandle>, percent: u32, stage: &str, detail: &st
 }
 
 async fn download_latest_release_payload(app: Option<&AppHandle>) -> Result<PathBuf, String> {
-    emit_progress(app, 5, "Connecting to GitHub", "Checking latest OpenPlay release...");
+    emit_progress(app, 5, "Connecting to GitHub", "Checking latest aioNite release...");
 
     let client = reqwest::Client::builder()
-        .user_agent(format!("OpenPlay-Installer/{}", APP_VERSION))
+        .user_agent(format!("aionite-installer/{}", APP_VERSION))
         .timeout(std::time::Duration::from_secs(300))
         .build()
         .map_err(|e| format!("Failed to initialize HTTP client: {}", e))?;
 
     let resp = client
-        .get("https://api.github.com/repos/Screamycat/OpenPlay/releases/latest")
+        .get("https://api.github.com/repos/bafenbao/aionite/releases/latest")
         .header("Accept", "application/vnd.github.v3+json")
         .send()
         .await
@@ -214,12 +214,12 @@ async fn download_latest_release_payload(app: Option<&AppHandle>) -> Result<Path
 
     let url = download_url.ok_or_else(|| {
         format!(
-            "Could not find an OpenPlay {} archive in the latest GitHub release.",
+            "Could not find an aioNite {} archive in the latest GitHub release.",
             target_os_token
         )
     })?;
 
-    emit_progress(app, 10, "Downloading OpenPlay", "Fetching application package...");
+    emit_progress(app, 10, "Downloading aioNite", "Fetching application package...");
     let mut dl = client
         .get(&url)
         .send()
@@ -231,7 +231,7 @@ async fn download_latest_release_payload(app: Option<&AppHandle>) -> Result<Path
     }
 
     let total = dl.content_length().unwrap_or(0);
-    let temp_zip = std::env::temp_dir().join(format!("openplay-payload-{}.zip", APP_VERSION));
+    let temp_zip = std::env::temp_dir().join(format!("aionite-payload-{}.zip", APP_VERSION));
     let mut file = File::create(&temp_zip).map_err(|e| e.to_string())?;
     let mut downloaded: u64 = 0;
 
@@ -245,7 +245,7 @@ async fn download_latest_release_payload(app: Option<&AppHandle>) -> Result<Path
             emit_progress(
                 app,
                 pct.min(45),
-                "Downloading OpenPlay",
+                "Downloading aioNite",
                 &format!("{:.1} MB / {:.1} MB", mb_done, mb_tot),
             );
         }
@@ -262,7 +262,7 @@ fn extract_zip_reader<R: Read + Seek>(
     span_pct: u32,
 ) -> Result<(), String> {
     let mut archive = zip::ZipArchive::new(reader)
-        .map_err(|e| format!("Invalid OpenPlay payload archive: {}", e))?;
+        .map_err(|e| format!("Invalid aioNite payload archive: {}", e))?;
 
     fs::create_dir_all(install_dir)
         .map_err(|e| format!("Failed to create install directory: {}", e))?;
@@ -346,7 +346,7 @@ fn extract_zip_reader<R: Read + Seek>(
                 .file_name()
                 .and_then(|n| n.to_str())
                 .unwrap_or(rel_str);
-            emit_progress(app, pct, "Installing OpenPlay", short_name);
+            emit_progress(app, pct, "Installing aioNite", short_name);
         }
     }
 
@@ -356,23 +356,23 @@ fn extract_zip_reader<R: Read + Seek>(
 fn find_installed_executable(install_dir: &Path) -> PathBuf {
     #[cfg(target_os = "windows")]
     {
-        for name in ["OpenPlay.exe", "openplay.exe"] {
+        for name in ["aioNite.exe", "aionite.exe"] {
             let p = install_dir.join(name);
             if p.exists() {
                 return p;
             }
         }
-        install_dir.join("OpenPlay.exe")
+        install_dir.join("aioNite.exe")
     }
     #[cfg(not(target_os = "windows"))]
     {
-        for name in ["openplay", "OpenPlay"] {
+        for name in ["aionite", "aioNite"] {
             let p = install_dir.join(name);
             if p.exists() {
                 return p;
             }
         }
-        install_dir.join("openplay")
+        install_dir.join("aionite")
     }
 }
 
@@ -406,7 +406,7 @@ fn write_installer_seed(req: &InstallRequest) -> Result<(), String> {
 
     let data_dir = dirs::data_dir()
         .unwrap_or_else(|| PathBuf::from("."))
-        .join("OpenPlay");
+        .join("aioNite");
     fs::create_dir_all(&data_dir).map_err(|e| e.to_string())?;
     let seed_path = data_dir.join("installer-seed.json");
     let json = serde_json::to_string_pretty(&serde_json::Value::Object(map))
@@ -431,13 +431,13 @@ fn configure_os_integration(
     // Create a clean uninstaller script that removes the app binaries & shortcuts (preserving user DB)
     let uninstall_script = format!(
         "@echo off\r\n\
-         echo Uninstalling OpenPlay...\r\n\
-         taskkill /F /IM OpenPlay.exe >nul 2>&1\r\n\
-         taskkill /F /IM openplay-core.exe >nul 2>&1\r\n\
-         reg delete \"HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Uninstall\\OpenPlay\" /f >nul 2>&1\r\n\
-         reg delete \"HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Run\" /v \"OpenPlay\" /f >nul 2>&1\r\n\
-         del /F /Q \"%USERPROFILE%\\Desktop\\OpenPlay.lnk\" >nul 2>&1\r\n\
-         rmdir /S /Q \"%APPDATA%\\Microsoft\\Windows\\Start Menu\\Programs\\OpenPlay\" >nul 2>&1\r\n\
+         echo Uninstalling aioNite...\r\n\
+         taskkill /F /IM aioNite.exe >nul 2>&1\r\n\
+         taskkill /F /IM aionite-core.exe >nul 2>&1\r\n\
+         reg delete \"HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Uninstall\\aioNite\" /f >nul 2>&1\r\n\
+         reg delete \"HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Run\" /v \"aioNite\" /f >nul 2>&1\r\n\
+         del /F /Q \"%USERPROFILE%\\Desktop\\aioNite.lnk\" >nul 2>&1\r\n\
+         rmdir /S /Q \"%APPDATA%\\Microsoft\\Windows\\Start Menu\\Programs\\aioNite\" >nul 2>&1\r\n\
          start /B \"\" cmd /c \"ping 127.0.0.1 -n 2 >nul & rmdir /S /Q \\\"{dir}\\\"\"\r\n",
         dir = dir_str
     );
@@ -451,7 +451,7 @@ fn configure_os_integration(
 
     if req.create_desktop_shortcut {
         ps_lines.push(format!(
-            "$sc = $ws.CreateShortcut([Environment]::GetFolderPath('Desktop') + '\\OpenPlay.lnk'); \
+            "$sc = $ws.CreateShortcut([Environment]::GetFolderPath('Desktop') + '\\aioNite.lnk'); \
              $sc.TargetPath = '{exe}'; $sc.WorkingDirectory = '{dir}'; $sc.IconLocation = '{exe},0'; $sc.Save()",
             exe = ps_escape(&exe_str),
             dir = ps_escape(&dir_str),
@@ -460,9 +460,9 @@ fn configure_os_integration(
 
     if req.create_menu_shortcut {
         ps_lines.push(format!(
-            "$smDir = [Environment]::GetFolderPath('Programs') + '\\OpenPlay'; \
+            "$smDir = [Environment]::GetFolderPath('Programs') + '\\aioNite'; \
              New-Item -ItemType Directory -Path $smDir -Force | Out-Null; \
-             $sc = $ws.CreateShortcut($smDir + '\\OpenPlay.lnk'); \
+             $sc = $ws.CreateShortcut($smDir + '\\aioNite.lnk'); \
              $sc.TargetPath = '{exe}'; $sc.WorkingDirectory = '{dir}'; $sc.IconLocation = '{exe},0'; $sc.Save()",
             exe = ps_escape(&exe_str),
             dir = ps_escape(&dir_str),
@@ -471,9 +471,9 @@ fn configure_os_integration(
 
     // Register in Windows Add/Remove Programs (HKCU - no admin required)
     ps_lines.push(format!(
-        "$uKey = 'HKCU:\\Software\\Microsoft\\Windows\\CurrentVersion\\Uninstall\\OpenPlay'; \
+        "$uKey = 'HKCU:\\Software\\Microsoft\\Windows\\CurrentVersion\\Uninstall\\aioNite'; \
          New-Item -Path $uKey -Force | Out-Null; \
-         Set-ItemProperty -Path $uKey -Name 'DisplayName' -Value 'OpenPlay'; \
+         Set-ItemProperty -Path $uKey -Name 'DisplayName' -Value 'aioNite'; \
          Set-ItemProperty -Path $uKey -Name 'DisplayVersion' -Value '{ver}'; \
          Set-ItemProperty -Path $uKey -Name 'Publisher' -Value 'ScreamyCat'; \
          Set-ItemProperty -Path $uKey -Name 'DisplayIcon' -Value '{exe}'; \
@@ -489,7 +489,7 @@ fn configure_os_integration(
 
     if req.launch_on_startup {
         ps_lines.push(format!(
-            "Set-ItemProperty -Path 'HKCU:\\Software\\Microsoft\\Windows\\CurrentVersion\\Run' -Name 'OpenPlay' -Value '\"{exe}\"'",
+            "Set-ItemProperty -Path 'HKCU:\\Software\\Microsoft\\Windows\\CurrentVersion\\Run' -Name 'aioNite' -Value '\"{exe}\"'",
             exe = ps_escape(&exe_str),
         ));
     }
@@ -512,7 +512,7 @@ fn configure_os_integration(
     use std::os::unix::fs::PermissionsExt;
 
     // Ensure executables have +x permission
-    for rel in ["openplay", "OpenPlay", "chrome-sandbox", "resources/bin/openplay-core"] {
+    for rel in ["aionite", "aioNite", "chrome-sandbox", "resources/bin/aionite-core"] {
         let p = install_dir.join(rel);
         if p.exists() {
             let _ = fs::set_permissions(&p, fs::Permissions::from_mode(0o755));
@@ -521,10 +521,10 @@ fn configure_os_integration(
 
     let home = dirs::home_dir().unwrap_or_else(|| PathBuf::from("."));
 
-    // Install icon into ~/.local/share/icons/hicolor/256x256/apps/openplay.png
+    // Install icon into ~/.local/share/icons/hicolor/256x256/apps/aionite.png
     let icons_dir = home.join(".local/share/icons/hicolor/256x256/apps");
     let _ = fs::create_dir_all(&icons_dir);
-    let installed_icon = icons_dir.join("openplay.png");
+    let installed_icon = icons_dir.join("aionite.png");
     for candidate in [
         install_dir.join("resources/icons/icon.png"),
         install_dir.join("resources/icon.png"),
@@ -538,14 +538,14 @@ fn configure_os_integration(
     let icon_value = if installed_icon.exists() {
         installed_icon.to_string_lossy().to_string()
     } else {
-        "openplay".to_string()
+        "aionite".to_string()
     };
 
     let desktop_entry = format!(
         "[Desktop Entry]\n\
          Version=1.0\n\
          Type=Application\n\
-         Name=OpenPlay\n\
+         Name=aioNite\n\
          GenericName=Game Library & Launcher\n\
          Comment=Open-source, offline-first cross-platform game launcher\n\
          Exec=\"{exe}\" %U\n\
@@ -554,7 +554,7 @@ fn configure_os_integration(
          Categories=Game;\n\
          Keywords=games;launcher;library;steam;epic;gog;retro;console;\n\
          StartupNotify=true\n\
-         StartupWMClass=openplay\n",
+         StartupWMClass=aionite\n",
         exe = exe_path.to_string_lossy(),
         icon = icon_value,
     );
@@ -562,13 +562,13 @@ fn configure_os_integration(
     let apps_dir = home.join(".local/share/applications");
     if req.create_menu_shortcut {
         let _ = fs::create_dir_all(&apps_dir);
-        let _ = fs::write(apps_dir.join("openplay.desktop"), &desktop_entry);
+        let _ = fs::write(apps_dir.join("aionite.desktop"), &desktop_entry);
     }
 
     if req.create_desktop_shortcut {
         let desktop_dir = dirs::desktop_dir().unwrap_or_else(|| home.join("Desktop"));
         if desktop_dir.exists() {
-            let desk_file = desktop_dir.join("OpenPlay.desktop");
+            let desk_file = desktop_dir.join("aionite.desktop");
             let _ = fs::write(&desk_file, &desktop_entry);
             let _ = fs::set_permissions(&desk_file, fs::Permissions::from_mode(0o755));
         }
@@ -577,10 +577,10 @@ fn configure_os_integration(
     if req.launch_on_startup {
         let autostart_dir = home.join(".config/autostart");
         let _ = fs::create_dir_all(&autostart_dir);
-        let _ = fs::write(autostart_dir.join("openplay.desktop"), &desktop_entry);
+        let _ = fs::write(autostart_dir.join("aionite.desktop"), &desktop_entry);
     }
 
-    // Refresh desktop & icon caches so Fedora/KDE/GNOME search indexes OpenPlay immediately
+    // Refresh desktop & icon caches so Fedora/KDE/GNOME search indexes aioNite immediately
     let hicolor_dir = home.join(".local/share/icons/hicolor");
     let _ = std::process::Command::new("update-desktop-database")
         .arg(&apps_dir)
@@ -592,27 +592,27 @@ fn configure_os_integration(
     let _ = std::process::Command::new("kbuildsycoca6").output();
     let _ = std::process::Command::new("kbuildsycoca5").output();
 
-    // Create ~/.local/bin/openplay symlink for CLI convenience
+    // Create ~/.local/bin/aionite symlink for CLI convenience
     let bin_dir = home.join(".local/bin");
     let _ = fs::create_dir_all(&bin_dir);
-    let link_path = bin_dir.join("openplay");
+    let link_path = bin_dir.join("aionite");
     let _ = fs::remove_file(&link_path);
     let _ = std::os::unix::fs::symlink(exe_path, &link_path);
 
-    // Create clean uninstall script (preserves user database in ~/.local/share/OpenPlay)
+    // Create clean uninstall script (preserves user database in ~/.local/share/aioNite)
     let uninstall_sh = install_dir.join("uninstall.sh");
     let script = format!(
         "#!/usr/bin/env sh\n\
          set -e\n\
-         echo \"Uninstalling OpenPlay...\"\n\
-         rm -f \"$HOME/.local/share/applications/openplay.desktop\"\n\
-         rm -f \"$HOME/.config/autostart/openplay.desktop\"\n\
-         rm -f \"$HOME/Desktop/OpenPlay.desktop\"\n\
-         rm -f \"$HOME/.local/bin/openplay\"\n\
+         echo \"Uninstalling aioNite...\"\n\
+         rm -f \"$HOME/.local/share/applications/aionite.desktop\"\n\
+         rm -f \"$HOME/.config/autostart/aionite.desktop\"\n\
+         rm -f \"$HOME/Desktop/aionite.desktop\"\n\
+         rm -f \"$HOME/.local/bin/aionite\"\n\
          command -v update-desktop-database >/dev/null 2>&1 && update-desktop-database \"$HOME/.local/share/applications\" || true\n\
          command -v kbuildsycoca6 >/dev/null 2>&1 && kbuildsycoca6 >/dev/null 2>&1 || true\n\
          rm -rf \"{dir}\"\n\
-         echo \"OpenPlay has been uninstalled. Your library data in ~/.local/share/OpenPlay was preserved.\"\n",
+         echo \"aioNite has been uninstalled. Your library data in ~/.local/share/aioNite was preserved.\"\n",
         dir = install_dir.to_string_lossy(),
     );
     let _ = fs::write(&uninstall_sh, script);
@@ -633,17 +633,17 @@ async fn perform_install(
 
     let mut temp_downloaded: Option<PathBuf> = None;
     let extract_res = if let Some(ov) = payload_override {
-        emit_progress(app, 10, "Installing OpenPlay", "Extracting application files...");
+        emit_progress(app, 10, "Installing aioNite", "Extracting application files...");
         let file = File::open(&ov)
             .map_err(|e| format!("Failed to open payload archive: {}", e))?;
         extract_zip_reader(file, &install_dir, app, 10, 72)
     } else if let Some(sub) = std::env::current_exe().ok().and_then(|e| SubFile::open_sfx(&e)) {
-        emit_progress(app, 10, "Installing OpenPlay", "Extracting embedded OpenPlay package...");
+        emit_progress(app, 10, "Installing aioNite", "Extracting embedded aioNite package...");
         extract_zip_reader(sub, &install_dir, app, 10, 72)
     } else {
         let dl = download_latest_release_payload(app).await?;
         temp_downloaded = Some(dl.clone());
-        emit_progress(app, 45, "Installing OpenPlay", "Extracting application files...");
+        emit_progress(app, 45, "Installing aioNite", "Extracting application files...");
         let file = File::open(&dl)
             .map_err(|e| format!("Failed to open downloaded archive: {}", e))?;
         extract_zip_reader(file, &install_dir, app, 45, 37)
@@ -662,7 +662,7 @@ async fn perform_install(
     emit_progress(app, 93, "Finishing Setup", "Creating shortcuts and system integration...");
     configure_os_integration(&install_dir, &installed_exe, &req)?;
 
-    emit_progress(app, 100, "Complete", "OpenPlay is ready to launch!");
+    emit_progress(app, 100, "Complete", "aioNite is ready to launch!");
 
     Ok(InstallResult {
         installed_exe: installed_exe.to_string_lossy().to_string(),
@@ -733,7 +733,7 @@ fn launch_installed_app(exe_path: String, app: AppHandle) -> Result<(), String> 
             cmd.current_dir(dir);
         }
         cmd.spawn()
-            .map_err(|e| format!("Failed to launch OpenPlay: {}", e))?;
+            .map_err(|e| format!("Failed to launch aioNite: {}", e))?;
     }
     app.exit(0);
     Ok(())
@@ -795,7 +795,7 @@ fn main() {
         match rt.block_on(perform_install(req, payload_arg, None)) {
             Ok(_) => std::process::exit(0),
             Err(e) => {
-                eprintln!("OpenPlay silent install failed: {}", e);
+                eprintln!("aioNite silent install failed: {}", e);
                 std::process::exit(1);
             }
         }
@@ -813,5 +813,5 @@ fn main() {
             launch_installed_app,
         ])
         .run(tauri::generate_context!())
-        .expect("error while running OpenPlay installer");
+        .expect("error while running aioNite installer");
 }

@@ -459,7 +459,7 @@ section:hover::-webkit-scrollbar-thumb,
   border: 1px solid rgba(255, 255, 255, 0.08);
 }
 
-/* Standard OpenPlay Modal Backdrop Overlay (Unified tint & blur across all modals) */
+/* Standard aioNite Modal Backdrop Overlay (Unified tint & blur across all modals) */
 .modal-backdrop-overlay {
   background-color: rgba(0, 0, 0, 0.45);
   backdrop-filter: blur(6px);

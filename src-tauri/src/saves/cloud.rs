@@ -14,7 +14,9 @@ use std::path::{Component, Path, PathBuf};
 
 pub const MAX_AUTO_SAVE_BYTES: u64 = 250 * 1024 * 1024;
 const MAX_LOCAL_SAFETY_BACKUPS: usize = 3;
-const MANIFEST_ENTRY_NAME: &str = ".openplay_save_manifest.json";
+const MANIFEST_ENTRY_NAME: &str = ".aionite_save_manifest.json";
+/// Manifest entry name written by pre-rename builds; archives created then stay readable.
+const LEGACY_MANIFEST_ENTRY_NAME: &str = ".openplay_save_manifest.json";
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
 struct SaveSlotManifestItem {
@@ -79,10 +81,7 @@ fn slugify(raw: &str) -> String {
 }
 
 pub fn get_local_safety_backups_root() -> PathBuf {
-    dirs::data_dir()
-        .unwrap_or_else(|| PathBuf::from("."))
-        .join("OpenPlay")
-        .join("save_safety_backups")
+    crate::paths::data_path("save_safety_backups")
 }
 
 fn game_safety_dir(root: &Path, game_id: &str) -> PathBuf {
@@ -593,9 +592,17 @@ fn extract_archive_to_targets(zip_path: &Path, target_paths: &[PathBuf]) -> Resu
 
     // Check optional multi-slot manifest
     let manifest: Option<SaveArchiveManifest> = {
-        if let Ok(mut entry) = archive.by_name(MANIFEST_ENTRY_NAME) {
-            let mut raw = String::new();
-            let _ = entry.read_to_string(&mut raw);
+        // Accept both manifest entry names: archives written before the rename use the legacy one.
+        let mut raw = String::new();
+        let mut found = false;
+        for entry_name in [MANIFEST_ENTRY_NAME, LEGACY_MANIFEST_ENTRY_NAME] {
+            if let Ok(mut entry) = archive.by_name(entry_name) {
+                let _ = entry.read_to_string(&mut raw);
+                found = true;
+                break;
+            }
+        }
+        if found {
             serde_json::from_str(&raw).ok()
         } else {
             None
@@ -608,7 +615,7 @@ fn extract_archive_to_targets(zip_path: &Path, target_paths: &[PathBuf]) -> Resu
             continue;
         }
         let name = entry.name().replace('\\', "/");
-        if name == MANIFEST_ENTRY_NAME {
+        if name == MANIFEST_ENTRY_NAME || name == LEGACY_MANIFEST_ENTRY_NAME {
             continue;
         }
         let Some(rel_path) = is_safe_relative_zip_path(&name) else {
@@ -1002,7 +1009,7 @@ mod tests {
 
     fn test_env(label: &str) -> PathBuf {
         let root = std::env::temp_dir().join(format!(
-            "openplay_cloud_save_test_{}_{}",
+            "aionite_cloud_save_test_{}_{}",
             label,
             uuid::Uuid::new_v4()
         ));

@@ -47,10 +47,10 @@ export const ConsoleSplash: React.FC<ConsoleSplashProps> = ({ customVideoPath, o
     };
     const onGamepadSkip = () => finish();
     window.addEventListener("keydown", onKeyDown);
-    window.addEventListener("openplay-console-splash-skip", onGamepadSkip);
+    window.addEventListener("aionite-console-splash-skip", onGamepadSkip);
     return () => {
       window.removeEventListener("keydown", onKeyDown);
-      window.removeEventListener("openplay-console-splash-skip", onGamepadSkip);
+      window.removeEventListener("aionite-console-splash-skip", onGamepadSkip);
     };
   }, []);
 

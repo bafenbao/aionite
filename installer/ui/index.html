@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>OpenPlay Setup</title>
+  <title>aioNite Setup</title>
   <style>
     :root {
       --bg: #07080c;
@@ -442,7 +442,7 @@
           <circle cx="758" cy="492" r="28" fill="#000" stroke="#000" stroke-width="40"/>
           <circle cx="673" cy="629" r="28" fill="#000" stroke="#000" stroke-width="40"/>
         </svg>
-        <span>OpenPlay Installer</span>
+        <span>aioNite Installer</span>
         <span class="version-pill" id="versionPill">v1.0.0</span>
       </div>
       <div class="win-controls">
@@ -474,7 +474,7 @@
             </svg>
           </div>
           <div>
-            <h1>Welcome to OpenPlay</h1>
+            <h1>Welcome to aioNite</h1>
             <p class="subtitle">
               Your open-source, offline-first game library for Windows and Linux.
               Choose where to install and optionally pre-configure your integrations in under a minute.
@@ -501,7 +501,7 @@
       <section class="screen" id="screen-1">
         <h2>Install Location &amp; Shortcuts</h2>
         <p class="subtitle" style="margin-bottom: 14px;">
-          Choose where OpenPlay should be installed. Your game library and saves are stored separately so updates never touch your data.
+          Choose where aioNite should be installed. Your game library and saves are stored separately so updates never touch your data.
         </p>
 
         <div class="card">
@@ -519,7 +519,7 @@
           <div class="toggle-row">
             <div class="toggle-info">
               <strong>Desktop Shortcut</strong>
-              <span>Place an OpenPlay icon on your desktop</span>
+              <span>Place an aioNite icon on your desktop</span>
             </div>
             <label class="switch">
               <input type="checkbox" id="optDesktop" checked />
@@ -530,7 +530,7 @@
           <div class="toggle-row">
             <div class="toggle-info">
               <strong id="menuShortcutTitle">Start Menu Shortcut</strong>
-              <span id="menuShortcutDesc">Add OpenPlay to your application launcher</span>
+              <span id="menuShortcutDesc">Add aioNite to your application launcher</span>
             </div>
             <label class="switch">
               <input type="checkbox" id="optMenu" checked />
@@ -541,7 +541,7 @@
           <div class="toggle-row">
             <div class="toggle-info">
               <strong>Launch on System Startup</strong>
-              <span>Automatically start OpenPlay when you sign in</span>
+              <span>Automatically start aioNite when you sign in</span>
             </div>
             <label class="switch">
               <input type="checkbox" id="optStartup" />
@@ -555,7 +555,7 @@
       <section class="screen" id="screen-2">
         <h2>Quick Setup <span style="font-weight: 500; color: var(--muted); font-size: 13px;">(Optional)</span></h2>
         <p class="subtitle" style="margin-bottom: 12px;">
-          Pre-fill any optional services now so OpenPlay is ready out of the box, or skip and configure them anytime in Settings.
+          Pre-fill any optional services now so aioNite is ready out of the box, or skip and configure them anytime in Settings.
         </p>
 
         <div class="card">
@@ -614,7 +614,7 @@
           </div>
           <div>
             <h2 id="installStage">Preparing installation...</h2>
-            <p class="subtitle" id="installDetail">Please wait while OpenPlay is installed on your system.</p>
+            <p class="subtitle" id="installDetail">Please wait while aioNite is installed on your system.</p>
           </div>
           <div class="progress-track">
             <div class="progress-fill" id="progressFill"></div>
@@ -629,14 +629,14 @@
         <div class="progress-wrap" id="doneView" style="display: none;">
           <div class="done-check">&#10003;</div>
           <div>
-            <h1>OpenPlay is Ready!</h1>
+            <h1>aioNite is Ready!</h1>
             <p class="subtitle" id="doneSummary">
-              Installation completed successfully. You can change any setting anytime inside OpenPlay.
+              Installation completed successfully. You can change any setting anytime inside aioNite.
             </p>
           </div>
           <label style="display: flex; align-items: center; gap: 9px; font-size: 13px; color: #e4e4e7; cursor: pointer; margin-top: 6px;">
             <input type="checkbox" id="optLaunchNow" checked style="width: 15px; height: 15px; accent-color: var(--accent);" />
-            <span>Launch OpenPlay now</span>
+            <span>Launch aioNite now</span>
           </label>
         </div>
       </section>
@@ -706,7 +706,7 @@
       } else if (step === 1) {
         btnPrimary.textContent = "Continue";
       } else if (step === 2) {
-        btnPrimary.textContent = "Install OpenPlay";
+        btnPrimary.textContent = "Install aioNite";
       } else if (step === 3) {
         if (installedExePath) {
           btnPrimary.textContent = "Finish";
@@ -752,7 +752,7 @@
         document.getElementById("installingView").style.display = "none";
         document.getElementById("doneView").style.display = "flex";
         document.getElementById("doneSummary").textContent =
-          `Installed to ${res.install_dir}. You can adjust any setting anytime inside OpenPlay.`;
+          `Installed to ${res.install_dir}. You can adjust any setting anytime inside aioNite.`;
         renderStep();
       } catch (err) {
         isInstalling = false;
@@ -817,7 +817,7 @@
           defaults.os === "windows" ? "Windows (No admin required)" : "Linux (User-local)";
         if (defaults.os !== "windows") {
           document.getElementById("menuShortcutTitle").textContent = "Application Menu Entry";
-          document.getElementById("menuShortcutDesc").textContent = "Register openplay.desktop & ~/.local/bin/openplay";
+          document.getElementById("menuShortcutDesc").textContent = "Register aionite.desktop & ~/.local/bin/aionite";
         }
       } catch (e) {
         console.error("Failed to load installer defaults:", e);

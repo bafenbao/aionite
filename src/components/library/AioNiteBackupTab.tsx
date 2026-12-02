@@ -21,13 +21,13 @@ import {
   Clock
 } from "lucide-react";
 
-interface OpenPlayBackupTabProps {
+interface AioNiteBackupTabProps {
   config: AppConfig;
   onSaveConfig: (updated: AppConfig) => void;
   onReloadGames?: () => Promise<void>;
 }
 
-export const OpenPlayBackupTab: React.FC<OpenPlayBackupTabProps> = ({
+export const AioNiteBackupTab: React.FC<AioNiteBackupTabProps> = ({
   config,
   onSaveConfig,
   onReloadGames
@@ -73,7 +73,7 @@ export const OpenPlayBackupTab: React.FC<OpenPlayBackupTabProps> = ({
     });
     setStatusMessage({
       type: "success",
-      text: t("openPlayBackupTab.messages.policyUpdated")
+      text: t("aioNiteBackupTab.messages.policyUpdated")
     });
   };
 
@@ -88,7 +88,7 @@ export const OpenPlayBackupTab: React.FC<OpenPlayBackupTabProps> = ({
       await loadBackups();
       setStatusMessage({
         type: "success",
-        text: t("openPlayBackupTab.messages.snapshotCreated", {
+        text: t("aioNiteBackupTab.messages.snapshotCreated", {
           filename: info.filename,
           count: info.game_count,
           size: formatFileSize(info.size_bytes)
@@ -98,9 +98,7 @@ export const OpenPlayBackupTab: React.FC<OpenPlayBackupTabProps> = ({
       setStatusMessage({
         type: "error",
         text:
-          typeof err === "string"
-            ? err
-            : err.message || t("openPlayBackupTab.errors.createSnapshot")
+          typeof err === "string" ? err : err.message || t("aioNiteBackupTab.errors.createSnapshot")
       });
     } finally {
       setIsCreatingBackup(false);
@@ -109,7 +107,7 @@ export const OpenPlayBackupTab: React.FC<OpenPlayBackupTabProps> = ({
 
   const handleRestore = async (backup: BackupInfo) => {
     const confirmed = window.confirm(
-      t("openPlayBackupTab.confirmRestore", {
+      t("aioNiteBackupTab.confirmRestore", {
         filename: backup.filename,
         date: backup.created_at,
         count: backup.game_count
@@ -127,12 +125,12 @@ export const OpenPlayBackupTab: React.FC<OpenPlayBackupTabProps> = ({
       await loadBackups();
       setStatusMessage({
         type: "success",
-        text: t("openPlayBackupTab.messages.restored", { filename: backup.filename })
+        text: t("aioNiteBackupTab.messages.restored", { filename: backup.filename })
       });
     } catch (err: any) {
       setStatusMessage({
         type: "error",
-        text: typeof err === "string" ? err : err.message || t("openPlayBackupTab.errors.restore")
+        text: typeof err === "string" ? err : err.message || t("aioNiteBackupTab.errors.restore")
       });
     } finally {
       setRestoringFilename(null);
@@ -140,14 +138,14 @@ export const OpenPlayBackupTab: React.FC<OpenPlayBackupTabProps> = ({
   };
 
   const handleDelete = async (filename: string) => {
-    const confirmed = window.confirm(t("openPlayBackupTab.confirmDelete", { filename }));
+    const confirmed = window.confirm(t("aioNiteBackupTab.confirmDelete", { filename }));
     if (!confirmed) return;
 
     try {
       await invoke("delete_database_backup", { filename });
       setBackups((prev) => prev.filter((b) => b.filename !== filename));
     } catch (err: any) {
-      alert(t("openPlayBackupTab.errors.delete", { error: err }));
+      alert(t("aioNiteBackupTab.errors.delete", { error: err }));
     }
   };
 
@@ -157,7 +155,7 @@ export const OpenPlayBackupTab: React.FC<OpenPlayBackupTabProps> = ({
     try {
       const targetPath = await invoke<string | null>("select_file", {
         filter:
-          "OpenPlay Portable Backup (*.openplaybackup)|*.openplaybackup|Zip Archive (*.zip)|*.zip"
+          "aioNite Portable Backup (*.aionitebackup)|*.aionitebackup|Zip Archive (*.zip)|*.zip"
       });
 
       if (!targetPath) {
@@ -166,19 +164,21 @@ export const OpenPlayBackupTab: React.FC<OpenPlayBackupTabProps> = ({
       }
 
       const outPath =
-        targetPath.endsWith(".openplaybackup") || targetPath.endsWith(".zip")
+        targetPath.endsWith(".aionitebackup") ||
+        targetPath.endsWith(".openplaybackup") ||
+        targetPath.endsWith(".zip")
           ? targetPath
-          : `${targetPath}.openplaybackup`;
+          : `${targetPath}.aionitebackup`;
 
       const result = await invoke<string>("export_portable_backup", { targetPath: outPath });
       setStatusMessage({
         type: "success",
-        text: t("openPlayBackupTab.messages.exported", { path: result })
+        text: t("aioNiteBackupTab.messages.exported", { path: result })
       });
     } catch (err: any) {
       setStatusMessage({
         type: "error",
-        text: typeof err === "string" ? err : err.message || t("openPlayBackupTab.errors.export")
+        text: typeof err === "string" ? err : err.message || t("aioNiteBackupTab.errors.export")
       });
     } finally {
       setIsExporting(false);
@@ -191,7 +191,7 @@ export const OpenPlayBackupTab: React.FC<OpenPlayBackupTabProps> = ({
     try {
       const filePath = await invoke<string | null>("select_file", {
         filter:
-          "OpenPlay Portable Backup (*.openplaybackup;*.zip)|*.openplaybackup;*.zip|All Files (*.*)|*.*"
+          "aioNite Portable Backup (*.aionitebackup;*.openplaybackup;*.zip)|*.aionitebackup;*.openplaybackup;*.zip|All Files (*.*)|*.*"
       });
 
       if (!filePath) {
@@ -199,7 +199,7 @@ export const OpenPlayBackupTab: React.FC<OpenPlayBackupTabProps> = ({
         return;
       }
 
-      const confirmed = window.confirm(t("openPlayBackupTab.confirmImport", { path: filePath }));
+      const confirmed = window.confirm(t("aioNiteBackupTab.confirmImport", { path: filePath }));
       if (!confirmed) {
         setIsImporting(false);
         return;
@@ -213,7 +213,7 @@ export const OpenPlayBackupTab: React.FC<OpenPlayBackupTabProps> = ({
 
       setStatusMessage({
         type: "success",
-        text: t("openPlayBackupTab.messages.importComplete", {
+        text: t("aioNiteBackupTab.messages.importComplete", {
           count: summary.total_games,
           imported: summary.imported_count,
           updated: summary.updated_count
@@ -222,7 +222,7 @@ export const OpenPlayBackupTab: React.FC<OpenPlayBackupTabProps> = ({
     } catch (err: any) {
       setStatusMessage({
         type: "error",
-        text: typeof err === "string" ? err : err.message || t("openPlayBackupTab.errors.import")
+        text: typeof err === "string" ? err : err.message || t("aioNiteBackupTab.errors.import")
       });
     } finally {
       setIsImporting(false);
@@ -243,11 +243,11 @@ export const OpenPlayBackupTab: React.FC<OpenPlayBackupTabProps> = ({
     <div className="space-y-5">
       <div>
         <h3 className="text-xs font-bold text-white uppercase tracking-wider mb-1">
-          {t("openPlayBackupTab.title")}
+          {t("aioNiteBackupTab.title")}
         </h3>
         <p className="text-[11px] text-zinc-400">
           <Trans
-            i18nKey="openPlayBackupTab.description"
+            i18nKey="aioNiteBackupTab.description"
             components={{ code: <code className="text-zinc-200" /> }}
           />
         </p>
@@ -281,10 +281,10 @@ export const OpenPlayBackupTab: React.FC<OpenPlayBackupTabProps> = ({
             </div>
             <div>
               <div className="font-semibold text-xs text-zinc-200">
-                {t("openPlayBackupTab.policyTitle")}
+                {t("aioNiteBackupTab.policyTitle")}
               </div>
               <div className="text-[10px] text-zinc-500">
-                {t("openPlayBackupTab.policyDescription")}
+                {t("aioNiteBackupTab.policyDescription")}
               </div>
             </div>
           </div>
@@ -299,39 +299,39 @@ export const OpenPlayBackupTab: React.FC<OpenPlayBackupTabProps> = ({
             ) : (
               <Sparkles className="w-3.5 h-3.5" />
             )}
-            <span>{t("openPlayBackupTab.createSnapshot")}</span>
+            <span>{t("aioNiteBackupTab.createSnapshot")}</span>
           </button>
         </div>
 
         <div className="grid grid-cols-2 gap-3 pt-1">
           <div>
             <label className="text-[11px] font-medium text-zinc-400 block mb-1">
-              {t("openPlayBackupTab.frequency")}
+              {t("aioNiteBackupTab.frequency")}
             </label>
             <select
               value={frequency}
               onChange={(e) => handleUpdatePolicy(e.target.value, retention)}
               className="w-full bg-white/[0.03] border border-white/10 rounded-lg px-2.5 py-1.5 text-xs text-zinc-200 focus:outline-none focus:border-white/20"
             >
-              <option value="daily">{t("openPlayBackupTab.frequencyOptions.daily")}</option>
-              <option value="weekly">{t("openPlayBackupTab.frequencyOptions.weekly")}</option>
-              <option value="on_exit">{t("openPlayBackupTab.frequencyOptions.onExit")}</option>
-              <option value="disabled">{t("openPlayBackupTab.frequencyOptions.disabled")}</option>
+              <option value="daily">{t("aioNiteBackupTab.frequencyOptions.daily")}</option>
+              <option value="weekly">{t("aioNiteBackupTab.frequencyOptions.weekly")}</option>
+              <option value="on_exit">{t("aioNiteBackupTab.frequencyOptions.onExit")}</option>
+              <option value="disabled">{t("aioNiteBackupTab.frequencyOptions.disabled")}</option>
             </select>
           </div>
 
           <div>
             <label className="text-[11px] font-medium text-zinc-400 block mb-1">
-              {t("openPlayBackupTab.retention")}
+              {t("aioNiteBackupTab.retention")}
             </label>
             <select
               value={retention}
               onChange={(e) => handleUpdatePolicy(frequency, parseInt(e.target.value, 10))}
               className="w-full bg-white/[0.03] border border-white/10 rounded-lg px-2.5 py-1.5 text-xs text-zinc-200 focus:outline-none focus:border-white/20"
             >
-              <option value="3">{t("openPlayBackupTab.keepSnapshots", { count: 3 })}</option>
-              <option value="5">{t("openPlayBackupTab.keepSnapshots", { count: 5 })}</option>
-              <option value="10">{t("openPlayBackupTab.keepSnapshots", { count: 10 })}</option>
+              <option value="3">{t("aioNiteBackupTab.keepSnapshots", { count: 3 })}</option>
+              <option value="5">{t("aioNiteBackupTab.keepSnapshots", { count: 5 })}</option>
+              <option value="10">{t("aioNiteBackupTab.keepSnapshots", { count: 10 })}</option>
             </select>
           </div>
         </div>
@@ -345,10 +345,10 @@ export const OpenPlayBackupTab: React.FC<OpenPlayBackupTabProps> = ({
           </div>
           <div>
             <div className="font-semibold text-xs text-zinc-200">
-              {t("openPlayBackupTab.portableTitle")}
+              {t("aioNiteBackupTab.portableTitle")}
             </div>
             <div className="text-[10px] text-zinc-500">
-              {t("openPlayBackupTab.portableDescription")}
+              {t("aioNiteBackupTab.portableDescription")}
             </div>
           </div>
         </div>
@@ -364,7 +364,7 @@ export const OpenPlayBackupTab: React.FC<OpenPlayBackupTabProps> = ({
             ) : (
               <Download className="w-3.5 h-3.5 text-zinc-400" />
             )}
-            <span>{t("openPlayBackupTab.exportPortable")}</span>
+            <span>{t("aioNiteBackupTab.exportPortable")}</span>
           </button>
 
           <button
@@ -377,7 +377,7 @@ export const OpenPlayBackupTab: React.FC<OpenPlayBackupTabProps> = ({
             ) : (
               <Upload className="w-3.5 h-3.5 text-zinc-400" />
             )}
-            <span>{t("openPlayBackupTab.importPortable")}</span>
+            <span>{t("aioNiteBackupTab.importPortable")}</span>
           </button>
         </div>
       </div>
@@ -387,7 +387,7 @@ export const OpenPlayBackupTab: React.FC<OpenPlayBackupTabProps> = ({
         <div className="flex items-center justify-between">
           <div className="text-xs font-bold text-zinc-300 uppercase tracking-wider flex items-center space-x-2">
             <HardDrive className="w-3.5 h-3.5 text-zinc-400" />
-            <span>{t("openPlayBackupTab.snapshotsTitle", { count: backups.length })}</span>
+            <span>{t("aioNiteBackupTab.snapshotsTitle", { count: backups.length })}</span>
           </div>
 
           <div className="flex items-center space-x-2">
@@ -396,7 +396,7 @@ export const OpenPlayBackupTab: React.FC<OpenPlayBackupTabProps> = ({
               className="text-[11px] text-zinc-400 hover:text-white flex items-center space-x-1 cursor-pointer transition-colors"
             >
               <RefreshCw className="w-3 h-3" />
-              <span>{t("openPlayBackupTab.refresh")}</span>
+              <span>{t("aioNiteBackupTab.refresh")}</span>
             </button>
             {backups.length > 0 && (
               <button
@@ -404,7 +404,7 @@ export const OpenPlayBackupTab: React.FC<OpenPlayBackupTabProps> = ({
                 className="text-[11px] text-zinc-400 hover:text-white flex items-center space-x-1 cursor-pointer transition-colors"
               >
                 <FolderOpen className="w-3 h-3" />
-                <span>{t("openPlayBackupTab.openFolder")}</span>
+                <span>{t("aioNiteBackupTab.openFolder")}</span>
               </button>
             )}
           </div>
@@ -413,12 +413,12 @@ export const OpenPlayBackupTab: React.FC<OpenPlayBackupTabProps> = ({
         {isLoading ? (
           <div className="p-8 text-center text-zinc-500 text-xs flex items-center justify-center space-x-2">
             <Loader2 className="w-4 h-4 animate-spin" />
-            <span>{t("openPlayBackupTab.loading")}</span>
+            <span>{t("aioNiteBackupTab.loading")}</span>
           </div>
         ) : backups.length === 0 ? (
           <div className="p-8 text-center bg-white/[0.02] border border-white/5 rounded-xl text-zinc-500 text-xs">
-            {t("openPlayBackupTab.empty", {
-              button: t("openPlayBackupTab.createSnapshot")
+            {t("aioNiteBackupTab.empty", {
+              button: t("aioNiteBackupTab.createSnapshot")
             })}
           </div>
         ) : (
@@ -436,7 +436,7 @@ export const OpenPlayBackupTab: React.FC<OpenPlayBackupTabProps> = ({
                         : "bg-blue-500/20 text-blue-300 border border-blue-500/30"
                     }`}
                   >
-                    {b.is_automatic ? t("openPlayBackupTab.auto") : t("openPlayBackupTab.manual")}
+                    {b.is_automatic ? t("aioNiteBackupTab.auto") : t("aioNiteBackupTab.manual")}
                   </span>
 
                   <div className="min-w-0">
@@ -447,7 +447,7 @@ export const OpenPlayBackupTab: React.FC<OpenPlayBackupTabProps> = ({
                         <span>{b.created_at}</span>
                       </span>
                       <span>•</span>
-                      <span>{t("openPlayBackupTab.gameCount", { count: b.game_count })}</span>
+                      <span>{t("aioNiteBackupTab.gameCount", { count: b.game_count })}</span>
                       <span>•</span>
                       <span>{formatFileSize(b.size_bytes)}</span>
                     </div>
@@ -465,14 +465,14 @@ export const OpenPlayBackupTab: React.FC<OpenPlayBackupTabProps> = ({
                     ) : (
                       <RotateCcw className="w-3 h-3 text-zinc-400" />
                     )}
-                    <span>{t("openPlayBackupTab.restore")}</span>
+                    <span>{t("aioNiteBackupTab.restore")}</span>
                   </button>
 
                   <button
                     onClick={() => handleDelete(b.filename)}
                     className="p-1.5 rounded-lg hover:bg-rose-500/20 text-zinc-400 hover:text-rose-300 transition-colors cursor-pointer"
-                    title={t("openPlayBackupTab.deleteSnapshot")}
-                    aria-label={t("openPlayBackupTab.deleteSnapshot")}
+                    title={t("aioNiteBackupTab.deleteSnapshot")}
+                    aria-label={t("aioNiteBackupTab.deleteSnapshot")}
                   >
                     <Trash2 className="w-3.5 h-3.5" />
                   </button>

@@ -20,11 +20,7 @@ pub fn import_playnite_backup_core(
     app_handle: Option<&AppHandle>,
     mut on_game_updated: impl FnMut(&Game),
 ) -> Result<scanner::playnite::PlayniteImportResult, String> {
-    let dest_artwork = dirs::data_dir()
-        .unwrap_or_else(|| std::path::PathBuf::from("."))
-        .join("OpenPlay")
-        .join("artwork")
-        .join("playnite");
+    let dest_artwork = crate::paths::data_path("artwork").join("playnite");
 
     let (games, artwork_count) = scanner::playnite::PlayniteScanner::parse_playnite_games(
         options,

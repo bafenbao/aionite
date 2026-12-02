@@ -138,8 +138,8 @@ export const ConsoleProfileScreen: React.FC<ConsoleProfileScreenProps> = ({
         openEditProfile(target);
       }
     };
-    window.addEventListener("openplay-console-profile-edit", onProfileEditEvent);
-    return () => window.removeEventListener("openplay-console-profile-edit", onProfileEditEvent);
+    window.addEventListener("aionite-console-profile-edit", onProfileEditEvent);
+    return () => window.removeEventListener("aionite-console-profile-edit", onProfileEditEvent);
   }, [editingProfile, profiles, activeProfileId]);
 
   // Installed games sorted alphabetically (used for quick SGDB icon chips & high-res cover crops)

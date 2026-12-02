@@ -9,6 +9,7 @@ import { LibraryIntegration } from "../types/integration";
 import { CloudSaveSnapshot, PreLaunchSaveCheck } from "../types/saves";
 import type { MutableRef } from "./useAppConfig";
 import type { ContextMenuState } from "./useConsoleMode";
+import { removeSetting } from "../utils/legacyStorage";
 
 export interface ScanResult {
   count: number;
@@ -211,7 +212,7 @@ export function useLibraryActions(params: UseLibraryActionsParams): UseLibraryAc
       setSelectedGameId(null);
       selectedGameIdRef.current = null;
       try {
-        localStorage.removeItem("openplay_last_selected_game_id");
+        removeSetting("aionite_last_selected_game_id");
       } catch {}
     } catch (err) {
       console.error("Error clearing library:", err);

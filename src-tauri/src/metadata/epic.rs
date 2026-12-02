@@ -22,7 +22,7 @@ impl EpicMetadataFetcher {
         let content_url = format!("https://store-content.ak.epicgames.com/api/en-US/content/products/{}", slug);
         let resp = client
             .get(&content_url)
-            .header("User-Agent", "OpenPlay/0.1.0")
+            .header("User-Agent", "aioNite/0.1.0")
             .send()
             .await
             .ok()?;
@@ -645,9 +645,8 @@ mod tests {
     async fn test_fetch_epic_achievements_live() {
         use crate::scanner::epic::EpicScanner;
         let (aid, rtoken) = {
-            let conn = rusqlite::Connection::open(
-                dirs::data_dir().unwrap().join("OpenPlay").join("openplay.db")
-            ).unwrap();
+            let conn = rusqlite::Connection::open(crate::paths::resolve_db_path())
+                .expect("the aioNite database (migrated from the legacy OpenPlay path) should open");
             let mut stmt = conn.prepare("SELECT account_id, refresh_token FROM integrations WHERE provider='epic'").unwrap();
             stmt.query_row([], |r| Ok((r.get::<_, Option<String>>(0)?, r.get::<_, Option<String>>(1)?))).unwrap_or((None, None))
         };

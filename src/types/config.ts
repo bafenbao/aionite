@@ -150,7 +150,7 @@ export const DEFAULT_APP_CONFIG: AppConfig = {
   controller_bindings: {},
   start_in_console_mode: false,
   console_boot_splash_enabled: true,
-  console_boot_video_path: "/videos/splash boot/OpenPlay_Console_2K.mp4",
+  console_boot_video_path: "/videos/splash boot/aioNite_Console_2K.mp4",
   console_auto_sign_in: false,
   console_login_bg_video_path: "/videos/login loop/50632-464085910_medium.mp4",
   console_ui_sounds: true,

@@ -158,10 +158,10 @@ impl ResolutionEnv {
                 }
             }
 
-            // 2. OpenPlay managed Wine/Proton prefix for Windows binaries on Linux
-            let openplay_pfx = LinuxWineEngine::get_game_prefix_dir(&game.id);
-            if openplay_pfx.is_dir() {
-                for cand in [openplay_pfx.join("pfx"), openplay_pfx] {
+            // 2. aioNite managed Wine/Proton prefix for Windows binaries on Linux
+            let aionite_pfx = LinuxWineEngine::get_game_prefix_dir(&game.id);
+            if aionite_pfx.is_dir() {
+                for cand in [aionite_pfx.join("pfx"), aionite_pfx] {
                     if seen_pfx.insert(cand.clone()) {
                         if let Some(roots) = prefix_roots_from_wine_pfx(&cand, "wine_prefix") {
                             env.windows_roots.push(roots);
@@ -1002,7 +1002,7 @@ mod tests {
 
     #[test]
     fn test_cross_os_proton_and_ubisoft_uid_expansion() {
-        let root = std::env::temp_dir().join(format!("openplay_res_test_{}", uuid::Uuid::new_v4()));
+        let root = std::env::temp_dir().join(format!("aionite_res_test_{}", uuid::Uuid::new_v4()));
         let pfx = root.join("steamapps/compatdata/582160/pfx");
         let ubi_save = pfx.join("drive_c/Program Files (x86)/Ubisoft/Ubisoft Game Launcher/savegames/user-uuid-123/4923");
         let ac_docs = pfx.join("drive_c/users/steamuser/Documents/Assassin's Creed Origins");
@@ -1061,7 +1061,7 @@ mod tests {
 
     #[test]
     fn test_game_root_empty_windows_roots_case_insensitive_and_unity_heuristics() {
-        let root = std::env::temp_dir().join(format!("openplay_res_edge_{}", uuid::Uuid::new_v4()));
+        let root = std::env::temp_dir().join(format!("aionite_res_edge_{}", uuid::Uuid::new_v4()));
 
         // 1. `<game>\b1\Saved\SaveGames\<uid>\*.sav` with empty windows_roots (Black Myth: Wukong)
         let wukong_install = root.join("BlackMythWukong");

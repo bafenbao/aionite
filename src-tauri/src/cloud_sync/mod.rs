@@ -97,9 +97,7 @@ pub fn atomic_write_json<T: serde::Serialize>(path: &Path, data: &T) -> Result<(
 }
 
 pub fn get_local_artwork_cache_dir() -> PathBuf {
-    dirs::data_local_dir()
-        .map(|p| p.join("OpenPlay").join("custom_artwork"))
-        .unwrap_or_else(|| PathBuf::from("OpenPlayCustomArtwork"))
+    crate::paths::local_data_path("custom_artwork")
 }
 
 /// Parses heterogeneous `last_played` date strings into Unix epoch seconds for monotonic CRDT comparison.
@@ -1927,7 +1925,7 @@ mod tests {
     use super::*;
 
     fn create_temp_test_env(label: &str) -> PathBuf {
-        let dir = std::env::temp_dir().join(format!("openplay_sync_test_{}_{}", label, uuid::Uuid::new_v4()));
+        let dir = std::env::temp_dir().join(format!("aionite_sync_test_{}_{}", label, uuid::Uuid::new_v4()));
         fs::create_dir_all(&dir).unwrap();
         dir
     }

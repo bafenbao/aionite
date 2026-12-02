@@ -65,8 +65,8 @@ pub async fn run_daemon() {
         }
     }
 
-    eprintln!("[openplay-core] Initializing SQLite database...");
-    let db = Arc::new(Database::new().expect("Failed to initialize OpenPlay SQLite database"));
+    eprintln!("[aionite-core] Initializing SQLite database...");
+    let db = Arc::new(Database::new().expect("Failed to initialize aioNite SQLite database"));
     apply_installer_seed_if_present(&db);
 
     let (stdout_tx, mut stdout_rx) = tokio::sync::mpsc::channel::<String>(256);
@@ -99,7 +99,7 @@ pub async fn run_daemon() {
         );
     }
 
-    eprintln!("[openplay-core] Daemon ready. Listening for JSON-RPC requests on stdin...");
+    eprintln!("[aionite-core] Daemon ready. Listening for JSON-RPC requests on stdin...");
 
     // 3. Stdio request loop
     let stdin = tokio::io::stdin();
@@ -114,7 +114,7 @@ pub async fn run_daemon() {
         let req: RpcRequest = match serde_json::from_str(trimmed) {
             Ok(r) => r,
             Err(e) => {
-                eprintln!("[openplay-core] Failed to parse RPC request: {} (input: {})", e, trimmed);
+                eprintln!("[aionite-core] Failed to parse RPC request: {} (input: {})", e, trimmed);
                 continue;
             }
         };
@@ -198,7 +198,7 @@ pub async fn run_daemon() {
         });
     }
 
-    eprintln!("[openplay-core] Stdin closed (EOF). Shutting down daemon gracefully...");
+    eprintln!("[aionite-core] Stdin closed (EOF). Shutting down daemon gracefully...");
 }
 
 fn detect_os_pretty_name() -> String {
@@ -226,13 +226,10 @@ fn detect_os_pretty_name() -> String {
     }
 }
 
-/// Applies optional initial settings written by the OpenPlay custom installer wizard
-/// (`<data_dir>/OpenPlay/installer-seed.json`) non-destructively on first launch.
+/// Applies optional initial settings written by the aioNite custom installer wizard
+/// (`<data_dir>/aioNite/installer-seed.json`, or the legacy `<data_dir>/aioNite/…`) non-destructively on first launch.
 fn apply_installer_seed_if_present(db: &Database) {
-    let seed_path = dirs::data_dir()
-        .unwrap_or_else(|| std::path::PathBuf::from("."))
-        .join("OpenPlay")
-        .join("installer-seed.json");
+    let seed_path = crate::paths::data_path("installer-seed.json");
 
     if !seed_path.exists() {
         return;
@@ -441,17 +438,19 @@ pub async fn handle_rpc_call(
 ) -> Result<serde_json::Value, String> {
     match method {
         "get_app_version" => {
-            let ver = std::env::var("OPENPLAY_DEBUG_APP_VERSION")
-                .ok()
-                .filter(|s| !s.trim().is_empty())
+            let ver = crate::paths::env_non_empty(&[
+                "AIONITE_DEBUG_APP_VERSION",
+                "OPENPLAY_DEBUG_APP_VERSION",
+            ])
                 .unwrap_or_else(|| env!("CARGO_PKG_VERSION").to_string());
             Ok(serde_json::to_value(ver).map_err(|e| e.to_string())?)
         }
         "get_system_info" => {
             let os_name = detect_os_pretty_name();
-            let ver = std::env::var("OPENPLAY_DEBUG_APP_VERSION")
-                .ok()
-                .filter(|s| !s.trim().is_empty())
+            let ver = crate::paths::env_non_empty(&[
+                "AIONITE_DEBUG_APP_VERSION",
+                "OPENPLAY_DEBUG_APP_VERSION",
+            ])
                 .unwrap_or_else(|| env!("CARGO_PKG_VERSION").to_string());
             Ok(serde_json::json!({
                 "version": ver,
@@ -1623,8 +1622,8 @@ pub async fn handle_rpc_call(
         }
 
         unknown => {
-            eprintln!("[openplay-core] Unknown method invoked: {}", unknown);
-            Err(format!("Method '{}' is not recognized by openplay-core", unknown))
+            eprintln!("[aionite-core] Unknown method invoked: {}", unknown);
+            Err(format!("Method '{}' is not recognized by aionite-core", unknown))
         }
     }
 }

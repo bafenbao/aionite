@@ -363,7 +363,7 @@ impl PlayniteScanner {
         })
     }
 
-    /// Full importer: reads all Playnite games, maps lookups, extracts artwork to disk, and returns OpenPlay games
+    /// Full importer: reads all Playnite games, maps lookups, extracts artwork to disk, and returns aioNite games
     pub fn parse_playnite_games(
         options: &PlayniteImportOptions,
         artwork_dest_dir: &Path,
@@ -473,7 +473,7 @@ impl PlayniteScanner {
                 })
                 .unwrap_or_else(|| "Local".to_string());
 
-            // Normalize source name to canonical OpenPlay sources
+            // Normalize source name to canonical aioNite sources
             let src_lower = source.to_lowercase();
             if src_lower.contains("steam") {
                 source = "Steam".to_string();
@@ -788,8 +788,8 @@ impl PlayniteScanner {
                 }
             }
 
-            // Canonical OpenPlay ID: Map to native store ID if known, fallback to playnite_{guid}
-            let openplay_id = match source.to_lowercase().as_str() {
+            // Canonical aioNite ID: Map to native store ID if known, fallback to playnite_{guid}
+            let aionite_id = match source.to_lowercase().as_str() {
                 s if s.contains("steam") => {
                     if let Some(ref sid) = source_id {
                         format!("steam_{}", sid)
@@ -857,7 +857,7 @@ impl PlayniteScanner {
             };
 
             games.push(Game {
-                id: openplay_id,
+                id: aionite_id,
                 title: name,
                 sorting_title,
                 source,
@@ -1296,7 +1296,7 @@ mod tests {
             selected_game_ids: None,
         };
 
-        let temp_art = std::env::temp_dir().join("openplay_test_art");
+        let temp_art = std::env::temp_dir().join("aionite_test_art");
         let (games, _) = PlayniteScanner::parse_playnite_games(&options, &temp_art, None).expect("Failed to parse games");
 
         let with_date_added = games.iter().filter(|g| g.date_added.is_some()).count();

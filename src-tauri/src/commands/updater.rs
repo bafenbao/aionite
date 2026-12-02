@@ -38,22 +38,24 @@ pub fn is_version_newer(latest: &str, current: &str) -> bool {
 }
 
 pub async fn check_for_app_updates_core() -> Result<UpdateCheckResult, String> {
-    let current_version = std::env::var("OPENPLAY_DEBUG_APP_VERSION")
-        .ok()
-        .filter(|s| !s.trim().is_empty())
-        .unwrap_or_else(|| env!("CARGO_PKG_VERSION").to_string());
-    let url = std::env::var("OPENPLAY_DEBUG_RELEASE_URL")
-        .ok()
-        .filter(|s| !s.trim().is_empty())
-        .unwrap_or_else(|| {
-            "https://api.github.com/repos/Screamycat/OpenPlay/releases/latest".to_string()
-        });
+    let current_version = crate::paths::env_non_empty(&[
+        "AIONITE_DEBUG_APP_VERSION",
+        "OPENPLAY_DEBUG_APP_VERSION",
+    ])
+    .unwrap_or_else(|| env!("CARGO_PKG_VERSION").to_string());
+    let url = crate::paths::env_non_empty(&[
+        "AIONITE_DEBUG_RELEASE_URL",
+        "OPENPLAY_DEBUG_RELEASE_URL",
+    ])
+    .unwrap_or_else(|| {
+        "https://api.github.com/repos/bafenbao/aionite/releases/latest".to_string()
+    });
     let client = crate::http::client();
 
     let resp = client
         .get(&url)
         .timeout(std::time::Duration::from_secs(10))
-        .header("User-Agent", format!("OpenPlay/{}", current_version))
+        .header("User-Agent", format!("aioNite/{}", current_version))
         .header("Accept", "application/vnd.github.v3+json")
         .send()
         .await;
@@ -66,9 +68,9 @@ pub async fn check_for_app_updates_core() -> Result<UpdateCheckResult, String> {
                     latest_version: current_version,
                     is_update_available: false,
                     release_name: None,
-                    release_notes: Some("No releases published yet on GitHub. OpenPlay is up to date.".to_string()),
+                    release_notes: Some("No releases published yet on GitHub. aioNite is up to date.".to_string()),
                     published_at: None,
-                    html_url: Some("https://github.com/Screamycat/OpenPlay/releases".to_string()),
+                    html_url: Some("https://github.com/bafenbao/aionite/releases".to_string()),
                     download_url: None,
                     assets: vec![],
                 });
@@ -92,6 +94,10 @@ pub async fn check_for_app_updates_core() -> Result<UpdateCheckResult, String> {
             let mut best_priority: u8 = 0;
 
             if let Some(arr) = json.get("assets").and_then(|a| a.as_array()) {
+                // Asset selection is intentionally name-prefix agnostic: it keys off the file
+                // extension (and the OS token for zip assets), so releases published with the
+                // pre-rename `OpenPlay-Setup-*` names and releases using the new
+                // `aioNite-Setup-*` names receive exactly the same priority for one cycle.
                 for a in arr {
                     let name = a.get("name").and_then(|v| v.as_str()).unwrap_or("").to_string();
                     let url = a.get("browser_download_url").and_then(|v| v.as_str()).unwrap_or("").to_string();
@@ -201,7 +207,7 @@ pub async fn download_app_update_core(
     let mut resp = client
         .get(download_url)
         .timeout(std::time::Duration::from_secs(300))
-        .header("User-Agent", format!("OpenPlay/{}", env!("CARGO_PKG_VERSION")))
+        .header("User-Agent", format!("aioNite/{}", env!("CARGO_PKG_VERSION")))
         .send()
         .await
         .map_err(|e| format!("Failed to connect to download URL: {}", e))?;
@@ -228,15 +234,15 @@ pub async fn download_app_update_core(
         .collect();
 
     let file_name = if !sanitized_name.is_empty() && sanitized_name.contains('.') {
-        format!("openplay-update-{}-{}", clean_version, sanitized_name)
+        format!("aionite-update-{}-{}", clean_version, sanitized_name)
     } else if download_url.to_lowercase().ends_with(".zip") {
-        format!("OpenPlay-Update-{}.zip", clean_version)
+        format!("aioNite-Update-{}.zip", clean_version)
     } else if download_url.to_lowercase().ends_with(".appimage") {
-        format!("OpenPlay-Update-{}.AppImage", clean_version)
+        format!("aioNite-Update-{}.AppImage", clean_version)
     } else if download_url.to_lowercase().ends_with(".msi") {
-        format!("OpenPlay-Setup-{}.msi", clean_version)
+        format!("aioNite-Setup-{}.msi", clean_version)
     } else {
-        format!("OpenPlay-Setup-{}.exe", clean_version)
+        format!("aioNite-Setup-{}.exe", clean_version)
     };
 
     let dest_path = temp_dir.join(&file_name);
@@ -345,7 +351,7 @@ pub fn apply_update_and_restart_core(installer_path: &str) -> Result<(), String>
 
         // Write a self-deleting batch script to %TEMP% so Rust's CRT argument quote-escaping
         // (`\"` -> `\\` in cmd.exe) never corrupts paths or triggers "Windows cannot find '\\'".
-        let script_path = std::env::temp_dir().join("openplay_apply_update.cmd");
+        let script_path = std::env::temp_dir().join("aionite_apply_update.cmd");
         let script_contents = format!(
             "@echo off\r\n\
              ping 127.0.0.1 -n 3 >nul\r\n\

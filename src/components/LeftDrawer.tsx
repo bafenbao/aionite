@@ -140,7 +140,7 @@ export const LeftDrawer: React.FC<LeftDrawerProps> = ({
         <div className="h-14 px-4 border-b border-white/10 flex items-center justify-between bg-white/[0.03] backdrop-blur-sm shrink-0">
           <div className="flex items-center space-x-2.5">
             <img
-              src="/OpenPlayIcon.svg"
+              src="/AioNiteIcon.svg"
               alt={t("leftDrawer.brandAlt")}
               className="w-5 h-5 invert filter drop-shadow-[0_0_8px_rgba(168,85,247,0.4)]"
             />

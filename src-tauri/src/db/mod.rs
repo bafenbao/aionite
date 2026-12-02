@@ -13,16 +13,10 @@ pub struct Database {
 
 impl Database {
     pub fn new() -> Result<Self, String> {
-        if let Ok(path) = std::env::var("OPENPLAY_DB_PATH") {
-            return Self::new_at_path(Path::new(&path));
-        }
-
-        let db_dir = dirs::data_dir()
-            .unwrap_or_else(|| PathBuf::from("."))
-            .join("OpenPlay");
-
-        fs::create_dir_all(&db_dir).map_err(|e| e.to_string())?;
-        let db_path = db_dir.join("openplay.db");
+        // Resolution order: $AIONITE_DB_PATH -> $OPENPLAY_DB_PATH (legacy override) ->
+        // <data_dir>/aioNite/aionite.db. A legacy <data_dir>/OpenPlay/openplay.db is copied
+        // into the new location on first run by crate::paths::migrate_legacy_db.
+        let db_path = crate::paths::resolve_db_path();
         Self::new_at_path(&db_path)
     }
 
@@ -1456,7 +1450,7 @@ impl Database {
             cfg.console_boot_splash_enabled = Some(true);
         }
         if cfg.console_boot_video_path.as_deref().map(str::trim).unwrap_or("").is_empty() {
-            cfg.console_boot_video_path = Some("/videos/splash boot/OpenPlay_Console_2K.mp4".to_string());
+            cfg.console_boot_video_path = Some("/videos/splash boot/aioNite_Console_2K.mp4".to_string());
         }
         if cfg.console_auto_sign_in.is_none() {
             cfg.console_auto_sign_in = Some(false);
@@ -2069,10 +2063,7 @@ impl Database {
     // ==========================================
 
     pub fn get_backups_dir() -> PathBuf {
-        let dir = dirs::data_dir()
-            .unwrap_or_else(|| PathBuf::from("."))
-            .join("OpenPlay")
-            .join("backups");
+        let dir = crate::paths::data_path("backups");
         let _ = fs::create_dir_all(&dir);
         dir
     }
@@ -2413,3 +2404,66 @@ impl Database {
 }
 
 
+
+#[cfg(test)]
+mod legacy_db_path_tests {
+    use super::*;
+
+    fn scratch_dir(label: &str) -> PathBuf {
+        let dir = std::env::temp_dir().join(format!(
+            "aionite_db_legacy_test_{}_{}",
+            label,
+            uuid::Uuid::new_v4()
+        ));
+        fs::create_dir_all(&dir).unwrap();
+        dir
+    }
+
+    /// Proves the data-loss rule for `openplay.db` -> `aionite.db`: when the new database is
+    /// absent, the legacy one is copied into the new location, opened from there, and the legacy
+    /// files are left untouched on disk (never deleted or overwritten).
+    #[test]
+    fn legacy_database_is_used_when_new_database_is_absent() {
+        let root = scratch_dir("migrate");
+        let legacy_root = root.join("OpenPlay");
+        let new_root = root.join("aioNite");
+        fs::create_dir_all(&legacy_root).unwrap();
+
+        let legacy_db = legacy_root.join("openplay.db");
+        {
+            let conn = Connection::open(&legacy_db).unwrap();
+            conn.execute_batch(
+                "CREATE TABLE legacy_marker (id INTEGER PRIMARY KEY, label TEXT NOT NULL);
+                 INSERT INTO legacy_marker (label) VALUES ('inherited-openplay-db');",
+            )
+            .unwrap();
+        }
+        let legacy_bytes = fs::read(&legacy_db).unwrap();
+
+        let new_db = new_root.join("aionite.db");
+        assert!(!new_db.exists(), "new database must start absent");
+
+        assert!(crate::paths::migrate_legacy_db_from(&legacy_root, &new_db).unwrap());
+        assert!(new_db.is_file(), "legacy database must be copied into the new location");
+
+        // The migrated file is what gets opened, and its content survives the copy.
+        let db = Database::new_at_path(&new_db).expect("migrated database opens");
+        {
+            let conn = db.conn.lock().unwrap();
+            let label: String = conn
+                .query_row("SELECT label FROM legacy_marker WHERE id = 1", [], |row| row.get(0))
+                .unwrap();
+            assert_eq!(label, "inherited-openplay-db");
+        }
+        drop(db);
+
+        // Nothing was deleted or mutated in the legacy location.
+        assert!(legacy_db.is_file(), "legacy database file must never be deleted");
+        assert_eq!(fs::read(&legacy_db).unwrap(), legacy_bytes);
+
+        // A second resolution is a no-op: the now-existing new database is never overwritten.
+        assert!(!crate::paths::migrate_legacy_db_from(&legacy_root, &new_db).unwrap());
+
+        let _ = fs::remove_dir_all(&root);
+    }
+}

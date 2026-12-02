@@ -12,7 +12,7 @@ async fn fetch_app_details(appid: &str, base_url: &str) -> Result<(Value, &'stat
         let result: Result<(Value, &'static str), String> = async {
             let resp = client
                 .get(&url)
-                .header("User-Agent", "OpenPlay/0.1.0")
+                .header("User-Agent", "aioNite/0.1.0")
                 .send()
                 .await
                 .map_err(|e| e.to_string())?
@@ -293,7 +293,7 @@ impl SteamMetadataFetcher {
             appid
         );
         let mut community_score: Option<u32> = None;
-        if let Ok(rev_resp) = client.get(&reviews_url).header("User-Agent", "OpenPlay/0.1.0").send().await {
+        if let Ok(rev_resp) = client.get(&reviews_url).header("User-Agent", "aioNite/0.1.0").send().await {
             if let Ok(rev_json) = rev_resp.json::<Value>().await {
                 if let Some(summary) = rev_json.get("response").and_then(|r| r.get("query_summary")) {
                     let pos = summary.get("total_positive").and_then(|v| v.as_u64()).unwrap_or(0);
@@ -442,7 +442,7 @@ impl SteamMetadataFetcher {
 
         let resp = client
             .get(&url)
-            .header("User-Agent", "OpenPlay/0.1.0")
+            .header("User-Agent", "aioNite/0.1.0")
             .send()
             .await
             .map_err(|e| e.to_string())?;
@@ -468,7 +468,7 @@ impl SteamMetadataFetcher {
         );
 
         let mut raw_items = Vec::new();
-        if let Ok(resp) = client.get(&official_url).header("User-Agent", "OpenPlay/0.1.0").send().await {
+        if let Ok(resp) = client.get(&official_url).header("User-Agent", "aioNite/0.1.0").send().await {
             if let Ok(json) = resp.json::<Value>().await {
                 if let Some(arr) = json.get("appnews").and_then(|a| a.get("newsitems")).and_then(|v| v.as_array()) {
                     raw_items = arr.clone();
@@ -482,7 +482,7 @@ impl SteamMetadataFetcher {
                 "https://api.steampowered.com/ISteamNews/GetNewsForApp/v2/?appid={}&count=15&maxlength=4000",
                 appid
             );
-            if let Ok(resp) = client.get(&general_url).header("User-Agent", "OpenPlay/0.1.0").send().await {
+            if let Ok(resp) = client.get(&general_url).header("User-Agent", "aioNite/0.1.0").send().await {
                 if let Ok(json) = resp.json::<Value>().await {
                     if let Some(arr) = json.get("appnews").and_then(|a| a.get("newsitems")).and_then(|v| v.as_array()) {
                         raw_items = arr.clone();
@@ -628,7 +628,7 @@ impl SteamMetadataFetcher {
         let resp = client
             .get("https://store.steampowered.com/api/storesearch/")
             .query(&[("term", cleaned.as_str()), ("l", "english"), ("cc", "US")])
-            .header("User-Agent", "OpenPlay/0.1.0")
+            .header("User-Agent", "aioNite/0.1.0")
             .send()
             .await
             .ok()?;
@@ -679,7 +679,7 @@ impl SteamMetadataFetcher {
                 let resp = client
                     .get("https://store.steampowered.com/api/storesearch/")
                     .query(&[("term", title), ("l", "english"), ("cc", "US")])
-                    .header("User-Agent", "OpenPlay/0.1.0")
+                    .header("User-Agent", "aioNite/0.1.0")
                     .send()
                     .await
                     .map_err(|e| e.to_string())?;
@@ -809,7 +809,7 @@ impl SteamMetadataFetcher {
         let mut rarity_map: std::collections::HashMap<String, f64> = std::collections::HashMap::new();
         if let Ok(resp) = client
             .get(&global_url)
-            .header("User-Agent", "OpenPlay/0.1.0")
+            .header("User-Agent", "aioNite/0.1.0")
             .send()
             .await
         {

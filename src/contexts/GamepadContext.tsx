@@ -926,13 +926,13 @@ export const GamepadProvider: React.FC<GamepadProviderProps> = ({
       }
 
       if (layer === "console-splash") {
-        window.dispatchEvent(new CustomEvent("openplay-console-splash-skip"));
+        window.dispatchEvent(new CustomEvent("aionite-console-splash-skip"));
         return;
       }
 
       if (layer === "console-home") {
         window.dispatchEvent(
-          new CustomEvent("openplay-console-action", { detail: { action: direction } })
+          new CustomEvent("aionite-console-action", { detail: { action: direction } })
         );
         return;
       }
@@ -978,7 +978,7 @@ export const GamepadProvider: React.FC<GamepadProviderProps> = ({
 
       // Console Mode Layers
       if (layer === "console-splash") {
-        window.dispatchEvent(new CustomEvent("openplay-console-splash-skip"));
+        window.dispatchEvent(new CustomEvent("aionite-console-splash-skip"));
         return;
       }
 
@@ -997,7 +997,7 @@ export const GamepadProvider: React.FC<GamepadProviderProps> = ({
             focused?.dataset?.consoleProfileId ||
             focused?.closest<HTMLElement>("[data-console-profile-id]")?.dataset?.consoleProfileId;
           window.dispatchEvent(
-            new CustomEvent("openplay-console-profile-edit", {
+            new CustomEvent("aionite-console-profile-edit", {
               detail: { profileId }
             })
           );
@@ -1026,7 +1026,7 @@ export const GamepadProvider: React.FC<GamepadProviderProps> = ({
                           : null;
         if (mapped) {
           window.dispatchEvent(
-            new CustomEvent("openplay-console-action", {
+            new CustomEvent("aionite-console-action", {
               detail: { action: mapped }
             })
           );
@@ -1061,7 +1061,7 @@ export const GamepadProvider: React.FC<GamepadProviderProps> = ({
                       : null;
         if (mapped) {
           window.dispatchEvent(
-            new CustomEvent("openplay-console-action", {
+            new CustomEvent("aionite-console-action", {
               detail: { action: mapped }
             })
           );
@@ -1694,7 +1694,7 @@ export const GamepadProvider: React.FC<GamepadProviderProps> = ({
       const wasL3Down = Boolean(prevButtonsRef.L3);
       if (isL3Down && !wasL3Down && getActiveLayerInfo().layer === "console-home") {
         window.dispatchEvent(
-          new CustomEvent("openplay-console-action", { detail: { action: "open_filter" } })
+          new CustomEvent("aionite-console-action", { detail: { action: "open_filter" } })
         );
       }
 
@@ -1702,7 +1702,7 @@ export const GamepadProvider: React.FC<GamepadProviderProps> = ({
       const wasR3Down = Boolean(prevButtonsRef.R3);
       if (isR3Down && !wasR3Down && getActiveLayerInfo().layer === "console-home") {
         window.dispatchEvent(
-          new CustomEvent("openplay-console-action", { detail: { action: "open_sort" } })
+          new CustomEvent("aionite-console-action", { detail: { action: "open_sort" } })
         );
       }
 

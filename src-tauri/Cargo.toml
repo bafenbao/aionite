@@ -1,21 +1,21 @@
 [package]
-name = "openplay"
+name = "aionite"
 version = "1.0.1"
 description = "aioNite - Cross-Platform Game Library & Launcher"
 authors = ["ScreamyCat", "aioNite Developers"]
 edition = "2021"
-default-run = "openplay"
+default-run = "aionite"
 
 [lib]
-name = "openplay_lib"
+name = "aionite_lib"
 crate-type = ["staticlib", "cdylib", "rlib"]
 
 [[bin]]
-name = "openplay"
+name = "aionite"
 path = "src/main.rs"
 
 [[bin]]
-name = "openplay-core"
+name = "aionite-core"
 path = "src/daemon_main.rs"
 
 [build-dependencies]

@@ -8,6 +8,7 @@ import {
   GroupByOption
 } from "../components/TopNav";
 import { Game } from "../types/game";
+import { readSetting, writeSetting } from "../utils/legacyStorage";
 
 export interface CountBucket {
   name: string;
@@ -69,13 +70,13 @@ export function useLibraryFilters(games: Game[]): UseLibraryFiltersResult {
   const [sortBy, setSortBy] = useState<SortOption>("playtime");
   const [sortDirection, setSortDirection] = useState<SortDirection>("desc");
   const [groupBy, setGroupBy] = useState<GroupByOption>(() => {
-    const saved = localStorage.getItem("openplay_group_by");
+    const saved = readSetting("aionite_group_by");
     return (saved as GroupByOption) || "none";
   });
 
   const handleGroupByChange = (newGroup: GroupByOption) => {
     setGroupBy(newGroup);
-    localStorage.setItem("openplay_group_by", newGroup);
+    writeSetting("aionite_group_by", newGroup);
   };
 
   // Advanced Filters state (Tags, Developers, Libraries)
@@ -83,14 +84,14 @@ export function useLibraryFilters(games: Game[]): UseLibraryFiltersResult {
   const [selectedDevelopers, setSelectedDevelopers] = useState<string[]>([]);
   const [selectedSources, setSelectedSources] = useState<string[]>([]);
   const [showHiddenGames, setShowHiddenGames] = useState(() => {
-    return localStorage.getItem("openplay_show_hidden") === "true";
+    return readSetting("aionite_show_hidden") === "true";
   });
   const [showHiddenOnly, setShowHiddenOnly] = useState(false);
 
   const handleToggleShowHidden = () => {
     setShowHiddenGames((prev) => {
       const next = !prev;
-      localStorage.setItem("openplay_show_hidden", String(next));
+      writeSetting("aionite_show_hidden", String(next));
       return next;
     });
   };

@@ -174,7 +174,7 @@ export const LocalGamesTab: React.FC<LocalGamesTabProps> = ({ onGameAdded, onBat
     }
   };
 
-  // Save single candidate to OpenPlay
+  // Save single candidate to aioNite
   const handleSaveSingle = async () => {
     if (!singleCandidate) return;
     try {

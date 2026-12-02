@@ -10,10 +10,7 @@ pub struct LinuxWineEngine;
 impl LinuxWineEngine {
     /// Returns the dedicated isolated Wine prefix directory for a given game ID.
     pub fn get_game_prefix_dir(game_id: &str) -> PathBuf {
-        let base = dirs::data_dir()
-            .unwrap_or_else(|| PathBuf::from("."))
-            .join("OpenPlay")
-            .join("prefixes");
+        let base = crate::paths::data_path("prefixes");
         base.join(game_id)
     }
 

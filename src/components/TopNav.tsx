@@ -148,7 +148,7 @@ export const TopNav: React.FC<TopNavProps> = ({
         density === "compact" ? "px-3 gap-2" : "px-4 gap-3"
       }`}
     >
-      {/* Top Left: OpenPlay Menu, Filters, Sort, Search */}
+      {/* Top Left: aioNite Menu, Filters, Sort, Search */}
       <div
         className={`titlebar-no-drag flex items-center ${
           density === "compact" ? "shrink-0 min-w-0 gap-2" : "space-x-3 shrink-0"
@@ -162,7 +162,7 @@ export const TopNav: React.FC<TopNavProps> = ({
           className="flex items-center space-x-2 px-2.5 py-1.5 bg-white/5 hover:bg-white/10 border border-white/10 rounded-lg text-slate-200 hover:text-white transition-all group shadow-sm cursor-pointer"
         >
           <img
-            src="/OpenPlayIcon.svg"
+            src="/AioNiteIcon.svg"
             alt={t("topNav.brandAlt")}
             className="w-4 h-4 invert group-hover:scale-110 transition-transform filter drop-shadow-[0_0_6px_rgba(168,85,247,0.4)]"
           />

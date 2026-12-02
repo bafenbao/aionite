@@ -282,6 +282,9 @@ fn is_protected_system_process(name_lower: &str) -> bool {
         "bwrap",
         "steam",
         "steamwebhelper",
+        "aionite",
+        "aionite-core",
+        // Binary names of pre-rename builds; excluded for the same reason.
         "openplay",
         "openplay-core",
         "electron",
@@ -627,7 +630,7 @@ impl GameLauncher {
                     for tick in 0..1000000 {
                         std::thread::sleep(std::time::Duration::from_millis(1500));
 
-                        // If user closed/stopped game via OpenPlay UI, exit thread
+                        // If user closed/stopped game via aioNite UI, exit thread
                         {
                             let map = running_games_map().lock().unwrap();
                             if !map.contains_key(&gid) {

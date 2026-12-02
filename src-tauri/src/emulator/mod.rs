@@ -1224,12 +1224,9 @@ impl EmulatorService {
         None
     }
 
-    /// Return the path to the user's community / custom systems definition file: %APPDATA%/OpenPlay/custom_systems.json
+    /// Return the path to the user's community / custom systems definition file: %APPDATA%/aioNite/custom_systems.json
     pub fn get_community_systems_path() -> PathBuf {
-        let db_dir = dirs::data_dir()
-            .unwrap_or_else(|| PathBuf::from("."))
-            .join("OpenPlay");
-        db_dir.join("custom_systems.json")
+        crate::paths::data_path("custom_systems.json")
     }
 
     /// Read community systems if present
@@ -1242,7 +1239,7 @@ impl EmulatorService {
         }
     }
 
-    /// Save community systems to %APPDATA%/OpenPlay/custom_systems.json
+    /// Save community systems to %APPDATA%/aioNite/custom_systems.json
     pub fn write_community_systems(content: &str) -> Result<(), String> {
         let p = Self::get_community_systems_path();
         if let Some(parent) = p.parent() {

@@ -269,7 +269,7 @@ impl SteamScanner {
 
         let text = client
             .get(&url)
-            .header("User-Agent", "OpenPlay/0.1.0")
+            .header("User-Agent", "aioNite/0.1.0")
             .send()
             .await
             .map_err(|e| e.to_string())?
@@ -313,7 +313,7 @@ impl SteamScanner {
 
         let text = client
             .get(&url)
-            .header("User-Agent", "OpenPlay/0.1.0")
+            .header("User-Agent", "aioNite/0.1.0")
             .send()
             .await
             .map_err(|e| e.to_string())?
@@ -462,7 +462,7 @@ impl SteamScanner {
         );
         let resp = client
             .get(&url)
-            .header("User-Agent", "OpenPlay/0.1.0")
+            .header("User-Agent", "aioNite/0.1.0")
             .send()
             .await
             .ok()?;

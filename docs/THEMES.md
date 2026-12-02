@@ -177,7 +177,7 @@ aioNite 允许主题作者直接在 `theme.json` 中声明可配置项。用户�
 }
 
 /* 交换分栏视图中的左右顺序 */
-[data-theme-id="nord-frost"] .openplay-split-container {
+[data-theme-id="nord-frost"] .aionite-split-container {
   flex-direction: row-reverse;
 }
 ```
@@ -244,7 +244,7 @@ aioNite 提供语义化数据属性，让主题可以针对特定区域进行定
    - 打开 **侧边栏**。
    - 点击 **主题**。
    - 点击 **导入主题（.zip）**，选择归档文件。
-   - aioNite 会校验主题包并解压到 `%APPDATA%/OpenPlay/themes/<id>/`，随后立即显示在主题画廊中。
+   - aioNite 会校验主题包并解压到 `%APPDATA%/aioNite/themes/<id>/`，随后立即显示在主题画廊中。
 
 ---
 

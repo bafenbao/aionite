@@ -2,6 +2,7 @@ import { useEffect, useState, useMemo, useRef, useCallback } from "react";
 import { invoke } from "@tauri-apps/api/core";
 import { useTranslation } from "react-i18next";
 import { getCurrentWindow } from "./utils/ipc";
+import { readSetting, writeSetting } from "./utils/legacyStorage";
 import { listen } from "@tauri-apps/api/event";
 import { Game } from "./types/game";
 import { LibraryIntegration } from "./types/integration";
@@ -75,9 +76,7 @@ export function App() {
   appTRef.current = appT;
   const [games, setGames] = useState<Game[]>([]);
   const [selectedGameId, setSelectedGameId] = useState<string | null>(() => {
-    return typeof window !== "undefined"
-      ? localStorage.getItem("openplay_last_selected_game_id")
-      : null;
+    return typeof window !== "undefined" ? readSetting("aionite_last_selected_game_id") : null;
   });
   const selectedGameIdRef = useRef<string | null>(selectedGameId);
 
@@ -85,7 +84,7 @@ export function App() {
     setSelectedGameId(gameId);
     selectedGameIdRef.current = gameId;
     try {
-      localStorage.setItem("openplay_last_selected_game_id", gameId);
+      writeSetting("aionite_last_selected_game_id", gameId);
     } catch {}
   }, []);
 
@@ -100,7 +99,7 @@ export function App() {
     selectedGameIdRef.current = selectedGameId;
     if (selectedGameId) {
       try {
-        localStorage.setItem("openplay_last_selected_game_id", selectedGameId);
+        writeSetting("aionite_last_selected_game_id", selectedGameId);
       } catch {}
     }
   }, [selectedGameId]);
@@ -159,13 +158,13 @@ export function App() {
 
   // Default cardWidth to 108 for 7 columns, persist in localStorage
   const [cardWidth, setCardWidth] = useState(() => {
-    const saved = localStorage.getItem("openplay_card_width");
+    const saved = readSetting("aionite_card_width");
     return saved ? Number(saved) : 108;
   });
 
   // Fixed grid width proportion (defaults to 52% for 7 vertical columns)
   const [gridWidthPercent, setGridWidthPercent] = useState(() => {
-    const saved = localStorage.getItem("openplay_grid_width");
+    const saved = readSetting("aionite_grid_width");
     return saved ? Number(saved) : 52;
   });
 
@@ -278,7 +277,7 @@ export function App() {
 
   const handleCardWidthChange = (val: number) => {
     setCardWidth(val);
-    localStorage.setItem("openplay_card_width", String(val));
+    writeSetting("aionite_card_width", String(val));
   };
 
   // Stream games from SQLite in lean pages (omitting heavy detail-only columns like
@@ -384,13 +383,13 @@ export function App() {
           if (cfg.card_width) {
             setCardWidth(cfg.card_width);
             try {
-              localStorage.setItem("openplay_card_width", String(cfg.card_width));
+              writeSetting("aionite_card_width", String(cfg.card_width));
             } catch {}
           }
           if (cfg.grid_width_percent) {
             setGridWidthPercent(cfg.grid_width_percent);
             try {
-              localStorage.setItem("openplay_grid_width", String(cfg.grid_width_percent));
+              writeSetting("aionite_grid_width", String(cfg.grid_width_percent));
             } catch {}
           }
           if (cfg.status_filter) setStatusFilter(cfg.status_filter as StatusFilter);
@@ -399,7 +398,7 @@ export function App() {
           if (cfg.group_by) {
             setGroupBy(cfg.group_by as GroupByOption);
             try {
-              localStorage.setItem("openplay_group_by", cfg.group_by);
+              writeSetting("aionite_group_by", cfg.group_by);
             } catch {}
           }
           if (cfg.show_favorites_only !== undefined) setShowFavoritesOnly(cfg.show_favorites_only);
@@ -435,9 +434,7 @@ export function App() {
       // Re-select last selected game from config / localStorage if valid, or default to RetroArch / first
       const storedLastId =
         loadedCfg.last_selected_game_id ||
-        (typeof window !== "undefined"
-          ? localStorage.getItem("openplay_last_selected_game_id")
-          : null);
+        (typeof window !== "undefined" ? readSetting("aionite_last_selected_game_id") : null);
 
       if (list.length > 0) {
         if (storedLastId && list.some((g) => g.id === storedLastId)) {
@@ -645,13 +642,13 @@ export function App() {
           if (cfg.card_width) {
             setCardWidth(cfg.card_width);
             try {
-              localStorage.setItem("openplay_card_width", String(cfg.card_width));
+              writeSetting("aionite_card_width", String(cfg.card_width));
             } catch {}
           }
           if (cfg.grid_width_percent) {
             setGridWidthPercent(cfg.grid_width_percent);
             try {
-              localStorage.setItem("openplay_grid_width", String(cfg.grid_width_percent));
+              writeSetting("aionite_grid_width", String(cfg.grid_width_percent));
             } catch {}
           }
           if (cfg.status_filter) setStatusFilter(cfg.status_filter as StatusFilter);
@@ -660,7 +657,7 @@ export function App() {
           if (cfg.group_by) {
             setGroupBy(cfg.group_by as GroupByOption);
             try {
-              localStorage.setItem("openplay_group_by", cfg.group_by);
+              writeSetting("aionite_group_by", cfg.group_by);
             } catch {}
           }
           if (cfg.show_favorites_only !== undefined) setShowFavoritesOnly(cfg.show_favorites_only);
@@ -1072,7 +1069,7 @@ export function App() {
   const handleGridWidthPercentChange = useCallback((val: number) => {
     setGridWidthPercent(val);
     try {
-      localStorage.setItem("openplay_grid_width", String(val));
+      writeSetting("aionite_grid_width", String(val));
     } catch {}
   }, []);
 
@@ -1779,7 +1776,7 @@ export function App() {
 
           {/* Anti-Softlock Emergency Recovery Banner */}
           {showEmergencyResetToast && (
-            <div id="openplay-emergency-toast">
+            <div id="aionite-emergency-toast">
               <span>{appT("app.emergencyThemeReset")}</span>
             </div>
           )}

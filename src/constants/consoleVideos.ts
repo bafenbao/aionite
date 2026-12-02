@@ -5,7 +5,7 @@ export interface BuiltinConsoleVideo {
   isDefault?: boolean;
 }
 
-export const DEFAULT_CONSOLE_BOOT_VIDEO = "/videos/splash boot/OpenPlay_Console_2K.mp4";
+export const DEFAULT_CONSOLE_BOOT_VIDEO = "/videos/splash boot/aioNite_Console_2K.mp4";
 
 export const DEFAULT_CONSOLE_LOGIN_VIDEO = "/videos/login loop/50632-464085910_medium.mp4";
 
