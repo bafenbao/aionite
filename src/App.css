@@ -1,0 +1,777 @@
+@import "tailwindcss";
+@import "./styles/core-fallback.css";
+
+@layer base {
+  :root {
+    --bg-primary: #0a0b10;
+    --bg-secondary: rgba(18, 20, 28, 0.75);
+    --bg-card: rgba(22, 25, 36, 0.65);
+    --bg-hover: rgba(255, 255, 255, 0.08);
+    --accent: #783efe;
+    --app-accent-color: #783efe;
+    --app-panel-tint: #0e0e11;
+    --modal-backdrop-opacity: 45%;
+    --modal-backdrop-blur: 8px;
+    --border-color: rgba(255, 255, 255, 0.08);
+    --text-primary: #f8fafc;
+    --text-muted: #94a3b8;
+    --theme-logo-max-w: 50%;
+    --theme-logo-max-h: 65%;
+    --theme-card-aspect: 2 / 3;
+    --theme-card-radius: 16px;
+    --theme-card-glow: 1;
+    --theme-hero-aspect: 96 / 31;
+    --theme-glass-blur: 24px;
+    --theme-surface-card: rgba(255, 255, 255, 0.035);
+    --theme-surface-card-hover: rgba(255, 255, 255, 0.07);
+    --theme-surface-input: rgba(0, 0, 0, 0.35);
+    --theme-border-color: rgba(255, 255, 255, 0.08);
+    --theme-border-color-subtle: rgba(255, 255, 255, 0.04);
+  }
+
+  /* Dynamic Theme Classes driven by user config */
+  .theme-panel-surface {
+    background-color: color-mix(in srgb, var(--app-panel-tint, #0e0e11) 92%, transparent) !important;
+  }
+
+  .theme-panel-solid {
+    background-color: var(--app-panel-tint, #0e0e11) !important;
+  }
+
+  .theme-modal-backdrop {
+    background-color: color-mix(in srgb, #000000 var(--modal-backdrop-opacity, 45%), transparent) !important;
+    backdrop-filter: blur(var(--modal-backdrop-blur, 8px)) !important;
+    -webkit-backdrop-filter: blur(var(--modal-backdrop-blur, 8px)) !important;
+  }
+
+  .theme-modal-container {
+    background-color: color-mix(in srgb, var(--app-panel-tint, #0e0e11) 97%, transparent) !important;
+    border: 1px solid var(--theme-border-color, rgba(255, 255, 255, 0.1)) !important;
+    box-shadow: 0 20px 60px rgba(0, 0, 0, 0.85) !important;
+  }
+
+  .theme-modal-header {
+    display: flex !important;
+    align-items: center !important;
+    justify-content: space-between !important;
+    border-bottom: 1px solid var(--theme-border-color, rgba(255, 255, 255, 0.08)) !important;
+    background-color: rgba(0, 0, 0, 0.25) !important;
+  }
+
+  .theme-surface-card {
+    background-color: var(--theme-surface-card) !important;
+    border: 1px solid var(--theme-border-color) !important;
+  }
+
+  .theme-surface-input {
+    background-color: var(--theme-surface-input) !important;
+    border: 1px solid var(--theme-border-color) !important;
+  }
+
+  .theme-border {
+    border-color: var(--theme-border-color) !important;
+  }
+
+  .theme-border-subtle {
+    border-color: var(--theme-border-color-subtle) !important;
+  }
+
+  .theme-accent-bg {
+    background-color: var(--app-accent-color, #783efe) !important;
+  }
+
+  .theme-accent-text {
+    color: var(--app-accent-color, #783efe) !important;
+  }
+
+  .theme-accent-border {
+    border-color: var(--app-accent-color, #783efe) !important;
+  }
+
+  .theme-accent-subtle-bg {
+    background-color: color-mix(in srgb, var(--app-accent-color, #783efe) 16%, transparent) !important;
+  }
+
+  .theme-accent-subtle-border {
+    border-color: color-mix(in srgb, var(--app-accent-color, #783efe) 30%, transparent) !important;
+  }
+
+  .theme-accent-pill {
+    background-color: color-mix(in srgb, var(--app-accent-color, #783efe) 18%, transparent) !important;
+    border-color: color-mix(in srgb, var(--app-accent-color, #783efe) 35%, transparent) !important;
+    color: var(--app-accent-color, #783efe) !important;
+  }
+
+  .theme-accent-btn {
+    background-color: var(--app-accent-color, #783efe) !important;
+    color: #ffffff !important;
+    box-shadow: 0 4px 14px 0 color-mix(in srgb, var(--app-accent-color, #783efe) 30%, transparent);
+    transition: all 0.15s ease;
+  }
+  .theme-accent-btn:hover {
+    filter: brightness(1.12);
+    box-shadow: 0 6px 20px 0 color-mix(in srgb, var(--app-accent-color, #783efe) 45%, transparent);
+  }
+  .theme-accent-btn:active {
+    filter: brightness(0.95);
+    transform: scale(0.98);
+  }
+
+  .theme-accent-focus:focus,
+  .theme-accent-focus:focus-visible {
+    outline: none !important;
+    border-color: var(--app-accent-color, #783efe) !important;
+    box-shadow: 0 0 0 2px color-mix(in srgb, var(--app-accent-color, #783efe) 35%, transparent) !important;
+  }
+
+  .theme-accent-ring {
+    --tw-ring-color: color-mix(in srgb, var(--app-accent-color, #783efe) 50%, transparent) !important;
+  }
+
+  .theme-accent-glow {
+    box-shadow: 0 0 16px color-mix(in srgb, var(--app-accent-color, #783efe) 35%, transparent) !important;
+  }
+
+  body {
+    background-color: var(--bg-primary);
+    color: var(--text-primary);
+    font-family: 'Roboto', -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    user-select: none;
+    overflow: hidden;
+    margin: 0;
+    padding: 0;
+  }
+}
+
+/* Custom Auto-Hiding Scrollbars: Scoped strictly to scrollable containers to avoid universal div:hover style recalculation */
+html,
+body,
+main,
+aside,
+section,
+[class*="overflow-y-auto"],
+[class*="overflow-x-auto"],
+[class*="overflow-auto"] {
+  scrollbar-width: thin;
+  scrollbar-color: transparent transparent;
+}
+
+main:hover,
+aside:hover,
+section:hover,
+[class*="overflow-y-auto"]:hover,
+[class*="overflow-x-auto"]:hover,
+[class*="overflow-auto"]:hover {
+  scrollbar-color: rgba(255, 255, 255, 0.2) transparent;
+}
+
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: transparent;
+  border-radius: 9999px;
+}
+
+main:hover::-webkit-scrollbar-thumb,
+aside:hover::-webkit-scrollbar-thumb,
+section:hover::-webkit-scrollbar-thumb,
+[class*="overflow-y-auto"]:hover::-webkit-scrollbar-thumb,
+[class*="overflow-x-auto"]:hover::-webkit-scrollbar-thumb,
+[class*="overflow-auto"]:hover::-webkit-scrollbar-thumb {
+  background: rgba(255, 255, 255, 0.16);
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(255, 255, 255, 0.35) !important;
+}
+
+/* CSS Containment & Offscreen Rendering Optimization */
+.isolated-widget,
+.game-card-isolated {
+  contain: layout style paint;
+}
+
+[data-density="compact"] [data-theme-part="nav-filters"] button {
+  white-space: nowrap;
+}
+
+[data-density="compact"] [data-theme-part="nav-filters"] button.ml-1 {
+  padding-right: 0.375rem;
+  padding-left: 0.375rem;
+}
+
+[data-density="compact"] [data-theme-part="nav-filters"] button.ml-1 span,
+[data-density="compact"] [data-theme-part="nav-filters"] button.ml-1 svg:last-child {
+  display: none;
+}
+
+[data-density="compact"] [data-theme-part="nav-controls"] > * + * {
+  margin-left: 0.375rem;
+}
+
+[data-density="compact"] .top-nav-window-controls {
+  gap: 2px;
+}
+
+[data-density="compact"] .top-nav-window-controls button {
+  width: 30px;
+  height: 30px;
+}
+
+[data-layout-mode="compact"] .game-details-info-card,
+[data-layout-mode="stacked"] .game-details-info-card,
+[data-layout-mode="micro"] .game-details-info-card {
+  padding: 0.875rem;
+}
+
+[data-layout-mode="micro"] .game-details-info-card {
+  padding: 0.75rem;
+}
+
+[data-layout-mode="compact"] .game-details-info-list,
+[data-layout-mode="stacked"] .game-details-info-list,
+[data-layout-mode="micro"] .game-details-info-list {
+  font-size: 12px;
+}
+
+[data-layout-mode="compact"] .game-details-info-row,
+[data-layout-mode="stacked"] .game-details-info-row,
+[data-layout-mode="micro"] .game-details-info-row {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  gap: 12px;
+}
+
+[data-layout-mode="micro"] .game-details-info-row {
+  gap: 8px;
+}
+
+[data-layout-mode="compact"] .game-details-info-label,
+[data-layout-mode="stacked"] .game-details-info-label,
+[data-layout-mode="micro"] .game-details-info-label {
+  min-width: 0;
+  max-width: 112px;
+  font-size: 11px;
+}
+
+[data-layout-mode="micro"] .game-details-info-label {
+  max-width: 96px;
+}
+
+[data-layout-mode="compact"] .game-details-info-label > span,
+[data-layout-mode="stacked"] .game-details-info-label > span,
+[data-layout-mode="micro"] .game-details-info-label > span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+[data-layout-mode="compact"] .game-details-info-row > :last-child,
+[data-layout-mode="stacked"] .game-details-info-row > :last-child,
+[data-layout-mode="micro"] .game-details-info-row > :last-child {
+  min-width: 0;
+  max-width: none;
+  justify-self: end;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+[data-layout-mode="compact"] .game-details-info-row > :last-child:not(button),
+[data-layout-mode="stacked"] .game-details-info-row > :last-child:not(button),
+[data-layout-mode="micro"] .game-details-info-row > :last-child:not(button) {
+  padding-right: 0;
+  padding-left: 0;
+  border-color: transparent;
+  background: transparent;
+  box-shadow: none;
+}
+
+[data-layout-mode="compact"] .game-details-info-row > button,
+[data-layout-mode="stacked"] .game-details-info-row > button,
+[data-layout-mode="micro"] .game-details-info-row > button {
+  padding: 2px 8px;
+}
+
+[data-layout-mode="compact"] .game-details-info-row > button:not(.bg-white),
+[data-layout-mode="stacked"] .game-details-info-row > button:not(.bg-white),
+[data-layout-mode="micro"] .game-details-info-row > button:not(.bg-white) {
+  border-color: transparent;
+  background: transparent;
+  box-shadow: none;
+}
+
+[data-layout-mode="compact"] .game-details-info-row > button.bg-white,
+[data-layout-mode="stacked"] .game-details-info-row > button.bg-white,
+[data-layout-mode="micro"] .game-details-info-row > button.bg-white {
+  border-color: #fff;
+  background: #fff;
+  color: #18181b;
+}
+
+[data-layout-mode="compact"] .game-details-info-row > button:not(.bg-white):hover,
+[data-layout-mode="stacked"] .game-details-info-row > button:not(.bg-white):hover,
+[data-layout-mode="micro"] .game-details-info-row > button:not(.bg-white):hover {
+  background: rgba(255, 255, 255, 0.08);
+}
+
+.game-details-info-secondary > summary {
+  list-style: none;
+}
+
+.game-details-info-secondary > summary::-webkit-details-marker {
+  display: none;
+}
+
+[data-layout-mode="compact"] .game-details-bottom-stats > * + *,
+[data-layout-mode="stacked"] .game-details-bottom-stats > * + * {
+  margin-left: 1.5rem;
+}
+
+[data-layout-mode="stacked"] .game-details-bottom-stats > * + * {
+  margin-left: 1rem;
+}
+
+[data-layout-mode="compact"] .game-details-stat-label,
+[data-layout-mode="compact"] .game-details-stat-value,
+[data-layout-mode="stacked"] .game-details-stat-label,
+[data-layout-mode="stacked"] .game-details-stat-value,
+[data-layout-mode="micro"] .game-details-stat-label,
+[data-layout-mode="micro"] .game-details-stat-value {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+[data-layout-mode="compact"] .game-details-stat-value,
+[data-layout-mode="stacked"] .game-details-stat-value {
+  font-size: 0.875rem;
+}
+
+[data-layout-mode="compact"] .game-details-action-button {
+  width: 44px;
+  height: 44px;
+}
+
+[data-layout-mode="stacked"] .game-details-action-button,
+[data-layout-mode="micro"] .game-details-action-button {
+  width: 40px;
+  height: 40px;
+}
+
+[data-layout-mode="compact"] .game-details-primary-action {
+  width: 150px;
+}
+
+[data-layout-mode="stacked"] .game-details-primary-action,
+[data-layout-mode="micro"] .game-details-primary-action {
+  width: 120px;
+}
+
+[data-layout-mode="compact"] .game-details-split-action {
+  width: 170px;
+}
+
+[data-layout-mode="stacked"] .game-details-split-action,
+[data-layout-mode="micro"] .game-details-split-action {
+  width: 150px;
+}
+
+[data-layout-mode="stacked"] .game-details-secondary-action,
+[data-layout-mode="micro"] .game-details-secondary-action {
+  display: none;
+}
+
+[data-layout-mode="micro"] .game-details-hltb-metric {
+  gap: 8px;
+  padding: 6px 8px;
+}
+
+[data-layout-mode="micro"] .game-details-hltb-metric > div > span:first-child {
+  display: none;
+}
+
+[data-layout-mode="micro"] .game-details-hltb-metric > div {
+  font-size: 10px;
+}
+
+[data-layout-mode="micro"] .game-details-hltb-metric > span {
+  font-size: 11px;
+}
+
+.game-card-deferred {
+  content-visibility: auto;
+}
+
+@supports not (content-visibility: auto) {
+  .game-card-deferred {
+    contain: layout style paint;
+  }
+}
+
+/* Playnite FusionX Glassmorphism */
+.glass-panel {
+  background: rgba(10, 12, 18, 0.55);
+  backdrop-filter: blur(20px);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.glass-card {
+  background: rgba(0, 0, 0, 0.35);
+  backdrop-filter: blur(16px);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+/* Standard OpenPlay Modal Backdrop Overlay (Unified tint & blur across all modals) */
+.modal-backdrop-overlay {
+  background-color: rgba(0, 0, 0, 0.45);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+}
+
+/* Playnite FusionX Corner-to-Corner Card Shine Effect (Sword Glint Animation) */
+.card-shine-container {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  border-radius: inherit;
+  pointer-events: none;
+  z-index: 20;
+}
+
+.card-shine-beam {
+  position: absolute;
+  top: -65%;
+  left: -65%;
+  width: 230%;
+  height: 230%;
+  background: linear-gradient(
+    135deg,
+    transparent 24%,
+    rgba(255, 255, 255, 0.04) 34%,
+    rgba(255, 255, 255, 0.16) 42%,
+    rgba(255, 255, 255, 0.42) 46.5%,
+    rgba(255, 255, 255, 0.98) 50%,
+    rgba(255, 255, 255, 0.42) 53.5%,
+    rgba(255, 255, 255, 0.16) 58%,
+    rgba(255, 255, 255, 0.04) 66%,
+    transparent 76%
+  );
+  transform: translate3d(-100%, -100%, 0);
+  opacity: 0;
+  pointer-events: none;
+}
+
+.group:hover .card-shine-beam {
+  will-change: transform, opacity;
+  transform: translate3d(100%, 100%, 0);
+  opacity: 1;
+  /* Sword shine easing: gentle buildup at start, dynamic glide through blade, crisp glint off tip */
+  transition: transform 1.55s cubic-bezier(0.35, 0, 0.15, 1), opacity 0.5s ease;
+}
+
+/* Suppress accidental hover shine cascades while actively wheel-scrolling the grid */
+.game-grid-scroll[data-scrolling="true"] .group:hover .card-shine-beam {
+  will-change: auto;
+  transform: translate3d(-100%, -100%, 0);
+  opacity: 0;
+  transition: none;
+}
+
+/* Play Button Glow Effect */
+.play-btn-glow {
+  transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.play-btn-glow:hover {
+  box-shadow: 0 0 25px rgba(255, 255, 255, 0.65), 0 0 50px rgba(255, 255, 255, 0.25);
+  transform: scale(1.02);
+}
+
+.play-btn-glow:active {
+  transform: scale(0.98);
+}
+
+.launching-pulse {
+  box-shadow: 0 0 30px rgba(255, 255, 255, 0.6), inset 0 0 15px rgba(255, 255, 255, 0.3);
+  animation: pulse 1.8s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+}
+
+/* Card Launch Animation */
+@keyframes launch-flash {
+  0% {
+    opacity: 0.9;
+    transform: scale(0.95);
+  }
+  50% {
+    opacity: 0.5;
+    transform: scale(1.02);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(1);
+  }
+}
+
+.animate-launch-flash {
+  animation: launch-flash 0.6s ease-out forwards;
+}
+
+/* Smooth View & Game Transition Animations */
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes gameSwitchFade {
+  0% {
+    opacity: 0.65;
+    transform: translateY(2px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes heroSwitchFade {
+  0% {
+    opacity: 0;
+    transform: scale(1.02);
+  }
+  100% {
+    opacity: 0.5;
+    transform: scale(1);
+  }
+}
+
+@keyframes bgCrossFade {
+  0% {
+    opacity: 0.15;
+    filter: blur(42px) brightness(0.65);
+  }
+  100% {
+    opacity: 0.75;
+    filter: blur(32px) brightness(1);
+  }
+}
+
+.animate-view-fade {
+  animation: fadeIn 220ms ease-out forwards;
+}
+
+.animate-game-switch {
+  animation: gameSwitchFade 300ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.animate-hero-switch {
+  animation: heroSwitchFade 450ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.animate-bg-crossfade {
+  animation: bgCrossFade 1100ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+/* Native Controller Mode Focus Ring & Card Glint */
+html[data-controller-mode="true"],
+html[data-controller-mode="true"] * {
+  cursor: none !important;
+}
+
+html[data-controller-mode="true"] .poster-zoom-slider {
+  opacity: 0 !important;
+  pointer-events: none !important;
+}
+
+@keyframes controllerFocusPulse {
+  0%, 100% {
+    box-shadow:
+      0 0 0 2px #ffffff,
+      0 0 0 4px var(--app-accent-color, #783efe),
+      0 0 22px color-mix(in srgb, var(--app-accent-color, #783efe) 85%, transparent);
+  }
+  50% {
+    box-shadow:
+      0 0 0 2px #ffffff,
+      0 0 0 5px var(--app-accent-color, #783efe),
+      0 0 32px color-mix(in srgb, var(--app-accent-color, #783efe) 95%, transparent);
+  }
+}
+
+html[data-controller-mode="true"] [data-gamepad-focused="true"] {
+  outline: none !important;
+  position: relative;
+  z-index: 35 !important;
+  animation: controllerFocusPulse 2s ease-in-out infinite !important;
+}
+
+html[data-controller-mode="true"] [data-gamepad-card-focused="true"] {
+  z-index: 25 !important;
+  transform: scale(1.035);
+  opacity: 1 !important;
+  animation: controllerFocusPulse 2s ease-in-out infinite !important;
+}
+
+html[data-controller-mode="true"] [data-gamepad-card-focused="true"] .card-shine-beam {
+  will-change: transform, opacity;
+  transform: translate3d(100%, 100%, 0);
+  opacity: 1;
+  transition: transform 1.4s cubic-bezier(0.35, 0, 0.15, 1), opacity 0.4s ease;
+}
+
+/* Zero-GPU In-Game Hibernate: pause all animations and heavy blur passes while a game is running */
+html[data-game-running="true"],
+html[data-game-running="true"] *,
+html[data-game-running="true"] *::before,
+html[data-game-running="true"] *::after {
+  animation-play-state: paused !important;
+  transition: none !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+
+/* Auto-hide mouse cursor in Console Mode while navigating with a gamepad */
+html[data-console-hide-cursor="true"],
+html[data-console-hide-cursor="true"] *,
+html[data-console-hide-cursor="true"] *::before,
+html[data-console-hide-cursor="true"] *::after {
+  cursor: none !important;
+}
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+@keyframes consoleMeshDrift {
+  0% {
+    transform: translate3d(-4%, -3%, 0) scale(1.06) rotate(0deg);
+  }
+  50% {
+    transform: translate3d(4%, 3%, 0) scale(1.12) rotate(1.5deg);
+  }
+  100% {
+    transform: translate3d(-4%, -3%, 0) scale(1.06) rotate(0deg);
+  }
+}
+
+.console-ambient-mesh {
+  background:
+    radial-gradient(circle at 22% 28%, color-mix(in srgb, var(--console-accent, #38bdf8) 26%, transparent) 0%, transparent 48%),
+    radial-gradient(circle at 78% 70%, rgba(129, 140, 248, 0.22) 0%, transparent 52%),
+    radial-gradient(circle at 52% 15%, rgba(56, 189, 248, 0.14) 0%, transparent 45%),
+    linear-gradient(135deg, #05070e 0%, #090e1c 50%, #060812 100%);
+  animation: consoleMeshDrift 22s ease-in-out infinite;
+  will-change: transform;
+}
+
+[data-console-part="card"][data-selected="true"] {
+  box-shadow:
+    0 0 0 2px #ffffff,
+    0 18px 40px -10px rgba(0, 0, 0, 0.85),
+    0 0 calc(28px * var(--console-selection-glow, 1))
+      color-mix(in srgb, var(--console-accent, #38bdf8) 60%, transparent);
+}
+
+/* Subtle, faded architectural diagonal lines for Console Mode backgrounds & UI panels */
+.console-diagonal-backdrop::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background-image: repeating-linear-gradient(
+    -45deg,
+    rgba(255, 255, 255, 0.028) 0px,
+    rgba(255, 255, 255, 0.028) 1px,
+    transparent 1px,
+    transparent 14px
+  );
+  -webkit-mask-image: radial-gradient(
+    ellipse 85% 80% at 50% 45%,
+    rgba(0, 0, 0, 0.85) 0%,
+    rgba(0, 0, 0, 0.35) 55%,
+    transparent 100%
+  );
+  mask-image: radial-gradient(
+    ellipse 85% 80% at 50% 45%,
+    rgba(0, 0, 0, 0.85) 0%,
+    rgba(0, 0, 0, 0.35) 55%,
+    transparent 100%
+  );
+  opacity: var(--console-pattern-opacity, 1);
+}
+
+/* Keep the diagonal texture off the video while a fullscreen trailer plays */
+[data-console-part="hero-backdrop"][data-trailer-active="true"]::after {
+  opacity: 0;
+}
+
+/* Let the trailer read as the background: lighten the cinematic vignettes while it plays */
+[data-console-part="hero-backdrop"][data-trailer-active="true"]
+  [data-console-part="hero-vignette"] {
+  opacity: 0.45;
+}
+
+.console-diagonal-surface,
+html[data-theme-mode="console"] .isolated-widget {
+  background-image: linear-gradient(
+      145deg,
+      rgba(255, 255, 255, 0.03) 0%,
+      transparent 48%,
+      rgba(0, 0, 0, 0.14) 100%
+    ),
+    repeating-linear-gradient(
+      -45deg,
+      rgba(255, 255, 255, 0.022) 0px,
+      rgba(255, 255, 255, 0.022) 1px,
+      transparent 1px,
+      transparent 11px
+    );
+}
+
+/* On ultrawide monitors (21:9 & 32:9), feather the native-height center video/image edges
+   into the content-aware ambient wing layer behind it for a completely seamless transition. */
+@media (min-aspect-ratio: 19/10) {
+  .console-ultrawide-center-feather {
+    -webkit-mask-image: linear-gradient(
+      to right,
+      transparent 0%,
+      rgba(0, 0, 0, 0.25) 4%,
+      rgba(0, 0, 0, 0.72) 10%,
+      #000000 17%,
+      #000000 83%,
+      rgba(0, 0, 0, 0.72) 90%,
+      rgba(0, 0, 0, 0.25) 96%,
+      transparent 100%
+    );
+    mask-image: linear-gradient(
+      to right,
+      transparent 0%,
+      rgba(0, 0, 0, 0.25) 4%,
+      rgba(0, 0, 0, 0.72) 10%,
+      #000000 17%,
+      #000000 83%,
+      rgba(0, 0, 0, 0.72) 90%,
+      rgba(0, 0, 0, 0.25) 96%,
+      transparent 100%
+    );
+  }
+}
+
+
+
+

@@ -1,0 +1,56 @@
+[package]
+name = "openplay"
+version = "1.0.1"
+description = "aioNite - Cross-Platform Game Library & Launcher"
+authors = ["ScreamyCat", "aioNite Developers"]
+edition = "2021"
+default-run = "openplay"
+
+[lib]
+name = "openplay_lib"
+crate-type = ["staticlib", "cdylib", "rlib"]
+
+[[bin]]
+name = "openplay"
+path = "src/main.rs"
+
+[[bin]]
+name = "openplay-core"
+path = "src/daemon_main.rs"
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+
+[dependencies]
+tauri = { version = "2", features = ["protocol-asset"] }
+tauri-plugin-opener = "2"
+serde = { version = "1.0", features = ["derive"] }
+serde_json = "1.0"
+rusqlite = { version = "0.32", features = ["bundled", "backup"] }
+tokio = { version = "1", features = ["full"] }
+reqwest = { version = "0.12", default-features = false, features = ["json", "rustls-tls"] }
+dirs = "5.0"
+uuid = { version = "1.10", features = ["v4", "serde"] }
+chrono = { version = "0.4", features = ["serde"] }
+regex = "1.10"
+sysinfo = "0.33"
+zip = { version = "2", default-features = false, features = ["deflate"] }
+rfd = "0.15"
+sha2 = "0.10"
+hex = "0.4"
+base64 = "0.22"
+
+[profile.dev]
+opt-level = 1
+debug = "line-tables-only"
+
+[profile.dev.package."*"]
+opt-level = 2
+debug = 0
+
+[profile.release]
+codegen-units = 1
+lto = true
+opt-level = 3
+panic = "abort"
+strip = true

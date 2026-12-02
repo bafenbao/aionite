@@ -1,0 +1,457 @@
+import React, { useState, useEffect, useRef } from "react";
+import { useTranslation } from "react-i18next";
+import { invoke } from "@tauri-apps/api/core";
+import { getVersion } from "@tauri-apps/api/app";
+import {
+  X,
+  Library,
+  Settings,
+  RefreshCw,
+  Sparkles,
+  ChevronRight,
+  Layers,
+  Loader2,
+  HardDrive,
+  Palette,
+  Blocks,
+  Tv,
+} from "lucide-react";
+import { ConnectedLibraryItem } from "../types/backup";
+import { PlatformIcon } from "./icons/PlatformIcons";
+
+interface LeftDrawerProps {
+  isOpen: boolean;
+  onClose: () => void;
+  onEnterConsoleMode?: () => void;
+  onOpenLibraryManager: () => void;
+  onOpenThemes?: () => void;
+  onOpenPlugins?: () => void;
+  onOpenSettings: (tab?: string) => void;
+  gameCount?: number;
+  onRefreshAll: () => void;
+  onRefreshAllLibraries: () => void;
+  onRefreshAllMetadata: () => void;
+  onRefreshInstalledMetadata: () => void;
+  onRefreshLibrary: (provider: string) => void;
+  isSyncingMetadata?: boolean;
+  isScanning?: boolean;
+  isFullRefreshing?: boolean;
+}
+
+export const LeftDrawer: React.FC<LeftDrawerProps> = ({
+  isOpen,
+  onClose,
+  onEnterConsoleMode,
+  onOpenLibraryManager,
+  onOpenThemes,
+  onOpenPlugins,
+  onOpenSettings,
+  onRefreshAll,
+  onRefreshAllLibraries,
+  onRefreshAllMetadata,
+  onRefreshInstalledMetadata,
+  onRefreshLibrary,
+  isSyncingMetadata = false,
+  isScanning = false,
+  isFullRefreshing = false,
+}) => {
+  const { t } = useTranslation();
+  const [isRefreshHovered, setIsRefreshHovered] = useState(false);
+  const [isRefreshExpanded, setIsRefreshExpanded] = useState(false);
+  const [connectedLibs, setConnectedLibs] = useState<ConnectedLibraryItem[]>([]);
+  const [appVersion, setAppVersion] = useState("0.1.4");
+  const hoverTimeoutRef = useRef<number | null>(null);
+  const drawerRef = useRef<HTMLElement | null>(null);
+  const refreshContainerRef = useRef<HTMLDivElement | null>(null);
+
+  useEffect(() => {
+    getVersion()
+      .then((ver) => setAppVersion(ver))
+      .catch(() => setAppVersion("0.1.4"));
+  }, []);
+
+  useEffect(() => {
+    if (isOpen) {
+      invoke<ConnectedLibraryItem[]>("get_connected_libraries")
+        .then((items) => setConnectedLibs(items || []))
+        .catch((err) => console.warn("Failed to load connected libraries:", err));
+    } else {
+      if (hoverTimeoutRef.current) clearTimeout(hoverTimeoutRef.current);
+      setIsRefreshHovered(false);
+      setIsRefreshExpanded(false);
+    }
+  }, [isOpen]);
+
+  // Auto-open Refresh flyout when controller focus lands on Refresh, and auto-close when focus moves to another main drawer item
+  useEffect(() => {
+    const drawerEl = drawerRef.current;
+    if (!drawerEl || !isOpen) return;
+
+    const handleGamepadFocus = (e: Event) => {
+      const target = e.target as HTMLElement | null;
+      if (!target) return;
+      if (refreshContainerRef.current?.contains(target)) {
+        setIsRefreshExpanded(true);
+      } else {
+        setIsRefreshExpanded(false);
+        setIsRefreshHovered(false);
+      }
+    };
+
+    drawerEl.addEventListener("gamepadfocus", handleGamepadFocus);
+    return () => {
+      drawerEl.removeEventListener("gamepadfocus", handleGamepadFocus);
+    };
+  }, [isOpen]);
+
+  const handleMouseEnterRefresh = () => {
+    if (hoverTimeoutRef.current) clearTimeout(hoverTimeoutRef.current);
+    setIsRefreshHovered(true);
+  };
+
+  const handleMouseLeaveRefresh = () => {
+    hoverTimeoutRef.current = window.setTimeout(() => {
+      setIsRefreshHovered(false);
+    }, 250);
+  };
+
+  const isFlyoutVisible = isOpen && (isRefreshHovered || isRefreshExpanded);
+
+  return (
+    <>
+      {/* Backdrop */}
+      <div
+        onClick={onClose}
+        className={`fixed inset-0 z-40 theme-modal-backdrop transition-opacity duration-200 ${
+          isOpen ? "opacity-100 pointer-events-auto" : "opacity-0 pointer-events-none"
+        }`}
+      />
+
+      {/* Sliding Drawer Container: Smoked Neutral Dark Glass */}
+      <aside
+        ref={drawerRef}
+        data-theme-part="drawer"
+        data-gamepad-zone={isOpen ? "left-drawer" : undefined}
+        className={`fixed top-0 left-0 bottom-0 w-64 theme-panel-surface backdrop-blur-2xl border-r border-white/10 z-50 flex flex-col shadow-[0_20px_60px_rgba(0,0,0,0.85)] transition-transform duration-250 ease-out select-none ${
+          isOpen ? "translate-x-0" : "-translate-x-full"
+        }`}
+      >
+        {/* Header */}
+        <div className="h-14 px-4 border-b border-white/10 flex items-center justify-between bg-white/[0.03] backdrop-blur-sm shrink-0">
+          <div className="flex items-center space-x-2.5">
+            <img
+              src="/OpenPlayIcon.svg"
+              alt={t("leftDrawer.brandAlt")}
+              className="w-5 h-5 invert filter drop-shadow-[0_0_8px_rgba(168,85,247,0.4)]"
+            />
+            <span className="font-extrabold text-sm text-white tracking-wide">
+              {t("app.title")}
+            </span>
+          </div>
+
+          <button
+            onClick={onClose}
+            data-gamepad-close="true"
+            aria-label={t("leftDrawer.close")}
+            className="w-7 h-7 rounded-full bg-white/5 hover:bg-white/15 text-zinc-400 hover:text-white flex items-center justify-center transition-colors cursor-pointer border border-white/5"
+          >
+            <X className="w-4 h-4 text-zinc-400" />
+          </button>
+        </div>
+
+        {/* Navigation Items */}
+        <div data-theme-part="drawer-menu" className="p-3 space-y-1.5 text-xs">
+          {/* Library Button */}
+          <button
+            onClick={() => {
+              onClose();
+              onOpenLibraryManager();
+            }}
+            className="w-full flex items-center space-x-3 px-3 py-2.5 rounded-xl bg-white/[0.04] hover:bg-white/[0.08] text-zinc-200 hover:text-white border border-white/10 font-semibold transition-all shadow-sm cursor-pointer group"
+          >
+            <Library className="w-4 h-4 text-zinc-400 group-hover:text-white shrink-0 transition-colors" />
+            <div className="text-left flex-1 min-w-0">
+              <div className="text-zinc-100">{t("leftDrawer.libraryManager")}</div>
+              <div className="text-[10px] text-zinc-500 font-normal truncate">
+                {t("leftDrawer.libraryManagerDescription")}
+              </div>
+            </div>
+          </button>
+
+          {/* Themes Button */}
+          <button
+            onClick={() => {
+              onClose();
+              if (onOpenThemes) onOpenThemes();
+            }}
+            className="w-full flex items-center space-x-3 px-3 py-2.5 rounded-xl bg-white/[0.04] hover:bg-white/[0.08] text-zinc-200 hover:text-white border border-white/10 font-semibold transition-all shadow-sm cursor-pointer group"
+          >
+            <Palette className="w-4 h-4 text-zinc-400 group-hover:text-white shrink-0 transition-colors" />
+            <div className="text-left flex-1 min-w-0">
+              <div className="text-zinc-100">{t("leftDrawer.themes")}</div>
+              <div className="text-[10px] text-zinc-500 font-normal truncate">
+                {t("leftDrawer.themesDescription")}
+              </div>
+            </div>
+          </button>
+
+          {/* Plugins Button */}
+          <button
+            onClick={() => {
+              onClose();
+              if (onOpenPlugins) onOpenPlugins();
+            }}
+            className="w-full flex items-center space-x-3 px-3 py-2.5 rounded-xl bg-white/[0.04] hover:bg-white/[0.08] text-zinc-200 hover:text-white border border-white/10 font-semibold transition-all shadow-sm cursor-pointer group"
+          >
+            <Blocks className="w-4 h-4 text-zinc-400 group-hover:text-white shrink-0 transition-colors" />
+            <div className="text-left flex-1 min-w-0">
+              <div className="text-zinc-100">{t("leftDrawer.plugins")}</div>
+              <div className="text-[10px] text-zinc-500 font-normal truncate">
+                {t("leftDrawer.pluginsDescription")}
+              </div>
+            </div>
+          </button>
+
+          {/* Console Mode Button */}
+          {onEnterConsoleMode && (
+            <button
+              onClick={() => {
+                onClose();
+                onEnterConsoleMode();
+              }}
+              className="w-full flex items-center space-x-3 px-3 py-2.5 rounded-xl bg-white/[0.04] hover:bg-white/[0.08] text-zinc-200 hover:text-white border border-white/10 font-semibold transition-all shadow-sm cursor-pointer group"
+            >
+              <Tv className="w-4 h-4 text-zinc-400 group-hover:text-white shrink-0 transition-colors" />
+              <div className="text-left flex-1 min-w-0">
+                <div className="text-zinc-100">{t("leftDrawer.consoleMode")}</div>
+                <div className="text-[10px] text-zinc-500 font-normal truncate">
+                  {t("leftDrawer.consoleModeDescription")}
+                </div>
+              </div>
+              <kbd className="text-[10px] px-1.5 py-0.5 rounded bg-black/40 border border-white/10 text-zinc-400 font-mono">
+                F12
+              </kbd>
+            </button>
+          )}
+
+          {/* Refresh Menu Item with Hover Flyout */}
+          <div
+            ref={refreshContainerRef}
+            className="relative"
+            onMouseEnter={handleMouseEnterRefresh}
+            onMouseLeave={handleMouseLeaveRefresh}
+          >
+            <button
+              data-gamepad-submenu-trigger="true"
+              onClick={() => setIsRefreshExpanded((prev) => !prev)}
+              className={`w-full flex items-center justify-between px-3 py-2.5 rounded-xl transition-all font-medium cursor-pointer group ${
+                isFlyoutVisible
+                  ? "bg-white/10 text-white shadow-sm border border-white/15"
+                  : "text-zinc-300 hover:text-white hover:bg-white/[0.05]"
+              }`}
+            >
+              <div className="flex items-center space-x-3">
+                {isScanning || isSyncingMetadata ? (
+                  <Loader2 className="w-4 h-4 text-white animate-spin shrink-0" />
+                ) : (
+                  <RefreshCw className="w-4 h-4 text-zinc-400 group-hover:text-white shrink-0 transition-colors" />
+                )}
+                <div className="text-left">
+                  <span>{t("leftDrawer.refresh")}</span>
+                  {(isScanning || isSyncingMetadata) && (
+                    <span className="text-[10px] text-zinc-400 block leading-none">
+                      {t("leftDrawer.syncing")}
+                    </span>
+                  )}
+                </div>
+              </div>
+              <ChevronRight
+                className={`w-3.5 h-3.5 text-zinc-500 transition-transform duration-200 ${
+                  isFlyoutVisible ? "rotate-90 sm:rotate-0 sm:translate-x-0.5 text-white" : "group-hover:text-zinc-300"
+                }`}
+              />
+            </button>
+
+            {/* Submenu Flyout (Neutral Smoked Dark Glass) */}
+            {isFlyoutVisible && (
+              <div
+                data-gamepad-submenu="true"
+                className="absolute left-full top-0 ml-2 w-72 theme-panel-surface backdrop-blur-2xl border border-white/10 rounded-2xl shadow-[0_16px_48px_rgba(0,0,0,0.8)] p-2.5 z-50 flex flex-col space-y-1 text-zinc-200 animate-in fade-in slide-in-from-left-2 duration-150"
+              >
+                <div className="px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider text-zinc-500 flex items-center justify-between">
+                  <span>{t("leftDrawer.refreshOptions")}</span>
+                  {(isScanning || isSyncingMetadata || isFullRefreshing) && (
+                    <Loader2 className="w-3 h-3 text-white animate-spin" />
+                  )}
+                </div>
+
+                {/* 1. Refresh All (Libraries + Metadata) */}
+                <button
+                  onClick={() => {
+                    onClose();
+                    onRefreshAll();
+                  }}
+                  className="w-full text-left p-2.5 rounded-xl theme-accent-subtle-bg border border-[var(--app-accent-color)]/30 hover:border-[var(--app-accent-color)]/50 transition-all group flex items-start space-x-2.5 cursor-pointer"
+                >
+                  <Sparkles className="w-4 h-4 theme-accent-text group-hover:opacity-90 mt-0.5 shrink-0 transition-colors" />
+                  <div>
+                    <div className="font-semibold text-xs text-zinc-100 group-hover:text-white flex items-center space-x-1.5">
+                      <span>{t("leftDrawer.refreshAll")}</span>
+                      <span className="text-[9px] px-1.5 py-0.2 rounded theme-accent-pill font-mono font-bold">{t("leftDrawer.refreshAllBadge")}</span>
+                    </div>
+                    <div className="text-[10px] text-zinc-400 leading-tight mt-0.5">
+                      {t("leftDrawer.refreshAllDescription")}
+                    </div>
+                  </div>
+                </button>
+
+                {/* 2. Refresh All libraries */}
+                <button
+                  onClick={() => {
+                    onClose();
+                    onRefreshAllLibraries();
+                  }}
+                  className="w-full text-left p-2.5 rounded-xl hover:bg-white/10 transition-colors group flex items-start space-x-2.5 cursor-pointer border border-transparent hover:border-white/10"
+                >
+                  <RefreshCw className="w-4 h-4 text-zinc-400 group-hover:text-white mt-0.5 shrink-0 transition-colors" />
+                  <div>
+                    <div className="font-semibold text-xs text-zinc-200 group-hover:text-white">
+                      {t("leftDrawer.refreshAllLibraries")}
+                    </div>
+                    <div className="text-[10px] text-zinc-400 leading-tight mt-0.5">
+                      {t("leftDrawer.refreshAllLibrariesDescription")}
+                    </div>
+                  </div>
+                </button>
+
+                {/* 3. Refresh All Metadata */}
+                <button
+                  onClick={() => {
+                    onClose();
+                    onRefreshAllMetadata();
+                  }}
+                  className="w-full text-left p-2.5 rounded-xl hover:bg-white/10 transition-colors group flex items-start space-x-2.5 cursor-pointer border border-transparent hover:border-white/10"
+                >
+                  <Layers className="w-4 h-4 text-zinc-400 group-hover:text-white mt-0.5 shrink-0 transition-colors" />
+                  <div>
+                    <div className="font-semibold text-xs text-zinc-200 group-hover:text-white">
+                      {t("leftDrawer.refreshAllMetadata")}
+                    </div>
+                    <div className="text-[10px] text-zinc-400 leading-tight mt-0.5">
+                      {t("leftDrawer.refreshAllMetadataDescription")}
+                    </div>
+                  </div>
+                </button>
+
+                {/* 4. Refresh Installed Metadata */}
+                <button
+                  onClick={() => {
+                    onClose();
+                    onRefreshInstalledMetadata();
+                  }}
+                  className="w-full text-left p-2.5 rounded-xl hover:bg-white/10 transition-colors group flex items-start space-x-2.5 cursor-pointer border border-transparent hover:border-white/10"
+                >
+                  <HardDrive className="w-4 h-4 text-zinc-400 group-hover:text-white mt-0.5 shrink-0 transition-colors" />
+                  <div>
+                    <div className="font-semibold text-xs text-zinc-200 group-hover:text-white">
+                      {t("leftDrawer.refreshInstalledMetadata")}
+                    </div>
+                    <div className="text-[10px] text-zinc-400 leading-tight mt-0.5">
+                      {t("leftDrawer.refreshInstalledMetadataDescription")}
+                    </div>
+                  </div>
+                </button>
+
+                <div className="h-px bg-white/10 my-1" />
+
+                {/* 3. Refresh individual connected library (Option A: Categorized) */}
+                <div className="px-2.5 pt-1 text-[10px] font-bold uppercase tracking-wider text-zinc-500 flex items-center justify-between">
+                  <span>{t("leftDrawer.connectedLibraries")}</span>
+                  <Layers className="w-3 h-3 text-zinc-500" />
+                </div>
+
+                {/* Subcategory: Stores */}
+                {connectedLibs.some((l) => l.category === "store") && (
+                  <div className="space-y-0.5">
+                    <div className="px-2.5 pt-1 text-[9px] font-bold uppercase tracking-wider text-zinc-500">
+                      {t("leftDrawer.stores")}
+                    </div>
+                    {connectedLibs
+                      .filter((l) => l.category === "store")
+                      .map((lib) => (
+                        <button
+                          key={lib.id}
+                          onClick={() => {
+                            onClose();
+                            onRefreshLibrary(lib.id);
+                          }}
+                          className="w-full text-left px-2.5 py-1.5 rounded-xl hover:bg-white/10 transition-colors flex items-center justify-between text-xs text-zinc-300 hover:text-white cursor-pointer group border border-transparent hover:border-white/10"
+                        >
+                          <div className="flex items-center space-x-2.5">
+                            <PlatformIcon platform={lib.id} className="w-4 h-4 shrink-0" />
+                            <span className="font-medium truncate max-w-[130px]">{lib.name}</span>
+                          </div>
+                          <span className="text-[10px] text-zinc-500 group-hover:text-zinc-300 font-mono">
+                            {t("leftDrawer.scan")}
+                          </span>
+                        </button>
+                      ))}
+                  </div>
+                )}
+
+                {/* Subcategory: Consoles & Retro */}
+                {connectedLibs.some((l) => l.category === "emulation") && (
+                  <div className="space-y-0.5 pt-1">
+                    <div className="px-2.5 pt-1 text-[9px] font-bold uppercase tracking-wider text-zinc-500">
+                      {t("leftDrawer.consolesRetro")}
+                    </div>
+                    {connectedLibs
+                      .filter((l) => l.category === "emulation")
+                      .map((lib) => (
+                        <button
+                          key={lib.id}
+                          onClick={() => {
+                            onClose();
+                            onRefreshLibrary(lib.id);
+                          }}
+                          className="w-full text-left px-2.5 py-1.5 rounded-xl hover:bg-white/10 transition-colors flex items-center justify-between text-xs text-zinc-300 hover:text-white cursor-pointer group border border-transparent hover:border-white/10"
+                        >
+                          <div className="flex items-center space-x-2.5">
+                            <PlatformIcon
+                              platform={lib.id === "retroachievements" ? "retroachievements" : lib.name}
+                              className="w-4 h-4 shrink-0"
+                            />
+                            <span className="font-medium truncate max-w-[130px]">{lib.name}</span>
+                          </div>
+                          <span className="text-[10px] text-zinc-500 group-hover:text-zinc-300 font-mono">
+                            {t("leftDrawer.scan")}
+                          </span>
+                        </button>
+                      ))}
+                  </div>
+                )}
+              </div>
+            )}
+          </div>
+
+          {/* Settings Button */}
+          <button
+            onClick={() => {
+              onClose();
+              onOpenSettings();
+            }}
+            className="w-full flex items-center space-x-3 px-3 py-2.5 rounded-xl text-zinc-300 hover:text-white hover:bg-white/[0.05] transition-all font-medium cursor-pointer group"
+          >
+            <Settings className="w-4 h-4 text-zinc-400 group-hover:text-white shrink-0 transition-colors" />
+            <span>{t("leftDrawer.settings")}</span>
+          </button>
+        </div>
+
+        {/* Footer */}
+        <div className="mt-auto p-4 border-t border-white/10 bg-white/[0.02] backdrop-blur-sm text-[11px] text-zinc-500 flex justify-between items-center">
+          <span>{t("leftDrawer.version", { version: appVersion })}</span>
+        </div>
+      </aside>
+    </>
+  );
+};
