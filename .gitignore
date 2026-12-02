@@ -46,3 +46,6 @@ GEMINI.md
 *.sqlite
 *.sqlite3
 *.bak
+# Local credential for one-off publish (never commit)
+.github-token.txt
+.github-token
