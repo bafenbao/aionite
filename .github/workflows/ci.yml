@@ -42,6 +42,38 @@ jobs:
       - name: i18n consistency
         run: npm run test:i18n
 
+      - name: Frontend bundle
+        run: npm run build
+
+  bundle-smoke:
+    name: Bundle smoke (windows, release profile)
+    runs-on: windows-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Setup Rust
+        uses: dtolnay/rust-toolchain@stable
+
+      - name: Rust cache
+        uses: swatinem/rust-cache@v2
+        with:
+          workspaces: src-tauri
+
+      - name: Install frontend dependencies
+        run: npm ci
+
+      # Compiles the real binary in release profile but skips installer packaging, so it
+      # catches release-only build/link/resource errors in ~8 min instead of ~25.
+      - name: Build app (no installers)
+        run: npx tauri build --no-bundle
+
   rust:
     name: Rust (clippy)
     runs-on: ubuntu-22.04
