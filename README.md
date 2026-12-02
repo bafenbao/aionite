@@ -12,12 +12,14 @@
 
 **原生支持 Windows 与 Linux • 动态封面 • 内置丰富功能 • 轻量无臃肿**
 
-[![发布版本](https://img.shields.io/github/v/release/Screamycat/OpenPlay?label=Release&color=783efe)](https://github.com/Screamycat/OpenPlay/releases/latest)
+[![发布版本](https://img.shields.io/github/v/release/bafenbao/aionite?label=Release&color=783efe)](https://github.com/bafenbao/aionite/releases/latest)
 [![许可证：GPL v3](https://img.shields.io/badge/License-GPLv3-blue.svg)](https://www.gnu.org/licenses/gpl-3.0)
 [![Tauri v2](https://img.shields.io/badge/Desktop-Tauri_v2-24C8DB?logo=tauri&logoColor=white)](https://v2.tauri.app/)
 [![Rust](https://img.shields.io/badge/Backend-Rust-DEA584?logo=rust&logoColor=white)](https://www.rust-lang.org)
 [![React 19](https://img.shields.io/badge/Frontend-React_19-61DAFB&logo=react&logoColor=black)](https://react.dev)
 [![支持平台](https://img.shields.io/badge/Platforms-Windows_%7C_Linux-555555?logo=linux&logoColor=white)](#跨平台与-linux-优势)
+
+> **上游致谢**：本项目基于 [ScreamyCat/OpenPlay](https://github.com/Screamycat/OpenPlay) 修改而来，遵循 [GPL v3](LICENSE) 协议分发；上游版权归其原作者所有，本仓库的修改部分同样以 GPL v3 授权。
 
 ---
 
@@ -240,7 +242,7 @@ graph TD
 
 ## 📥 下载与安装
 
-从 **[GitHub Releases](https://github.com/Screamycat/OpenPlay/releases/latest)** 下载最新版本：
+从 **[GitHub Releases](https://github.com/bafenbao/aionite/releases/latest)** 下载最新版本：
 
 - **Windows**：运行 Tauri 生成的 NSIS 安装程序。
 - **Linux**：运行 Tauri 生成的 `.AppImage`，或安装 `.deb` 包。
@@ -265,8 +267,8 @@ graph TD
 1. **克隆仓库：**
 
    ```bash
-   git clone https://github.com/Screamycat/OpenPlay.git
-   cd OpenPlay
+   git clone https://github.com/bafenbao/aionite.git
+   cd aionite
    ```
 
 2. **安装前端依赖：**
