@@ -188,7 +188,11 @@
       "twitchIdPlaceholder": "Twitch 客户端 ID...",
       "clientSecret": "客户端密钥",
       "twitchSecretPlaceholder": "Twitch 客户端密钥...",
-      "registerTwitch": "注册免费的 Twitch 开发者应用，以获取 IGDB API 凭据"
+      "registerTwitch": "注册免费的 Twitch 开发者应用，以获取 IGDB API 凭据",
+      "threeDmTitle": "3DM（中文元数据与资讯）",
+      "threeDmDescription": "从 3dmgame.com 获取简体中文名称、类型、评分与资讯。页面按英文名推断地址，冷门作品可能找不到。",
+      "threeDmOn": "已启用",
+      "threeDmOff": "已关闭"
     },
     "controller": {
       "title": "控制器与游戏手柄导航",
@@ -1851,6 +1855,7 @@
     "achievements": "成就",
     "news": "新闻",
     "descriptionFallback": "暂无简介。请打开游戏属性 -> 下载元数据，以获取丰富的商店详情。",
+    "newsSourceAll": "全部",
     "fetchingNews": "正在获取最新新闻和更新说明...",
     "noNews": "未找到此游戏的新闻文章或更新日志。",
     "openSteamNewsHub": "打开 Steam 新闻中心",

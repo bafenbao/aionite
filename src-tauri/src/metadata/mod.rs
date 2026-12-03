@@ -5,4 +5,5 @@ pub mod epic;
 pub mod igdb;
 pub mod retroachievements;
 pub mod scores;
+pub mod three_dm;
 

@@ -739,6 +739,16 @@ export const GameDetails: React.FC<GameDetailsProps> = ({
   const [newsItems, setNewsItems] = useState<SteamNewsItem[]>([]);
   const [isLoadingNews, setIsLoadingNews] = useState(false);
   const [selectedArticle, setSelectedArticle] = useState<SteamNewsItem | null>(null);
+  // Steam and 3DM headlines are merged into one feed, so the tab exposes a source
+  // filter instead of two separate lists.
+  const [newsSourceFilter, setNewsSourceFilter] = useState<"all" | "steam" | "3dm">("all");
+  const visibleNews = useMemo(
+    () =>
+      newsSourceFilter === "all"
+        ? newsItems
+        : newsItems.filter((i) => (i.source ?? "Steam").toLowerCase() === newsSourceFilter),
+    [newsItems, newsSourceFilter]
+  );
 
   // Play Actions / Dual Launch dropdown state
   const [isPlayActionsDropdownOpen, setIsPlayActionsDropdownOpen] = useState(false);
@@ -889,18 +899,32 @@ export const GameDetails: React.FC<GameDetailsProps> = ({
         .finally(() => setIsLoadingHltb(false));
     }
 
-    // 3. Fetch News & Patch Notes (Supports Steam AppID directly + auto title resolution for non-Steam/backup games)
+    // 3. Fetch News & Patch Notes. Steam is the primary feed; 3DM adds Chinese
+    //    coverage for titles Steam does not carry (or carries only in English).
     setIsLoadingNews(true);
-    invoke<SteamNewsItem[]>("get_game_news", {
+    const steamNews = invoke<SteamNewsItem[]>("get_game_news", {
       gameId: game.id,
       title: game.title,
       appid: steamAppId ? String(steamAppId) : null
     })
-      .then((items) => setNewsItems(items))
+      .then((items) => items.map((item) => ({ ...item, source: "Steam" })))
       .catch((e) => {
-        console.warn("Game news fetch error:", e);
-        setNewsItems([]);
-      })
+        console.warn("Steam news fetch error:", e);
+        return [] as SteamNewsItem[];
+      });
+
+    const threeDmNews = invoke<SteamNewsItem[]>("get_3dm_news", {
+      title: game.title,
+      url: null
+    })
+      .then((items) => items.map((item) => ({ ...item, source: "3DM" })))
+      .catch((e) => {
+        console.warn("3DM news fetch error:", e);
+        return [] as SteamNewsItem[];
+      });
+
+    Promise.all([steamNews, threeDmNews])
+      .then(([steam, threeDm]) => setNewsItems([...steam, ...threeDm].sort((a, b) => b.date - a.date)))
       .finally(() => setIsLoadingNews(false));
   }, [game.id, game.source_id, game.title]);
 
@@ -1814,9 +1838,9 @@ export const GameDetails: React.FC<GameDetailsProps> = ({
                   }`}
                 >
                   <span>{t("gameDetails.news")}</span>
-                  {newsItems.length > 0 && (
+                  {visibleNews.length > 0 && (
                     <span className="text-[10px] px-1.5 py-0.2 rounded-full bg-white/15 text-white font-mono">
-                      {newsItems.length}
+                      {visibleNews.length}
                     </span>
                   )}
                   {activeTab === "news" && (
@@ -1848,12 +1872,46 @@ export const GameDetails: React.FC<GameDetailsProps> = ({
                 {/* Tab 3: News & Activity Feed (Terraria Style) */}
                 {activeTab === "news" && (
                   <div className="space-y-5">
+                    {(() => {
+                      const sources = Array.from(
+                        new Set(newsItems.map((i) => (i.source ?? "Steam") as string))
+                      );
+                      if (sources.length < 2) return null;
+                      const chip = (key: "all" | "steam" | "3dm", label: string) => (
+                        <button
+                          key={key}
+                          type="button"
+                          onClick={() => setNewsSourceFilter(key)}
+                          className={`px-2.5 py-1 rounded-full text-[11px] font-bold border transition-colors cursor-pointer ${
+                            newsSourceFilter === key
+                              ? "theme-accent-btn border-transparent"
+                              : "bg-white/5 border-white/10 text-zinc-400 hover:text-white"
+                          }`}
+                        >
+                          {label}
+                          <span className="ml-1.5 font-mono opacity-70">
+                            {key === "all"
+                              ? newsItems.length
+                              : newsItems.filter(
+                                  (i) => (i.source ?? "Steam").toLowerCase() === key
+                                ).length}
+                          </span>
+                        </button>
+                      );
+                      return (
+                        <div className="flex items-center space-x-1.5">
+                          {chip("all", t("gameDetails.newsSourceAll"))}
+                          {sources.includes("Steam") && chip("steam", "Steam")}
+                          {sources.includes("3DM") && chip("3dm", "3DM")}
+                        </div>
+                      );
+                    })()}
                     {isLoadingNews ? (
                       <div className="flex flex-col items-center justify-center py-16 space-y-3 text-zinc-400 text-xs">
                         <Loader2 className="w-6 h-6 animate-spin theme-accent-text" />
                         <span>{t("gameDetails.fetchingNews")}</span>
                       </div>
-                    ) : newsItems.length === 0 ? (
+                    ) : visibleNews.length === 0 ? (
                       <div className="p-8 bg-black/35 border border-white/10 rounded-2xl text-center space-y-2">
                         <Newspaper className="w-8 h-8 text-zinc-600 mx-auto" />
                         <p className="text-xs text-zinc-400">{t("gameDetails.noNews")}</p>
@@ -1875,7 +1933,7 @@ export const GameDetails: React.FC<GameDetailsProps> = ({
                       <div className="space-y-6">
                         {/* Top Featured Hero Card */}
                         {(() => {
-                          const featured = newsItems[0];
+                          const featured = visibleNews[0];
                           const bannerImg = featured.image_url || featured.banner_image;
                           return (
                             <div
@@ -1937,9 +1995,11 @@ export const GameDetails: React.FC<GameDetailsProps> = ({
                                   {featured.title}
                                 </h3>
 
-                                <p className="text-xs text-zinc-300 leading-relaxed line-clamp-3">
-                                  {formatNewsExcerpt(featured.contents)}
-                                </p>
+                                {formatNewsExcerpt(featured.contents) && (
+                                  <p className="text-xs text-zinc-300 leading-relaxed line-clamp-3">
+                                    {formatNewsExcerpt(featured.contents)}
+                                  </p>
+                                )}
 
                                 <div className="pt-2 flex items-center justify-between">
                                   <span
@@ -1968,13 +2028,13 @@ export const GameDetails: React.FC<GameDetailsProps> = ({
                         })()}
 
                         {/* Subsequent News & Activity Cards */}
-                        {newsItems.length > 1 && (
+                        {visibleNews.length > 1 && (
                           <div className="space-y-3">
                             <h4 className="text-xs font-bold uppercase tracking-wider text-zinc-400 pt-2 border-t border-white/10">
                               {t("gameDetails.recentEvents")}
                             </h4>
                             <div className="grid grid-cols-1 md:grid-cols-2 gap-3.5">
-                              {newsItems.slice(1).map((item) => {
+                              {visibleNews.slice(1).map((item) => {
                                 const bannerImg = item.image_url || item.banner_image;
                                 return (
                                   <div
@@ -2020,9 +2080,11 @@ export const GameDetails: React.FC<GameDetailsProps> = ({
                                       <h5 className="text-xs font-bold text-white group-hover:theme-accent-text transition-colors line-clamp-2">
                                         {item.title}
                                       </h5>
-                                      <p className="text-[11px] text-zinc-400 leading-relaxed line-clamp-2">
-                                        {formatNewsExcerpt(item.contents)}
-                                      </p>
+                                      {formatNewsExcerpt(item.contents) && (
+                                        <p className="text-[11px] text-zinc-400 leading-relaxed line-clamp-2">
+                                          {formatNewsExcerpt(item.contents)}
+                                        </p>
+                                      )}
                                     </div>
                                     <div className="pt-2 flex items-center justify-between border-t border-white/5 text-[11px]">
                                       <span

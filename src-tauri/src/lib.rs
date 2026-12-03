@@ -53,7 +53,7 @@ pub(crate) use commands::emulator::{scan_and_import_console_roms_core};
 pub(crate) use commands::integrations::{authenticate_amazon_code_core, authenticate_battlenet_payload_core, authenticate_ea_token_core, authenticate_gog_code_core, authenticate_ubisoft_ticket_core, authenticate_xbox_token_core, scan_epic_library_core, scan_provider_library_core, scan_steam_library_core, sync_all_libraries_core};
 pub(crate) use commands::launch::{install_game_core};
 pub(crate) use commands::library::{add_local_games_core, save_game_core, sync_and_get_all_games_core, sync_and_get_games_page_core};
-pub(crate) use commands::metadata::{fetch_metadata_from_source_core, get_game_current_players_core, get_game_news_core, optimize_animated_artwork_core, sync_all_metadata_core};
+pub(crate) use commands::metadata::{fetch_metadata_from_source_core, get_game_current_players_core, get_game_news_core, get_3dm_news_core, optimize_animated_artwork_core, sync_all_metadata_core};
 pub(crate) use commands::scan::{import_playnite_backup_core};
 pub(crate) use commands::updater::{apply_update_and_restart_core, check_for_app_updates_core, download_app_update_core};
 // --- end re-exports ---
@@ -275,6 +275,7 @@ pub fn run() {
             commands::metadata::get_steam_current_players,
             commands::metadata::get_game_current_players,
             commands::metadata::get_steam_news,
+            commands::metadata::get_3dm_news,
             commands::metadata::get_store_trailers,
             commands::metadata::get_game_hltb,
             commands::metadata::search_steamgriddb,

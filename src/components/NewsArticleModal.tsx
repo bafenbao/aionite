@@ -16,6 +16,8 @@ export interface SteamNewsItem {
   banner_image?: string;
   image_url?: string;
   category?: string;
+  /** Where the item came from ("Steam", "3DM", …). Absent means Steam. */
+  source?: string;
 }
 
 interface NewsArticleModalProps {

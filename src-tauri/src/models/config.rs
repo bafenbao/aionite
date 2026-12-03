@@ -67,6 +67,10 @@ pub struct AppConfig {
     pub igdb_client_id: Option<String>,
     pub igdb_client_secret: Option<String>,
 
+    // 3DM (3dmgame.com) metadata/news source. `None` means "enabled" so existing
+    // profiles pick the source up without a config migration.
+    pub enable_3dm_metadata: Option<bool>,
+
     // Library Organization & Duplicates
     pub merge_duplicates: Option<bool>,
     pub unmerged_game_ids: Option<Vec<String>>,
@@ -158,6 +162,7 @@ impl Default for AppConfig {
             retroachievements_api_key: None,
             igdb_client_id: None,
             igdb_client_secret: None,
+            enable_3dm_metadata: Some(true),
             merge_duplicates: Some(true),
             unmerged_game_ids: Some(Vec::new()),
             sync_on_startup: Some(true),

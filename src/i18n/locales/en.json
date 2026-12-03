@@ -188,7 +188,11 @@
       "twitchIdPlaceholder": "Twitch Client ID...",
       "clientSecret": "Client Secret",
       "twitchSecretPlaceholder": "Twitch Client Secret...",
-      "registerTwitch": "Register a free Twitch Developer app for IGDB API credentials"
+      "registerTwitch": "Register a free Twitch Developer app for IGDB API credentials",
+      "threeDmTitle": "3DM (Chinese Metadata & News)",
+      "threeDmDescription": "Adds Simplified Chinese titles, genres, scores and news from 3dmgame.com. Pages are resolved from the English title, so obscure titles may not be found.",
+      "threeDmOn": "Enabled",
+      "threeDmOff": "Disabled"
     },
     "controller": {
       "title": "Controller & Gamepad Navigation",
@@ -1851,6 +1855,7 @@
     "achievements": "Achievements",
     "news": "News",
     "descriptionFallback": "No description available yet. Open Game Properties -> Download Metadata to fetch rich store details.",
+    "newsSourceAll": "All",
     "fetchingNews": "Fetching latest news and patch notes...",
     "noNews": "No news articles or changelogs found for this game.",
     "openSteamNewsHub": "Open Steam News Hub",

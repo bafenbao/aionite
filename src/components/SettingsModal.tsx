@@ -1405,6 +1405,44 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                     <ExternalLink className="w-3 h-3" />
                   </button>
                 </div>
+
+                {/* 3DM (Chinese metadata + news) */}
+                <div className="bg-white/[0.02] border border-white/5 rounded-xl p-4 space-y-3.5">
+                  <div className="flex items-center justify-between">
+                    <div className="font-semibold text-white">
+                      {t("settings.apis.threeDmTitle")}
+                    </div>
+                    <span
+                      className={`text-[10px] px-2 py-0.5 rounded-full font-bold border ${
+                        (formConfig.enable_3dm_metadata ?? true)
+                          ? "bg-white/10 text-zinc-200 border-white/20"
+                          : "bg-white/5 text-zinc-400 border-white/10"
+                      }`}
+                    >
+                      {(formConfig.enable_3dm_metadata ?? true)
+                        ? t("settings.apis.threeDmOn")
+                        : t("settings.apis.threeDmOff")}
+                    </span>
+                  </div>
+
+                  <p className="text-[11px] text-zinc-400 leading-relaxed">
+                    {t("settings.apis.threeDmDescription")}
+                  </p>
+
+                  <label className="flex items-center justify-between cursor-pointer pt-1">
+                    <div className="space-y-0.5">
+                      <div className="font-semibold text-zinc-200">
+                        {t("settings.apis.threeDmOn")}
+                      </div>
+                    </div>
+                    <input
+                      type="checkbox"
+                      checked={formConfig.enable_3dm_metadata ?? true}
+                      onChange={(e) => updateField("enable_3dm_metadata", e.target.checked)}
+                      className="w-4 h-4 rounded bg-zinc-800 border-zinc-700 text-white accent-white cursor-pointer"
+                    />
+                  </label>
+                </div>
               </div>
             )}
 

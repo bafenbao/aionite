@@ -73,6 +73,7 @@ export interface AppConfig {
   retroachievements_api_key?: string;
   igdb_client_id?: string;
   igdb_client_secret?: string;
+  enable_3dm_metadata?: boolean;
 
   // Background Library Sync
   sync_on_startup?: boolean;

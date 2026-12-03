@@ -304,7 +304,7 @@ const EditGameModalContent: React.FC<EditGameModalProps & { game: Game }> = ({
 
   // Metadata Downloader & Diff State
   const [isProviderPickerOpen, setIsProviderPickerOpen] = useState(false);
-  const [selectedProvider, setSelectedProvider] = useState<"steam" | "epic" | "igdb">("steam");
+  const [selectedProvider, setSelectedProvider] = useState<"steam" | "epic" | "igdb" | "3dm">("steam");
   const [searchTitle, setSearchTitle] = useState("");
   const [isFetchingProviderMeta, setIsFetchingProviderMeta] = useState(false);
   const [fetchError, setFetchError] = useState<string | null>(null);
@@ -2210,7 +2210,7 @@ const EditGameModalContent: React.FC<EditGameModalProps & { game: Game }> = ({
                   </button>
                 </div>
 
-                <div className="grid grid-cols-3 gap-1.5 p-1 bg-white/[0.04] rounded-xl border border-white/5">
+                <div className="grid grid-cols-4 gap-1.5 p-1 bg-white/[0.04] rounded-xl border border-white/5">
                   <button
                     type="button"
                     onClick={() => setSelectedProvider("steam")}
@@ -2243,6 +2243,17 @@ const EditGameModalContent: React.FC<EditGameModalProps & { game: Game }> = ({
                     }`}
                   >
                     IGDB
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setSelectedProvider("3dm")}
+                    className={`py-1.5 text-xs font-medium rounded-lg transition-all cursor-pointer ${
+                      selectedProvider === "3dm"
+                        ? "theme-accent-btn font-bold"
+                        : "text-zinc-400 hover:text-white hover:bg-white/5"
+                    }`}
+                  >
+                    3DM
                   </button>
                 </div>
 

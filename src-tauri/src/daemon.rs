@@ -736,6 +736,12 @@ pub async fn handle_rpc_call(
             let news = crate::get_game_news_core(game_id, title, appid_val).await?;
             Ok(serde_json::to_value(news).map_err(|e| e.to_string())?)
         }
+        "get_3dm_news" => {
+            let title = get_str_param(&params, &["title"]);
+            let url = get_str_param(&params, &["url"]);
+            let news = crate::get_3dm_news_core(title, url).await?;
+            Ok(serde_json::to_value(news).map_err(|e| e.to_string())?)
+        }
         "sync_all_metadata" => {
             let installed_only = params.get("installedOnly").or_else(|| params.get("installed_only")).and_then(|v| v.as_bool());
             let em = emitter.clone();

@@ -177,6 +177,44 @@ pub async fn get_game_news_core(
     }
 }
 
+pub async fn get_3dm_news_core(
+    title: Option<String>,
+    url: Option<String>,
+) -> Result<Vec<SteamNewsItem>, String> {
+    // A pasted hub URL wins: 3DM has no search API, so an exact slug is the only
+    // reliable way to reach a page whose English title we cannot guess.
+    if let Some(slug) = url.as_deref().and_then(crate::metadata::three_dm::ThreeDmGame::slug_from_url) {
+        let game = crate::metadata::three_dm::ThreeDmGame::fetch_by_slug(&slug).await?;
+        return Ok(game.to_news_items());
+    }
+
+    match title {
+        Some(t) if !t.trim().is_empty() => {
+            let game = crate::metadata::three_dm::ThreeDmGame::fetch_by_title(&t).await?;
+            Ok(game.to_news_items())
+        }
+        _ => Ok(Vec::new()),
+    }
+}
+
+#[tauri::command]
+pub async fn get_3dm_news(
+    title: Option<String>,
+    url: Option<String>,
+    state: State<'_, AppState>,
+) -> Result<Vec<SteamNewsItem>, String> {
+    let enabled = state
+        .db
+        .get_app_config()
+        .ok()
+        .and_then(|c| c.enable_3dm_metadata)
+        .unwrap_or(true);
+    if !enabled {
+        return Ok(Vec::new());
+    }
+    get_3dm_news_core(title, url).await
+}
+
 #[tauri::command]
 pub async fn get_game_news(
     game_id: Option<String>,
@@ -383,6 +421,24 @@ pub async fn fetch_metadata_from_source_core(
                 title,
                 platform_hint.as_deref(),
             ).await
+        }
+        "3dm" => {
+            let enabled = db
+                .get_app_config()
+                .ok()
+                .and_then(|c| c.enable_3dm_metadata)
+                .unwrap_or(true);
+            if !enabled {
+                return Err("3DM metadata source is disabled in Settings → APIs & Services".to_string());
+            }
+            // A pasted hub URL bypasses slug guessing, which is the only way to reach
+            // titles whose English slug we cannot derive (e.g. Baldur's Gate 3).
+            if let Some(slug) = crate::metadata::three_dm::ThreeDmGame::slug_from_url(title) {
+                let game = crate::metadata::three_dm::ThreeDmGame::fetch_by_slug(&slug).await?;
+                return Ok(game.to_metadata());
+            }
+            let game = crate::metadata::three_dm::ThreeDmGame::fetch_by_title(title).await?;
+            Ok(game.to_metadata())
         }
         _ => Err(format!("Unsupported metadata provider: {}", provider)),
     }
