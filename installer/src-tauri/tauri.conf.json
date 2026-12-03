@@ -11,7 +11,7 @@
     "windows": [
       {
         "label": "main",
-        "title": "aioNite Setup",
+        "title": "aioNite 安装程序",
         "width": 760,
         "height": 540,
         "minWidth": 760,
