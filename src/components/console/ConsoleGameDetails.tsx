@@ -249,13 +249,20 @@ export const ConsoleGameDetails: React.FC<ConsoleGameDetailsProps> = ({
     const loadNews = async () => {
       setIsLoadingNews(true);
       try {
-        const items = await invoke<SteamNewsItem[]>("get_game_news", {
-          gameId: game.id,
-          title: game.title,
-          appid: steamAppId ? String(steamAppId) : null
-        });
+        const [steam, threeDm] = await Promise.all([
+          invoke<SteamNewsItem[]>("get_game_news", {
+            gameId: game.id,
+            title: game.title,
+            appid: steamAppId ? String(steamAppId) : null
+          })
+            .then((items) => (Array.isArray(items) ? items : []).map((i) => ({ ...i, source: "Steam" })))
+            .catch(() => [] as SteamNewsItem[]),
+          invoke<SteamNewsItem[]>("get_3dm_news", { title: game.title, url: null })
+            .then((items) => (Array.isArray(items) ? items : []).map((i) => ({ ...i, source: "3DM" })))
+            .catch(() => [] as SteamNewsItem[])
+        ]);
         if (!cancelled) {
-          setNewsItems(Array.isArray(items) ? items : []);
+          setNewsItems([...steam, ...threeDm].sort((a, b) => b.date - a.date));
         }
       } catch {
         if (!cancelled) setNewsItems([]);
@@ -1056,13 +1063,15 @@ export const ConsoleGameDetails: React.FC<ConsoleGameDetailsProps> = ({
                       className="rounded-2xl bg-black/35 hover:bg-black/55 border border-white/10 p-5 text-left transition-all cursor-pointer space-y-2"
                     >
                       <div className="text-xs text-white/45">
-                        {item.feedlabel || t("consoleGameDetails.news")} •{" "}
+                        {item.source || item.feedlabel || t("consoleGameDetails.news")} •{" "}
                         {new Date(item.date * 1000).toLocaleDateString()}
                       </div>
                       <h4 className="text-base font-bold text-white line-clamp-2">{item.title}</h4>
-                      <p className="text-xs text-white/65 line-clamp-3">
-                        {item.contents.replace(/\[[^\]]+\]/g, "").replace(/<[^>]*>/g, "")}
-                      </p>
+                      {item.contents.replace(/\[[^\]]+\]/g, "").replace(/<[^>]*>/g, "").trim() && (
+                        <p className="text-xs text-white/65 line-clamp-3">
+                          {item.contents.replace(/\[[^\]]+\]/g, "").replace(/<[^>]*>/g, "")}
+                        </p>
+                      )}
                     </button>
                   ))}
                 </div>
