@@ -1,6 +1,6 @@
 [package]
 name = "aionite"
-version = "1.0.1"
+version = "1.0.3"
 description = "aioNite - Cross-Platform Game Library & Launcher"
 authors = ["ScreamyCat", "aioNite Developers"]
 edition = "2021"

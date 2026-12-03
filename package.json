@@ -1,7 +1,7 @@
 {
   "name": "aionite",
   "private": true,
-  "version": "1.0.1",
+  "version": "1.0.3",
   "description": "Open-source, offline-first cross-platform game library and launcher",
   "homepage": "https://github.com/bafenbao/aionite",
   "author": "bafenbao",
